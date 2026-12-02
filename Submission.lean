@@ -1,5 +1,9 @@
 import Submission.AdaptiveEnvelopeLocalKernel
-import Submission.AdaptiveNative.AdaptiveRootFreeKernelRAM
+import Submission.AdaptiveNative.OptimalCoefficientNumerics
+
+/-! Specialization of the quantitative proof at the closest upper rational
+to the limit coefficient under the verifier's 40-digit cap. Retains the
+credited original RAM body and compiler. -/
 
 /-!
 # Uniform quantitative exact DFT
@@ -17,19 +21,41 @@ notices and Apache-2.0 license text are in Submission/LegacyCredits.lean.
 -/
 
 open OAI.PowerSaving Filter Asymptotics
+open AdaptiveDFT.OptimalCoefficientNumerics
 
-theorem rootFreeKernel_tight :
-    AdaptiveEnvelope.RootFreeKernel (AdaptiveEnvelope.coverRate (6717/1000 : ℝ) (by norm_num)) :=
-  AdaptiveDFT.AdaptiveRootFreeKernelRAM.can
+open AdaptiveDFT.AdaptiveRootFreeKernelRAM (limitingCoefficient setup_lt_limitingCoefficient gap_of_lt)
+
+/-- Every coefficient above the strict limit transfers to an all-length,
+uniform exact DFT with the original repair-free Walsh native. -/
+theorem dft_of_strict_limit {D : ℝ} (hD : limitingCoefficient < D) :
+    ∃ planner solve W, DFTProgram planner solve W ∧
+      (fun n : ℕ => (W n : ℝ)) =O[atTop] AdaptiveEnvelope.coverTime D ∧
+      ∀ n : ℕ, 0 < n → (RAM.run planner n).val = AdaptiveEnvelope.order n := by
+  obtain ⟨C, hC, hCD⟩ := exists_between hD
+  have hSetup := setup_lt_limitingCoefficient.trans hC
+  have hNonneg : 0 ≤ C := by linarith
+  obtain ⟨planner, solve, W, hprogram, hwork, hroot⟩ :=
+    AdaptiveEnvelope.dft_of_root_free_walsh_margins hNonneg
+      (AdaptiveDFT.AdaptiveRootFreeKernelRAM.can_for C hSetup (gap_of_lt hC))
+  exact ⟨planner, solve, W, hprogram, hwork D hCD, hroot⟩
+
+theorem rootFreeKernel_optimal :
+    AdaptiveEnvelope.RootFreeKernel
+      (AdaptiveEnvelope.coverRate localCoefficient (by linarith [setup_lt])) :=
+  AdaptiveDFT.AdaptiveRootFreeKernelRAM.can_for localCoefficient setup_lt gap
 
 theorem Race.bound :
     ∃ order solve W, DFTProgram order solve W ∧
       (fun n : ℕ => (W n : ℝ)) =O[atTop]
         (fun n : ℕ => (n : ℝ) * Real.sqrt (Real.log (n : ℝ)) *
-          Real.exp (((168 : ℝ) / 25) * Real.sqrt (Real.log (Real.log (n : ℝ))))) := by
+          Real.exp (((5210722708630210502952804499851418771201 : ℝ) /
+            790042634436801239517618397987980435415) *
+              Real.sqrt (Real.log (Real.log (n : ℝ))))) := by
   obtain ⟨planner, solve, W, hprogram, hwork, _⟩ :=
-    AdaptiveEnvelope.dft_of_root_free_walsh_tight rootFreeKernel_tight
-  exact ⟨planner, solve, W, hprogram, hwork⟩
+    AdaptiveEnvelope.dft_of_root_free_walsh_margins
+      (C := localCoefficient) (by linarith [setup_lt]) rootFreeKernel_optimal
+  exact ⟨planner, solve, W, hprogram, hwork upperCoefficient local_lt_upper⟩
 
-#print axioms rootFreeKernel_tight
+#print axioms dft_of_strict_limit
+#print axioms rootFreeKernel_optimal
 #print axioms Race.bound
