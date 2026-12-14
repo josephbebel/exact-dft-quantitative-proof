@@ -17,8 +17,8 @@ versions with one-query tapes:
 * charged: the groups of `chargedPrepared` with the one-entry query tape
   `[cq1 Ms j]` (rank `[1]`) and no identity ranks (the empty tape).
 
-Value functions of the three stage programs (all pure; the RAM programs and their
-bills are stage D):
+Value functions of the stage programs (pure; the RAM programs and their bills are in
+`Cube.EdgeRAM`):
 * `prepV U = (U, [A_σ])`, `A_σ` the free source-endpoint image of the ingress leaves;
 * `mixV j (U, [A_σ]) = (C, [B_σ])`, `C` the charged prepared image of query `j` on `U`,
   `B_σ` the one-query mixing image of `A_σ`;

@@ -1,23 +1,23 @@
 import Submission.Selector.PriceChain
 
 /-!
-# Semantics of the row terms (E6)
+# Semantics of the row terms
 
 For one layer with modified price `Q = Q_r` (and last-layer price `Q_K`), in a shift case `c`
 and price sector `s`, every admissible term `t` of a row satisfies, for every `v ∈ [0, 1]`,
 \[ \mathrm{termCnt}(t)(v) \ \ge\ -\mathrm{loss}(t) - \sum_{j \in \mathrm{chg}(t)} N F_K(j/72), \]
 where `termCnt` is the count form `N c₀ + ∑ c · N F(threshold_v)` of the term per unit weight,
-`loss = 1` for `g` (cyclic growth, entropy.md (3)), `loss = 2` for `z` (geometry.md (2)–(4)),
-`0` otherwise, and the charges `chg` are those of the link tags `b`, `c` (boost.md (1)).
-`LayerHyp` collects the facts about the layer that are used. The result for a whole row
-(`rowSum_ge`) follows by `sum_Sreal_ge`.
+`loss = 1` for `g` (cyclic growth, `LayerHyp.hgrowth`), `loss = 2` for `z` (shift geometry,
+`geoR`), `0` otherwise, and the charges `chg` are those of the link tags `b`, `c`.
+`LayerHyp` collects the facts about the layer that are used. The bound for a whole row is
+`row_ge` (`PriceLink`), and `sum_Sreal_ge` (`PriceMean`) turns it into a bound on the layer sum.
 -/
 
 namespace Selector
 
 open Finset
 
-/-- The shift cuts of shared.md section 1 (`check_shared.CUT`). -/
+/-- The left cuts of the shift cases `0..7`; case `c` is `cutL c · N < τ ≤ cutR c · N`. -/
 def cutL (c : ℕ) : ℚ :=
   match c with
   | 0 => 0
@@ -141,13 +141,13 @@ theorem termCnt_g (j : ℕ) (l : ℤ) : termCnt N α Q ((RT.g i j l w).expand kc
 end Forms
 
 /-- The loss of a term per unit weight, in counts: `1` for growth (cyclic growth lemma), `2`
-for `z` (geometry.md (2)–(4)), `0` otherwise. -/
+for `z` (shift geometry), `0` otherwise. -/
 def RT.lossN : RT → ℝ
   | RT.g .. => 1
   | RT.z .. => 2
   | _ => 0
 
-/-- The last-layer charge of a link term per unit weight, in counts (boost.md (1)). -/
+/-- The last-layer charge of a link term per unit weight, in counts. -/
 noncomputable def RT.chargeCnt (N : ℕ) (α : ℤ) (QK : ℝ → ℝ) : RT → ℝ
   | RT.b i _ => cntR N α QK ((i : ℝ) / 72)
   | RT.c i _ => cntR N α QK (((i / 2 : ℕ) : ℝ) / 72) + cntR N α QK ((i : ℝ) / 72)
@@ -166,8 +166,8 @@ theorem cnt_upper (N : ℕ) (α : ℤ) (Q : ℝ → ℝ) (x : ℝ) :
   have : ((absLevel N α Q x).card : ℝ) + (absUpper N α Q x).card = N := by exact_mod_cast this
   linarith
 
-/-- The geometry bounds in real form, with `f = F(x)`, `h₁ = N - F(1/2 - x)`,
-`h₂ = N - F(1/2 - 2x)`. -/
+/-- The geometry bounds in real form, with `f = N F(x)`, `h₁ = N(1 - F(1/2 - x))`,
+`h₂ = N(1 - F(1/2 - 2x))` (`N F = cntR N α Q`). -/
 theorem geoR (h : LayerHyp N α τ Q QK c s) {x : ℝ} (hx : 0 ≤ x) :
     let f := cntR N α Q x
     let h1 := (N : ℝ) - cntR N α Q (1 / 2 - x)
@@ -237,7 +237,7 @@ theorem two_tau_le (h : LayerHyp N α τ Q QK c s) (hτ : (τ : ℝ) ≤ N / 2) 
   have : (2 : ℝ) * τ ≤ N := by linarith
   exact_mod_cast this
 
-/-- `f ≤ h₁ + a₊ N` whenever `2T ≤ 1` (the general matching bound of boost.md). -/
+/-- The matching bound `f ≤ h₁ + a₊ N` whenever `2τ ≤ N`. -/
 theorem p_bound (h : LayerHyp N α τ Q QK c s) {x : ℝ} (hx : 0 ≤ x) (h2 : 2 * τ ≤ (N : ℤ)) :
     cntR N α Q x ≤ (N - cntR N α Q (1 / 2 - x)) + (aPlus : ℝ) * N := by
   obtain ⟨_, hB, hC, hD, -⟩ := h.geoR hx
@@ -255,7 +255,7 @@ theorem p_bound (h : LayerHyp N α τ Q QK c s) {x : ℝ} (hx : 0 ≤ x) (h2 : 2
       have : (N : ℝ) < 3 * τ := by exact_mod_cast h3
       linarith
 
-/-- Real forms of the case cuts. -/
+/-- The right cuts of the cases `0..6` are at most `1/2`. -/
 theorem cutR_real (c : ℕ) (hc : c ≤ 6) : (cutR c : ℝ) ≤ 1 / 2 := by
   interval_cases c <;> norm_num [cutR]
 
@@ -313,7 +313,7 @@ theorem eq4_loss (h : LayerHyp N α τ Q QK 7 s) :
   push_cast at haP haM hR ⊢
   simp only [max_def]; split_ifs <;> linarith
 
-/-- **Semantics of one admissible term** (E6): for every `v ∈ [0, 1]` its count form is at
+/-- **Semantics of one admissible term**: for every `v ∈ [0, 1]` its count form is at
 least `-(loss) - (last-layer charge)`. -/
 theorem term_ge (h : LayerHyp N α τ Q QK c s) (hc : c ≤ 7) {low : Bool} {t : RT}
     (ht : RT.adm c s low t = true) {v : ℝ} (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :

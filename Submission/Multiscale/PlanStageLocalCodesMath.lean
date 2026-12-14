@@ -4,7 +4,7 @@ import Submission.Multiscale.KeyFacts
 
 set_option autoImplicit false
 
-/-! # D2 helper: the local-label numerics (`LocalCodes`), pure part
+/-! # Stage D2: the local-label numerics (`LocalCodes`), pure part
 
 For key `e` the key table entry `EK k e` holds the mask code of `D` (`dmK`), the label code of
 the common letters (`ccK`), `ell` (`elK`), the local offsets `dOff` (`ddK`), the letter codes of

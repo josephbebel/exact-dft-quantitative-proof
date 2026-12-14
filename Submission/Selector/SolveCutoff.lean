@@ -4,7 +4,7 @@ set_option autoImplicit false
 
 /-! # The solved selector weight at the mass cutoff
 
-Phase B, step B5. `Selector.Solve.solvedWeight` under the hypotheses of the existential
+`Selector.Solve.solvedWeight` under the hypotheses of the existential
 theorems `selector_mask`, `selector_mask_at_cutoff` and `selector_charMask_at_cutoff`, with the
 same conclusions. The weight is a function of explicit data:
 
@@ -16,7 +16,10 @@ same conclusions. The weight is a function of explicit data:
 * `cutWeight θn θd j w β x₀ = solvedWeight n (massOrd n) (cutRows …) (bandCols …) x₀`,
   `n = 2^j − 1`.
 
-The band test is still the real one of `weightedBand`; its integer form is B4/B6 work.
+Here the band test is the real test of `weightedBand`. For integer selector weights it is
+equivalent to the integer word `Multiscale.SelectorBand.bandN` (`mem_weightedBand_iff`,
+`bandCols_eq` in `Multiscale/SelectorBand.lean`), which `Cube/PlanStageWeightSel.lean` evaluates
+on the machine.
 -/
 
 namespace Selector.Solve

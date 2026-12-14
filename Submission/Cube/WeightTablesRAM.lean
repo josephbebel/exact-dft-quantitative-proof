@@ -7,8 +7,7 @@ set_option maxHeartbeats 1000000
 
 /-! # The weight solve on the machine: the selector system and its solved table
 
-Phase B, step B6b-3 (`notes/dft-phaseB-design.md`, "Status B6b", plan items 1–3). The machine
-form of `Selector.Solve.solvedWeight` on the box `[0,n]^d`, indexed by box position
+The machine form of `Selector.Solve.solvedWeight` on the box `[0,n]^d`, indexed by box position
 (`Selector.BoxIndex`: position `c` holds the type `dig n d c`, digits of `c` in base `n+1`):
 
 * rows: the positions whose `massOrd` type is heavy (`rowL`, a filter of `range ((n+1)^d)`;

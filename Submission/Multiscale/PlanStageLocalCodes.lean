@@ -3,12 +3,12 @@ import Submission.Multiscale.PlanStageLocalCodesDry
 
 set_option autoImplicit false
 
-/-! # Work item D2, closed: the local-label numerics and the trees stage
+/-! # Stage D2: the local-label numerics and the trees stage
 
 `localCodes` is the `LocalCodes` interface of `PlanStageTreesDry` (red source codes `srcCN`,
 destination test `dstWN`, packed local index `pkWN` of `PlanStageLocalCodesMath`, with the
-`Dry` derivations of `PlanStageLocalCodesDry`), and `stage_trees` is
-`PlannerSpec.stage_trees` without hypotheses. -/
+`Dry` derivations of `PlanStageLocalCodesDry`), and `stage_trees` is the `trees` field of
+`PlannerSpec.Stages`. -/
 
 namespace Multiscale.PlanStageTrees
 open OAI.PowerSaving OAI.PowerSaving.RAM Multiscale.PlannerSpec
@@ -25,7 +25,7 @@ noncomputable def localCodes : LocalCodes where
   dst_dry := by intro κ c π hc j u hj hu _ _; exact dst_dryL hc hj hu
   pk_dry := by intro κ c π hc j u hj hu _ _; exact pk_dryL hc hj hu
 
-/-- **D2** (`PlannerSpec.stage_trees`). -/
+/-- **Stage D2**: the `trees` field of `PlannerSpec.Stages`. -/
 theorem stage_trees : b3.Dry small TTrees trees := stage_trees' localCodes
 
 end Multiscale.PlanStageTrees

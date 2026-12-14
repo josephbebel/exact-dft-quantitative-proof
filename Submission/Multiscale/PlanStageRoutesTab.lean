@@ -3,14 +3,14 @@ import Submission.Multiscale.PlanStageRoutesEv
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! # B2 helper: `Dry` derivations of the route column tables
+/-! # Stage B2: `Dry` derivations of the route column words
 
 On any bench carrying the route context `RC` (parameters `m, a, L, p₀, j`, key data `dm, pt, ps`,
 evaluable letter widths `rr`, out offsets `oo`, letter codes `vl`, blue bits `bl` and an order
 `pos`): the route vectors and signs of the four kinds of halves (`ev_srcKap`, `ev_dstKap`,
-`ev_plainKap`, `G_*Sig`), the route column words (`G_routeSrc`, `G_routeDst`, `G_routeSign`) and
-the four column tables (`tabSrc_dry`, `tabDst_dry`, `tabPlain_dry`). Also the letter tape of a coset
-label (`vlT_dry`). -/
+`ev_plainKap`, `G_*Sig`) and the route column words (`G_routeSrc`, `G_routeDst`, `G_routeSign`).
+The column tables built from them (`tabSrc_dry`, `tabDst_dry`, `tabPlainSrc_dry`,
+`tabPlainDst_dry`) are in `PlanStageRoutesDry`. -/
 
 namespace Multiscale.PlanStageRoutes
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench

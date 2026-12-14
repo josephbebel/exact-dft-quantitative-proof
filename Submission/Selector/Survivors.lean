@@ -7,8 +7,7 @@ import Mathlib.Data.Finset.Powerset
 The exact-mass selector cancels every odd type `h = (h_i)` whose binomial mass
 `π(h) = 3^(-L) ∏ 2^(h_i) C(n, h_i)` is at least `2^(-θL)`. The residual calls run only on
 the difference sets `S` that survive. Grouping by type bounds their incidence weight:
-`∑_{S survives} 2^|S| ≤ (n+1)^d · 3^L · 2^(-θL) ≤ (n+1)^d · B`
-(`research/dft_path_review/transfer.md`, "Mask and endpoint costs").
+`∑_{S survives} 2^|S| ≤ (n+1)^d · 3^L · 2^(-θL) ≤ (n+1)^d · B`.
 
 A difference set over `d` blocks of length `n` is a function `S : Fin d → Finset (Fin n)`;
 its type is `i ↦ |S i|`. `sum_by_type` is the exact grouping and `survivor_sum_le` the bound

@@ -3,8 +3,8 @@ import Submission.Selector.Rank
 /-!
 # The antisymmetric mask on the band
 
-interpolation.md, "The necessary rank statement": full rational row rank on the prescribed
-rows lets us adjust the odd rows arbitrarily while fixing every even row, by antisymmetrizing
+Full rational row rank on the prescribed rows allows adjusting the odd rows arbitrarily while
+fixing every even row, by antisymmetrizing
 the coefficients over complementary columns `u ↔ n - u` inside a symmetric band.
 
 The mask of a weight function `x` on count types is recorded at the level of difference types:
@@ -69,7 +69,7 @@ theorem exists_coeffs_of_linearIndependent {ι κ : Type*} [Fintype ι] [Fintype
   simp only [Matrix.mulVec, dotProduct, M]
   exact sum_congr rfl fun _ _ => mul_comm _ _
 
-/-- **The selector mask** (interpolation.md). Assume the hypotheses of
+/-- **The selector mask.** Assume the hypotheses of
 `typeRows_linearIndependent`, that `ord` maps `[0,n]` into itself and that the band `B` is
 symmetric under complements. Then every weight function `x₀` on count types can be modified
 inside `B` to a weight function `x` such that

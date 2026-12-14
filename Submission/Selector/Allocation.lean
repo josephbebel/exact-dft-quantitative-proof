@@ -3,12 +3,10 @@ import Mathlib
 /-!
 # The finite allocation consumed by the selector rank lemma
 
-This file only contains *statements* (definitions and `Prop`s). It formalizes the conclusion
-of the section "Statement" of `research/integer_path_review/entropy.md` (branch
-`codex/dft-path-optimization-20261213`), in the form consumed by the rank argument of
-`research/integer_path_review/interpolation.md`.
+This file only contains *statements* (definitions and `Prop`s): the fractional allocation
+produced by the price argument, in the form consumed by the selector rank argument.
 
-## The paper statement
+## The statement
 
 Retained sites `i < d'` carry a layer `r(i) ∈ {1,…,K}` and a reference weight `t_i` on the grid
 `G = {a + j/N}`. For an order vector `k` put `x_i = k_i / n`. At every retained site use demand
@@ -23,34 +21,34 @@ A term consumes `m` units at site `j`; a list with signed sum `y` incurs error `
 The demands are split *fractionally* among these lists, respecting every helper capacity, with
 total error at most `δ d` (summed over retained sites; `d` is the total number of blocks).
 
-## Modelling choices (all deliberate, see also the docstrings below)
+## Modelling choices
 
 1. **Sites.** Retained sites are `Fin d'`. The set-aside sites (fewer than `2K`) do not appear
    in the fractional statement at all; the rank argument gives them bare differences.
 2. **Terms.** A term is a structure `(site, double, neg)`; multiplicity `m = 2` iff `double`,
    sign `-` iff `neg`. A signed list is a `List (Term d')`, so repeated sites and repeated
-   terms are allowed, exactly as in the paper (the dual argument removes zero-sum sublists only
-   as a *proof device*).
-3. **Real coefficients.** The weights `θ i ℓ` are real (the paper obtains them by separation).
+   terms are allowed (the dual argument removes zero-sum sublists only as a proof device).
+3. **Real coefficients.** The weights `θ i ℓ` are real (the price argument obtains them by
+   separation).
    The data `t, x, δ` are also real; in the application they are rational.
 4. **Finite menus.** The splitting at site `i` is a finitely supported function
    `θ i : SignedList d' →₀ ℝ`. In addition every list in the support has length at most
-   `maxLen`. The paper's proof delivers `maxLen = 8N` ("lists of length at most `8N` suffice");
-   the rounding step (`RoundingStatement`) needs *some* bound independent of `n`, because it
+   `maxLen`. The price argument delivers `maxLen = 8N` (`exists_short_dominating`); the
+   rounding step (`RoundingStatement`) needs *some* bound independent of `n`, because it
    loses one bare step per list in the support.
 5. **Demand is an equality** `∑_ℓ θ i ℓ = x_i` (the empty list absorbs any slack).
 6. **Capacity.** For each retained site `j`, the total helper use
    `∑_i ∑_ℓ θ i ℓ · use_j(ℓ)` is at most `1 - x_j`, where `use_j(ℓ)` is the sum of the
    multiplicities `m` of the terms of `ℓ` at site `j` (counted *with multiplicity and without
-   sign*, as in "even repeated indices are charged in absolute value").
+   sign*: repeated indices are charged in absolute value).
 7. **Error** `∑_i ∑_ℓ θ i ℓ · |t_i - y(ℓ)| ≤ budget`, with `budget = δ d` in the application.
 8. **Layers** are an arbitrary function `Fin d' → ℕ`; only the strict comparison for single
    terms is used. The concrete layout `i = jK + r - 1` is `gridLayer`/`gridWeight` below.
 
 The rank argument needs an *integral* version (`IntAllocation`): `n`-scaled, with a list of
 `|k|` concrete steps. The passage fractional → integral is `RoundingStatement`, a separate
-lemma, proved in `Rounding.lean` (scale by `n`, floor each list multiplicity, give the unused demand bare
-steps, handle set-aside sites by bare steps).
+lemma, proved in `Rounding.lean` (scale by `n`, floor each list multiplicity, give the unused
+demand bare steps, handle set-aside sites by bare steps).
 -/
 
 namespace Selector
@@ -109,7 +107,7 @@ def Allowed (layer : Fin s → ℕ) (i : Fin s) (ℓ : SignedList s) : Prop :=
 
 end SignedList
 
-/-! ### The fractional allocation (conclusion of entropy.md, "Statement") -/
+/-! ### The fractional allocation -/
 
 /-- A fractional allocation on `d'` retained sites with layers `layer`, reference weights `t`,
 demands `x`, total error budget `budget` (`= δ d`) and list length bound `maxLen` (`= 8N`).
@@ -130,13 +128,12 @@ structure FracAllocation (d' : ℕ) (layer : Fin d' → ℕ) (t x : Fin d' → �
   /-- Total error. -/
   error : ∑ i, (θ i).sum (fun ℓ c => c * |t i - ℓ.value t|) ≤ budget
 
-/-- **The allocation hypothesis** (conclusion of entropy.md, section "Statement"): a fractional
-allocation exists. -/
+/-- **The allocation hypothesis**: a fractional allocation exists. -/
 def AllocationHyp (d' : ℕ) (layer : Fin d' → ℕ) (t x : Fin d' → ℝ) (budget : ℝ)
     (maxLen : ℕ) : Prop :=
   Nonempty (FracAllocation d' layer t x budget maxLen)
 
-/-! ### The concrete layout of entropy.md -/
+/-! ### The concrete layout -/
 
 /-- `N = 2 ⌊d / (2K)⌋`, the grid size per layer. -/
 def gridSize (K d : ℕ) : ℕ := 2 * (d / (2 * K))
@@ -156,7 +153,7 @@ def gridLayer (K : ℕ) (s : ℕ) (i : Fin s) : ℕ := i.val % K + 1
 noncomputable def gridWeight (K N : ℕ) (a : ℝ) (s : ℕ) (i : Fin s) : ℝ :=
   a + ((i.val / K : ℕ) : ℝ) / N
 
-/-- `a = 2 ⌊N a_* / 2⌋ / N` (entropy.md). -/
+/-- The grid start `a = 2 ⌊N a_* / 2⌋ / N`. -/
 noncomputable def gridStart (N : ℕ) (aStar : ℝ) : ℝ :=
   (2 * ⌊(N : ℝ) * aStar / 2⌋ : ℝ) / N
 
@@ -169,16 +166,13 @@ def massSorted (n : ℕ) : List ℕ :=
 noncomputable def orderEntropy (n k : ℕ) : ℝ :=
   -Real.log (((massSorted n).getD k 0 : ℝ) / 3 ^ n) / n
 
-/-- **The complete statement of entropy.md, section "Statement"**, with its constants as
-parameters (`K = 10^7`, `D = 10^32 + 1`, `a_* = 0.346513136060`, cutoff `0.1206796`,
-`δ = 10^{-10}` in entropy.md): for every `D ≤ d ≤ 3D`, every block length `n ≥ 1` and every
-order vector `k` with `∑ e_{k_i} ≤ cutoff · d · ln 2`, the fractional allocation exists on the
-`d' = KN` retained sites, with layers `i % K + 1`, reference weights `a + ⌊i/K⌋/N`, demands
-`k_i / n`, error budget `δ d` and lists of length `≤ 8N`.
+/-- **The entropy statement**, with its constants as parameters: for every `D ≤ d ≤ 3D`, every block
+length `n ≥ 1` and every order vector `k` with `∑ e_{k_i} ≤ cutoff · d · ln 2`, the fractional
+allocation exists on the `d' = KN` retained sites, with layers `i % K + 1`, reference weights
+`a + ⌊i/K⌋/N`, demands `k_i / n`, error budget `δ d` and lists of length `≤ 8N`.
 
-(The DFT variant `research/dft_path_review/boost.md` uses the same `AllocationHyp` with
-`K = 10^10`, `D = 10^35 + 1`, cutoff `0.125722193` and a start `a` defined from the physical
-weights; it is obtained by replacing `gridStart N aStar` with that value.) -/
+The DFT construction uses it with `K = 10^10`, `D = 10^35 + 1`, `a_* = 0.341786317079`,
+cutoff `0.12581986` and `δ = 10^{-10}` (`entropyStatement_shared_final`). -/
 def EntropyStatement (K D : ℕ) (aStar cutoff δ : ℝ) : Prop :=
   ∀ d n : ℕ, D ≤ d → d ≤ 3 * D → 1 ≤ n → ∀ k : Fin d → ℕ, (∀ i, k i ≤ n) →
     ∑ i, orderEntropy n (k i) ≤ cutoff * d * Real.log 2 →
@@ -187,7 +181,8 @@ def EntropyStatement (K D : ℕ) (aStar cutoff δ : ℝ) : Prop :=
       (fun i => (k (Fin.castLE (retained_le K d) i) : ℝ) / n)
       (δ * d) (8 * gridSize K d)
 
-/-- The constants of entropy.md. -/
+/-- The integer-path constants `K = 10^7`, `D = 10^32 + 1`, `a_* = 0.346513136060`, cutoff
+`0.1206796`, `δ = 10^{-10}`. -/
 def EntropyStatementIntegerPath : Prop :=
   EntropyStatement (10 ^ 7) (10 ^ 32 + 1) 0.346513136060 0.1206796 (1 / 10 ^ 10)
 
@@ -203,8 +198,7 @@ signed list `list s`, and stands for the integer direction
 * coordinate use: `k_j + ∑_s use_j(list s) ≤ n`;
 * total weighted discrepancy `∑_s |w_{primary s} - y_w(list s)| ≤ budget`.
 
-This is what the "Band and capacity" paragraph of entropy.md produces from a fractional
-allocation (see `RoundingStatement`). -/
+`RoundingStatement` produces it from a fractional allocation. -/
 structure IntAllocation (d n : ℕ) (layer : Fin d → ℕ) (w : Fin d → ℝ) (k : Fin d → ℕ)
     (budget : ℝ) where
   /-- Number of steps (`= ∑ k_i`). -/
@@ -222,13 +216,12 @@ def stepVec {d : ℕ} (i : Fin d) (ℓ : SignedList d) : Fin d → ℤ :=
 
 /-! ### The rounding step (proved in `Submission/Selector/Rounding.lean` as `roundingStatement`) -/
 
-/-- **Rounding (fractional → integral)**, entropy.md "Band and capacity", stated with an
-explicit budget. Let `k : Fin d → ℕ` with `k_i ≤ n`. Suppose the fractional allocation exists on
-the first `d' ≤ d` sites with demands `k_i/n` (and error budget `E`), and the physical weights
-`w` satisfy `|w_i - W t_i| ≤ η` on retained sites, with `W ≥ 0` and `|w_i| ≤ 1` everywhere.
-Then the integral allocation exists on all `d` sites (layers extended arbitrarily, here by `0`
-on set-aside sites, which only receive bare steps) with budget
-`n W E + η d' n + (∑_{retained i} #supp θ_i) + n (d - d')`; the third term is bounded by
+/-- **Rounding (fractional → integral)**, stated with an explicit budget. Let `k : Fin d → ℕ` with
+`k_i ≤ n`. Suppose the fractional allocation exists on the first `d' ≤ d` sites with demands `k_i/n`
+(and error budget `E`), and the physical weights `w` satisfy `|w_i - W t_i| ≤ η` on retained sites,
+with `W ≥ 0` and `|w_i| ≤ 1` everywhere. Then the integral allocation exists on all `d` sites
+(layers extended arbitrarily, here by `0` on set-aside sites, which only receive bare steps) with
+budget `n W E + η d' n + (∑_{retained i} #supp θ_i) + n (d - d')`; the third term is bounded by
 `d' · #(lists of length ≤ maxLen)`, independent of `n`.
 
 To keep the statement independent of `θ`, the support term is replaced by the crude bound

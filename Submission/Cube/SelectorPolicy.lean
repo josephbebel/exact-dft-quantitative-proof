@@ -7,10 +7,11 @@ set_option autoImplicit false
 
 /-! # The exact-mass width policy of the full-cube step and its asymptotic margins
 
-Replacement for `Cube/Policy.lean` built on the shared selector planner
-(`Selector/Planner.lean`). All parameters are natural-number functions of the Walsh width `k`.
+The policy built on the shared selector planner (`Selector/Planner.lean`), parametric in a
+`Setup`; `Cube.Policy` instantiates it at the configured setup. All parameters are
+natural-number functions of the Walsh width `k`.
 
-* `u`, `z = ⌊u/2⌋ - D0·⌊√u⌋` (`D0 = 16`) and `m = 2^z + 1` are exactly the accepted ones.
+* `u = ⌊log₂(k+1)⌋`, `z = ⌊u/2⌋ - D0·⌊√u⌋` (`D0 = 16`) and `m = 2^z + 1`.
 * The planner parameters (odd block floor `D`, length shift `σ = θn/θd`, band width
   `δ = δn/δd`) are symbolic: a `Setup` bundles them with the planner's side conditions and the
   positivity of the planner limit `Flim = 1/N' − M/(2N'²) − 3/D − 4δ`
@@ -19,7 +20,7 @@ Replacement for `Cube/Policy.lean` built on the shared selector planner
   (`W ≥ 4^L · 2m · B^(8δL)`); `L = d·n₀`, `d`, `n₀ = 2^j − 1` and the block alphabets
   `bits i = bitsAt β (n₀(i+1))` are the planner's at `β`.
 
-The axis coefficient is `axisLimit = √(1/(4 Flim))`. The margins mirror the accepted ones:
+The axis coefficient is `axisLimit = √(1/(4 Flim))`. The margins:
 * `capacity_ge`, `capacity_test`, `budget_test`: `W ≥ 2·4^L·m`, with the band factor `B^(8δL)`;
 * `weight_margin`: `poly^(c(d+1)) · 2^β ≤ env(a)` for every `a > axisLimit`
   (and `weight_margin_of_F` for `a > √(1/(4F))`, any `0 < F < Flim`);
@@ -27,8 +28,8 @@ The axis coefficient is `axisLimit = √(1/(4 Flim))`. The margins mirror the ac
 * `width_margin`: children of width `≤ c·Q·⌊k/m⌋` have `logWidth ≤ ρ·logWidth k`, any `ρ > 1/2`;
 * `ordinary_margin`: `K·m·2^(D0·L)·poly^(c(d+1)) ≤ √(k+1)`, given `axisLimit < N'`.
 
-The asymptotic helper lemmas are copies (with the block count now bounded by `3D`) of the
-private lemmas of `Cube/Policy.lean`, which are themselves copies of `Multiscale/Policy.lean`;
+The asymptotic helper lemmas are adapted (with the block count bounded by `3D`) from the
+lemmas of `Multiscale/Policy.lean`;
 credit to their authors. -/
 
 namespace Cube.SelectorPolicy
@@ -54,7 +55,7 @@ structure Setup where
 
 variable (S : Setup)
 
-/-- The fixed constant of `log m = x/2 - D0·√x` (as accepted). -/
+/-- The fixed constant of `log m = x/2 - D0·√x`. -/
 def D0 : ℕ := 16
 
 def u (k : ℕ) : ℕ := Nat.log 2 (k + 1)
@@ -235,7 +236,7 @@ def bits (k i : ℕ) : ℕ := Selector.Planner.bits S.P (beta S k) i
 def logW (k : ℕ) : ℕ := Selector.Planner.logW S.P (beta S k)
 /-- Ambient dimension `Q = ∑ n₀ 2^(r_i)`. -/
 def Q (k : ℕ) : ℕ := ∑ i ∈ range (d S k), n0 S k * 2 ^ bits S k i
-/-- The polynomial base of the ledger bounds (as accepted). -/
+/-- The polynomial base of the ledger bounds (as in `Multiscale.TopLevel.poly`). -/
 def poly (k : ℕ) : ℕ := L S k + 2 * beta S k + 4
 
 theorem beta_feasible (k : ℕ) : Feasible S k (beta S k) := Nat.find_spec (feasible_exists S k)
@@ -384,7 +385,7 @@ theorem logW_le' (k : ℕ) : logW S k ≤ 2 * beta S k * L S k := logW_le _ _
 
 theorem L_mul_N'_le' (k : ℕ) : (L S k : ℝ) * N' S.P ≤ beta S k * Real.log 2 := L_mul_N'_le _ _
 
-/-! ## Helper lemmas (asymptotics; copies of the private lemmas of `Cube/Policy.lean`) -/
+/-! ## Helper lemmas (asymptotics) -/
 
 private lemma logWidth_nonneg (k : ℕ) : 0 ≤ logWidth k := by
   unfold logWidth; exact Real.log_nonneg (by have : (0 : ℝ) ≤ k := Nat.cast_nonneg k; linarith)
@@ -502,7 +503,7 @@ private lemma natpow_eq_exp (n e : ℕ) (hn : 0 < n) :
 
 private lemma poly_pos (k : ℕ) : 0 < poly S k := by unfold poly; omega
 
-/-! ## Small facts about `z` and `m` (as accepted) -/
+/-! ## Small facts about `z` and `m` -/
 
 theorem two_pow_z_sq_le (k : ℕ) : 2 ^ z k * 2 ^ z k ≤ k + 1 := by
   rw [← pow_add]
@@ -564,7 +565,7 @@ theorem structure_k : ∀ᶠ k : ℕ in atTop, 1 ≤ n0 S k ∧ S.P.D ≤ d S k 
   (beta_tendsto S).eventually (Selector.Planner.structure_eventually (P := S.P) S.hN1 S.hD3)
 
 /-- If `(1/N' − 2/D) ln 2 ≥ 1/2` then `β ≤ 2L` eventually, so `8^β ≤ C · 64^L` for a constant
-`C` (the accepted form has `C = 729` at every width). -/
+`C`. -/
 theorem eight_pow_le (hE : 1 / 2 ≤ (1 / N' S.P - 2 / S.P.D) * Real.log 2) :
     ∃ C : ℕ, ∀ k, 8 ^ beta S k ≤ C * 64 ^ L S k := by
   have hev : ∀ᶠ k : ℕ in atTop, 8 ^ beta S k ≤ 64 ^ L S k := by
@@ -590,8 +591,7 @@ theorem eight_pow_le (hE : 1 / 2 ≤ (1 / N' S.P - 2 / S.P.D) * Real.log 2) :
   · calc 8 ^ beta S k ≤ 64 ^ L S k := hK k hk
       _ ≤ _ := Nat.le_mul_of_pos_left _ (by omega)
 
-/-- Every block alphabet is nonempty (part of `beta_feasible`; stated as the accepted
-eventual form). -/
+/-- Every block alphabet is nonempty (part of `beta_feasible`, stated in eventual form). -/
 theorem bits_pos_eventually : ∀ᶠ k : ℕ in atTop, ∀ i < d S k, 1 ≤ bits S k i :=
   Filter.Eventually.of_forall (bits_pos S)
 
@@ -906,7 +906,7 @@ private lemma z_upper : ∀ᶠ k : ℕ in atTop, 2 * z k + 2 * (D0 * Nat.sqrt (u
 /-- The ordinary bill: `K · m · 2^(D0·L) · poly^(c(d+1)) ≤ √(k+1)` eventually, for every
 constant `K` and degree `c`, provided `axisLimit < N'` (e.g. `axisLimit_lt_N'`). Since
 `⌊√u⌋ ≈ √(x/log 2)` while `L ≤ θ·√x` with `θ = (axisLimit + N')/(2N') < 1`, the factor
-`2^(-D0·⌊√u⌋)` inside `m` pays `2^(D0·L)`. (The accepted policy had `N' = log 3`.) -/
+`2^(-D0·⌊√u⌋)` inside `m` pays `2^(D0·L)`. -/
 theorem ordinary_margin (hAx : axisLimit S < N' S.P) (K c : ℕ) :
     ∀ᶠ k : ℕ in atTop,
       (K : ℝ) * m k * (2 : ℝ) ^ (D0 * L S k) * ((poly S k : ℕ) : ℝ) ^ (c * (d S k + 1)) ≤

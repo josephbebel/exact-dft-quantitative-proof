@@ -37,7 +37,7 @@ private def body : Prog false AtRound w :=
   .ifz saved (.ifz score (lit 0) next) saved
 private def size : Prog false Input w := .comp (.atom .fst) (.atom .len)
 
-/-- Classify a difference without consults to the physical row data. -/
+/-- Classify a difference without reading the physical row data. -/
 def classify : Prog false Input w := .loop size (lit 0) body
 
 def firstCode {s b : ℕ} (z : Difference s b) : ℕ → ℕ

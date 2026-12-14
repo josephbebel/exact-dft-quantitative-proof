@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 Cube port of `Multiscale/PlanStageVTapes.lean` (credit to its authors).
 
-`stage_vtapes : Lin b5 (fun _ => 2) TVol vtapes` (work item D1 of `PlannerSpec`).
+`stage_vtapes : Lin b5 (fun _ => 2) TVol vtapes` (stage D1 of `PlannerSpec`).
 
 * **Chirp chart.** `PlannerPoC.powers`, `table`, `liftM` compose (`Bench.caseM`) to a closed
   derivation of `liftColumns (digitTab m a) f` from the parameters `(m, a, f, 0, 0)` with work

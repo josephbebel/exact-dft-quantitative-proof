@@ -7,7 +7,8 @@ set_option linter.unusedVariables false
 
 /-! # Planner stage C4: the charged charts per label
 
-`stage_labels' : Lin b10 nLabel TLabel labelCharts` (work item C4 of `PlannerSpec`).
+`stage_labels' : Lin b10 nLabel TLabel labelCharts` (stage C4 of `PlannerSpec`, the field
+`labels` of `PlannerSpec.Stages`).
 
 * **Math** (`PlanStageLabelsMath`): `labelCharts k = labelN k`, the column lifts of the
   tables `dstT k l j` (a `tab` of `(chargedDstNat, chirpNat)`) and `srcT k l j` (a `sow` of

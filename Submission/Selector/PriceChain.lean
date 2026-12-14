@@ -2,7 +2,7 @@ import Submission.Selector.PriceMean
 import Submission.Selector.PriceCert
 
 /-!
-# From a checked row to a layer bound, and the chain of multipliers (E8)
+# From a checked row to a layer bound
 
 * `SiteBound γ lo hi e R`: the per-site inequality `R ≤ e_k + (1-2k/n)(x/144)/γ - S(x)` on the
   price range `[lo, hi]` (knot units), for all `n ≥ 1`, `k ≤ n`. It follows from a checked row

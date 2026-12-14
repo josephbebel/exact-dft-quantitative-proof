@@ -5,14 +5,13 @@ set_option linter.unusedSectionVars false
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! # Work item A2: the `keyTab` stage of the planner
+/-! # Planner stage A2: the `keyTab` stage of the planner
 
 Cube port of `Multiscale/PlanStageKeys.lean` (credit to its authors).
 
-`PlanStageKeys.stage_keys : b2.Dry small TKeys keyTab`, the statement of
-`PlannerSpec.stage_keys`, and the read-back facts `PlanStageKeys.maskCode_wbit`,
-`PlanStageKeys.maskCode_lt` (statements of `PlannerSpec.maskCode_wbit/lt`, in
-`PlanStageKeysPure`).
+`PlanStageKeys.stage_keys : b2.Dry small TKeys keyTab`, the field `keys` of
+`PlannerSpec.Stages`, and the read-back facts `PlanStageKeys.maskCode_wbit`,
+`PlanStageKeys.maskCode_lt` (in `PlanStageKeysPure`).
 
 Route (helper files `PlanStageKeys*.lean`):
 * `keyTab_eq` (Pure): the stage value on numbers. A pair of labels is the pair code

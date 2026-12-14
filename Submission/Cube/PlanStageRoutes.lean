@@ -9,7 +9,7 @@ set_option maxHeartbeats 1000000
 
 /-! # Planner stage B2: the route charts
 
-`stage_routes' : Lin b7 nRoutes TRoutes freeRoutes` (work item B2 of `PlannerSpec`).
+`stage_routes' : Lin b7 nRoutes TRoutes freeRoutes` (stage B2 of `PlannerSpec`).
 
 * **Math** (`PlanStageRoutesMath`). For a realized key `e`, a query `j < m` and a local label `l`,
   the source route chart of the red source `srcLoc k e l` is the column lift of the numeric table

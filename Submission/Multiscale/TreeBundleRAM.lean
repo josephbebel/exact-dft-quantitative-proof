@@ -14,9 +14,9 @@ columns, using one recursive call per spectator fiber (`LinearBundleRAM.bundle`)
 The level is a label-major, row-major bank exactly like its input.
 
 The ingress tree of the multiscale boundary applies one level per block.
-The egress tree first sums child arrays into their parents with
-`RectangleBankAccumulationRAM.accumulate` and then applies a level whose
-parents are the identity. -/
+Each egress step first applies a level whose parents are the identity, which
+transforms the child arrays, and then sums the transformed children into their
+parents with `RectangleBankAccumulationRAM.accumulate` (`BoundaryRAM.egressBank`). -/
 
 namespace Multiscale.TreeBundleRAM
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset

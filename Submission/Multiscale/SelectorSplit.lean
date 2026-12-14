@@ -23,7 +23,7 @@ An equivalence `e : Fin L ≃ Fin d × Fin n` turns one into the other (`split`,
   (`coeffw_x0_support`).
 
 Nothing here depends on the order of the blocks; the concrete cube equivalence (reversed
-block order) is in `Cube/SelectorMask.lean`. -/
+block order) is `Cube.SelectorCore.eqv`. -/
 
 namespace Multiscale.SelectorSplit
 open Finset
@@ -195,9 +195,9 @@ theorem coeffw_x0_support (r : Fin L → ℕ) (rw : Fin d → ℕ) (hr : ∀ p, 
   exact ChargedMask.coeffw_half_support r J h
 
 /-- **Survivor obligation from the selector.** If the selector's mask of `x` vanishes on every
-odd blockwise difference whose type fails the test `g`, then the shape weight `x ∘ typeOf`
-vanishes on every odd position set whose type fails `g`: the obligation `Shape.surv_cancel`
-for `surv D := g (typeOf D)`. -/
+odd blockwise difference whose type fails the test `g`, then the mask of the shape weight
+`x ∘ typeOf`, `ChargedMask.Pw (fun U => x (typeOf e U)) D`, vanishes on every odd position set
+`D` whose type fails `g`: the obligation `Shape.surv_cancel` for `surv D := g (typeOf D)`. -/
 theorem surv_cancel_of_charMask (hL : 0 < L) (x : (Fin d → ℕ) → ℚ) (g : (Fin d → ℕ) → Bool)
     (h : ∀ E : Fin d → Finset (Fin n), Odd (∑ i, (E i).card) →
       g (Selector.countType E) = false → Selector.charMask x E = 0) :

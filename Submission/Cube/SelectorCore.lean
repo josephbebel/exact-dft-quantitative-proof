@@ -11,17 +11,15 @@ set_option maxHeartbeats 1000000
 
 /-! # The selector weight of the cube policy (shape independent part)
 
-Phase B, step B7. This file collects the pure selector data of the cube at width `k`; it only
-depends on `Cube.Policy`, so the concrete shape `Cube.WidthPlan.shape` can be built on it.
-(Formerly `Cube/SelectorMask.lean` and `Cube/SelectorWeight.lean`, plus the pure part of
-`Cube/PlanStageWeightSel.lean`.)
+This file collects the pure selector data of the cube at width `k`; it only depends on
+`Cube.Policy`, so the concrete shape `Cube.WidthPlan.shape` can be built on it.
 
 At width `k` the selector runs on `d = d k` blocks of `n₀ = 2^j − 1` positions
 (`j = Planner.j`), with the planner's weights `w_i = r_i / (2β)` (`wv`, `r_i = rw k i`), the
 band `2δL` (`δ = δn/δd`, `bandR`) and the base weight `x₀ = x0 (rw k) n₀`:
 
 * `eqv k : Fin L ≃ Fin d × Fin n₀`, `p ↦ (d − 1 − p / n₀, p % n₀)` (reversed blocks);
-* `xcut k = Selector.Solve.cutWeight θn θd j (wv k) (bandR k) x₀` (B5's computed weight);
+* `xcut k = Selector.Solve.cutWeight θn θd j (wv k) (bandR k) x₀` (the computed weight);
 * `xsel k₀ k`: `xcut k` from `k₀` on, `x₀` below; `survSel k₀ k`: the survivor test
   `¬Heavy` from `k₀` on, `true` below.
 
@@ -249,7 +247,9 @@ abbrev SelHyp (K : ℕ) (aStar cutoff δE : ℝ) : Prop :=
   SelectorPolicy.SelHyp Policy.S₀ K aStar cutoff δE
 
 /-- **Odd-heavy cancellation, eventually.** Under `SelHyp`, eventually in `k` the mask of
-`xcut k` vanishes at every odd difference of mass `≥ 2^(−(θn/θd) L)`. -/
+`xcut k` vanishes at every odd difference `E` whose normalized type mass is at least the
+threshold: `Π_i 2^{|E_i|} C(n₀, |E_i|) / 3^{n₀} ≥ 2^(−(θn/θd) L)`, written as a sum of
+`-log` over the blocks. `Selector.mass n h = 2^h C(n, h)` is the unnormalized mass. -/
 theorem xcut_cancel_eventually {K : ℕ} {aStar cutoff δE : ℝ} (H : SelHyp K aStar cutoff δE) :
     ∀ᶠ k : ℕ in atTop, ∀ E : Fin (d k) → Finset (Fin (Policy.n0 k)),
       Odd (∑ i, (E i).card) →

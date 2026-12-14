@@ -3,14 +3,13 @@ import Submission.Multiscale.PlanStageRoutesTab
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! # B2 helper: one route chart on any bench
+/-! # Stage B2: the route column tables from plain data
 
 `RSp`/`RDp`: the route column tables `RS`/`RD` of `PlanStageRoutesMath` as functions of plain numbers
 and tapes (`RS_eq`, `RD_eq` by `rfl`), so that the RAM derivation never unfolds the key list.
-`route_src_moves` / `route_dst_moves`: on a bench where the numeric key data, the parameter tables and
-the local word are free, one source (destination) route chart costs `N^f + f + poly`
-(`N = 2^(2(m+a))`): the column table is `Dry` (`RSp_dry`, `RDp_dry`, built from the letter tape
-`vlTp_dry` and the route context `RC`), it is bound, then lifted once by `PlannerPoC.lift_moves`. -/
+Also lengths and bounds (`RSp_len`, `RDp_len`, `RSp_bounded`, `RDp_bounded`). The `Dry`
+derivations of these tables and the lifted charts (`route_src_moves`, `route_dst_moves`) are in
+`PlanStageRoutesDry`. -/
 
 namespace Multiscale.PlanStageRoutes
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench

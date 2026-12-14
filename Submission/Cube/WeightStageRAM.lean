@@ -5,8 +5,7 @@ set_option maxHeartbeats 1000000
 
 /-! # The weight solve on the machine: word and scalar derivations
 
-Phase B, step B6b-3 (`notes/dft-phaseB-design.md`, "Status B6b", plan items 1–3). `Dry`
-derivations, on any bench, of the machine functions of `Cube.WeightTables`:
+`Dry` derivations, on any bench, of the machine functions of `Cube.WeightTables`:
 
 * words: `npowG` (`x^e`), `digitG` (box digits), `massOrdG` (the decreasing-mass order, a loop
   on `(massStart, massOrd)` with the integer form `elW` of `extendLeft`), `krawPosG`/`krawNegG`;

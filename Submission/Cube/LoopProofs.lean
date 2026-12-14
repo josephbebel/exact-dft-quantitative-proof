@@ -7,11 +7,10 @@ set_option maxHeartbeats 2000000
 
 /-! # The RAM event loop: per-event contract and the link to the delayed machine
 
-* `body_ok'`: the per-event bill of `Cube.Design.body`, with the stage hypotheses at the
-  actual arguments (only the branches selected by the flags), and the corrected constants
-  `eventWork'` (the per-rebuild constant of the skeleton's `eventWork`, `40 (n+1)`, is too
-  small: one tape entry of `update` costs about `2·|v| + |T| + 30 ≈ 80` units).
-* `body_ok_skeleton`: the skeleton statement `Cube.Design.body_ok` with `eventWork'`.
+* `body_ok'`: the per-event bill `eventWork'` of `Cube.Design.body`, with the stage hypotheses
+  at the actual arguments (only the branches selected by the flags). `eventWork'` charges
+  `100 (n+1)` per rebuilt tape, more than the `40 (n+1)` of `Cube.Design.eventWork`.
+* `body_ok_skeleton`: `body_ok'` with the stage contracts assumed at all arguments.
 * `pass_trace`: `Cube.Design.pass` is OK along the `stepVal` trace of its event table.
 * `pass_cube`: the decoded result of a pass over `Design.table es` is
   `Algebra.runRows Q c es`, from the concrete delayed machine (`Cube.DelayedProofs`). -/
@@ -258,7 +257,7 @@ theorem stepVal_eq (prepV : Pl.T → RowBank.T → C.T) (mixV : Pl.T → ℕ →
         Tape.tab s.2.2.len fun v => if v = e.1.2 then accV prepV mixV addV pl e s
           else s.2.2.look v A.blank) := rfl
 
-/-- Corrected per-event bill: `100 (n+1)` per rebuilt tape and `1000` fixed. -/
+/-- Per-event bill of `body`: `100 (n+1)` per rebuilt tape and `1000` fixed. -/
 def eventWork' (n wPrep wMix wAdd wFin : ℕ) (srcStart dstStart dstEnd : Bool) : ℕ :=
   (if srcStart then wPrep + 100 * (n + 1) else 0) + wMix + (if dstStart then 0 else wAdd) +
     100 * (n + 1) + (if dstEnd then wFin + 100 * (n + 1) else 0) + 1000
@@ -431,7 +430,7 @@ theorem body_ok' (x : (PassIn Pl C A).T) (i : ℕ) (s : (St C A).T) (cap n : ℕ
   rcases Nat.mod_two_eq_zero_or_one (fl / 4) with b2 | b2 <;>
     simp [b0, b1, b2] <;> omega
 
-/-- The skeleton statement `Cube.Design.body_ok`, with the corrected bill `eventWork'`. -/
+/-- `body_ok'` with the stage contracts assumed at all arguments. -/
 theorem body_ok_skeleton (x : (PassIn Pl C A).T) (i : ℕ) (s : (St C A).T) (cap n : ℕ)
     (wPrep wMix wAdd wFin : ℕ)
     (hn : s.1.len = n ∧ s.2.1.len = n ∧ s.2.2.len = n)

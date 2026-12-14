@@ -9,8 +9,7 @@ set_option maxHeartbeats 2000000
 
 The first tape contains the product at every distance. The second contains
 the Newton coefficients obtained by taking forward differences of the reversed
-distance table. The Gregory–Newton formula gives the subtraction recurrence
-used by the reference router. -/
+distance table. The Gregory–Newton formula gives the subtraction recurrence. -/
 
 namespace AdaptiveDFT.LinearChargedCoefficientsRAM
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset

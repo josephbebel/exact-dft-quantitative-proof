@@ -7,22 +7,12 @@ set_option maxHeartbeats 2000000
 
 /-! # The full-cube coefficient of the configured policy
 
-(Phase B7: `cubeC` is the coefficient of the configured policy `Cube.Policy.Cfg`;
-`cube_margins_of_gt` is parametric. The `cubeUpper` part below, the numerics of the former
-fixed setup, is now in `Cube/PolicyZero.lean`.)
+`cubeC = 1 / (2 (1 - 1/√2) √Flim)`, where `Flim = Cube.Policy.Flim` is the planner limit of
+the configured setup `Cube.Policy.Cfg`. `cube_margins_of_gt`: every `C > cubeC` admits an axis
+coefficient `a > √(1/(4 Flim))` and a contraction `1/2 < ρ < 1` with `a + C √ρ < C`.
 
-`C_∞ = 1 / (2 (1 - 1/√2) √F_∞)`, `F_∞ = 1/log 3 - log(17/8)/(2 (log 3)^2)`, equals
-`2.2075921852974291773004845697984122355847354699712075388016638866305632928508934…`.
-Among rationals with numerator and denominator of at most 40 decimal digits, the
-closest one above `C_∞` is `cubeUpper` below (its excess is about `1.35·10^-80`).
-
-The policy (`Cube.Policy`, the exact-mass planner at `σ = 0`) has the limit
-`Flim = F_∞ - 3/(10^90+1)` (`Cube.Policy.Flim_eq`), so its coefficient
-`cubeC = 1 / (2 (1 - 1/√2) √Flim)` exceeds `C_∞` by about `5.5·10^-90`, far below the
-excess of `cubeUpper`; `cubeC < cubeUpper` still holds.
-The proof reuses the 100-digit bounds on `log 3` and `log (17/8)` from
-`Multiscale.Numerics` (their errors are below `10^-100`), plus a 100-digit upper
-bound on `√2`; the numeric slack is about `1.2·10^-80`. -/
+The rational bound `cubeC < cubeUpper` of the zero-shift configuration is in
+`Cube/PolicyZero.lean`. -/
 
 namespace Cube.Numerics
 variable [Cube.Policy.Cfg]
@@ -67,7 +57,7 @@ theorem cubeC_pos : 0 < cubeC := by
   unfold cubeC; positivity
 
 /-- Any coefficient above `cubeC` leaves room for an axis coefficient above the
-local limit `√(1/(4F_∞))` and a contraction above `1/2`. -/
+local limit `√(1/(4 Flim))` and a contraction `ρ` with `1/2 < ρ < 1`. -/
 theorem cube_margins_of_gt {C : ℝ} (hC : cubeC < C) :
     ∃ a ρ : ℝ, Real.sqrt (1 / (4 * Cube.Policy.Flim)) < a ∧ 1 / 2 < ρ ∧ ρ < 1 ∧
       a + C * Real.sqrt ρ < C := by

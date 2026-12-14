@@ -5,12 +5,12 @@ set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
-/-! # Work item D2, closed: the local-label numerics and the trees stage
+/-! # Planner stage D2: the local-label numerics and the trees stage
 
 `localCodes` is the `LocalCodes` interface of `PlanStageTreesDry` (red source codes `srcCN`,
 destination test `dstWN`, packed local index `pkWN` of `PlanStageLocalCodesMath`, with the
-`Dry` derivations of `PlanStageLocalCodesDry`), and `stage_trees` is
-`PlannerSpec.stage_trees` without hypotheses.
+`Dry` derivations of `PlanStageLocalCodesDry`), and `stage_trees` is the trees stage
+(`PlannerSpec.Stages.trees`) without hypotheses.
 
 Cube port of `Multiscale/PlanStageLocalCodes.lean` (credit to its authors). Only the declarations
 that read the width plan are copied, with
@@ -37,7 +37,7 @@ noncomputable def localCodes : LocalCodes where
   dst_dry := by intro κ c π hc j u hj hu _ _; exact dst_dryL hc hj hu
   pk_dry := by intro κ c π hc j u hj hu _ _; exact pk_dryL hc hj hu
 
-/-- **D2** (`PlannerSpec.stage_trees`). -/
+/-- **D2**: the trees stage (`PlannerSpec.Stages.trees`). -/
 theorem stage_trees : b3.Dry small TTrees trees := stage_trees' localCodes
 
 end Cube.PlanStageTrees

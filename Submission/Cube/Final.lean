@@ -15,12 +15,13 @@ import Submission.Cube.PolicyZero
 set_option linter.unusedSectionVars false
 
 /-!
-# The 2.2076 cube: final wiring
+# The cube step: final wiring
 
-The proved (ported) planner stages fill `Cube.PlannerSpec.Stages`. The planner
-fields of `Cube.TopLevel.Inputs` are rebuilt from a proved `Stages` (`toInputs`), the bank part is
-`Cube.BankInst.mkBankFields`. The bank counting bounds are `Cube.Counting.bb_*`; the assembly stage is
-passed as a hypothesis until it is proved.
+The planner stages fill `Cube.PlannerSpec.Stages` (`stages_of`). The planner fields of
+`Cube.TopLevel.Inputs` are rebuilt from a `Stages` (`toInputs`); the bank part is
+`Cube.BankInst.mkBankFields` with the counting bounds `Cube.Counting.bb_*` (`bankFields`).
+`race_bound_of` takes the assembly stage as an argument; `race_bound_cfg` supplies it with
+`Cube.PlanAssemble.stage_assemble'`, and `race_bound` specializes to `Cube.PolicyZero.cfgZero`.
 -/
 
 open Filter OAI.PowerSaving OAI.PowerSaving.RAM
@@ -30,7 +31,7 @@ variable [Cube.Policy.Cfg]
 
 open Cube.PlannerSpec
 
-/-- All planner stages, from the ported proofs plus the assembly stage. -/
+/-- All planner stages, from the stage proofs and the assembly stage `hA`. -/
 theorem stages_of (hA : b13.Dry small Prep target) : Stages :=
   ⟨Cube.PlanStageParams.stage_params, Cube.PlanStageCodes.stage_codes,
     Cube.PlanStageKeys.stage_keys, Cube.PlanStageTrees.stage_trees,

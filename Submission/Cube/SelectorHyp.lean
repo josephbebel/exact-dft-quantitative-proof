@@ -5,7 +5,7 @@ set_option autoImplicit false
 
 /-! # The selector hypotheses of a policy setup
 
-Phase B7. The hypotheses under which the solved selector weight cancels every odd heavy type
+The hypotheses under which the solved selector weight cancels every odd heavy type
 and divides validly (`Cube.SelectorCore.exists_good`), stated on a `SelectorPolicy.Setup`
 alone, so that they can be carried by the policy configuration `Cube.Policy.Cfg`:
 

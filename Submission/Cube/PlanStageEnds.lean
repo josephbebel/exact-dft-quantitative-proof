@@ -8,7 +8,7 @@ set_option maxHeartbeats 1000000
 
 /-! # Planner stage B1: the endpoint charts
 
-`stage_ends' : Lin b6 nEnds TEnds freeEnds` (work item B1 of `PlannerSpec`).
+`stage_ends' : Lin b6 nEnds TEnds freeEnds` (stage B1 of `PlannerSpec`).
 
 * **Math** (`PlanStageEndsMath`). For a realized key every local label `l` names a red source
   `srcLoc` and a blue destination `dstLoc` (coset coordinates), so its endpoint charts are the

@@ -3,7 +3,7 @@ import Submission.Multiscale.PlanStageRoutesGen
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! # B2 helper: `Dry` derivation of one route chart
+/-! # Stage B2: `Dry` derivation of one route chart
 
 `KD`: the numeric key data, parameter tables and local word of one route chart, on any bench.
 From `KD`: the letter tape of the coset label (`vlTp_dry`), the route contexts of the plain and the

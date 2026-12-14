@@ -9,9 +9,9 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option linter.unusedVariables false
 
-/-! # Planner stage D3c: the assembly of the preparation (work item `stage_assemble`)
+/-! # Planner stage D3c: the assembly of the preparation
 
-`stage_assemble' : b13.Dry small Prep target`, the statement of `Cube.PlannerSpec.stage_assemble`.
+`stage_assemble' : b13.Dry small Prep target`, the field `assemble` of `Cube.PlannerSpec.Stages`.
 
 The preparation is the reference form `targetR` of `PlanAssembleMath` (`targetR_eq`): tuples,
 tables and reads of the stored stage values only. Every table has `poly(small)` cells (`m`,
@@ -515,7 +515,7 @@ end Gen
 
 theorem i13 : b13.Instant b13 id := ⟨envNow b13, Small.self _⟩
 
-/-- **Stage D3c (assembly)**, `Cube.PlannerSpec.stage_assemble`. -/
+/-- **Stage D3c (assembly)**, the field `assemble` of `Cube.PlannerSpec.Stages`. -/
 theorem stage_assemble' : b13.Dry small Prep target :=
   Dry.congr (targetG i13) targetR_eq
 

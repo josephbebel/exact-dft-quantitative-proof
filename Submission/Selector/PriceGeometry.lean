@@ -1,11 +1,11 @@
 import Mathlib
 
 /-!
-# Shift geometry (geometry.md, path bounds and eqs. (2)–(4); boost.md, matching bound)
+# Shift geometry: path bounds and matching bounds
 
-Item E3 of `notes/selector-price-plan.md`, combinatorial core. Everything is stated in absolute
-lattice coordinates: the grid is `G = [α, α + N) ⊆ ℤ` (the point `X ∈ G` is the price argument
-`X / N`), the shift is `τ = T N`. For one layer and one level `0 ≤ s ≤ 1/4`:
+Combinatorial core of the shift geometry. Everything is stated in absolute lattice coordinates:
+the grid is `G = [α, α + N) ⊆ ℤ` (the point `X ∈ G` is the price argument `X / N`, and
+`a = α / N`), the shift is `τ = T N`. For one layer and one level `0 ≤ s ≤ 1/4`:
 
 * `L` is the low set `{Q < s}`,
 * `H1 ⊇` all translates `x ± τ ∈ G` of low sites (`Q ≥ 1/2 - s`, counted by `h`),
@@ -15,16 +15,18 @@ lattice coordinates: the grid is `G = [α, α + N) ⊆ ℤ` (the point `X ∈ G`
 These closure properties are `ShiftGeom`. With `f = |L|/N`, `h = |H1|/N`, `g = |H2|/N`:
 
 * `ShiftGeom.half`: `2τ ≤ N → f ≤ 2h` (each site has a neighbour at distance `T`);
-* `ShiftGeom.twoThirds`: `4τ ≤ N → 2f ≤ 3h` (geometry.md (1));
+* `ShiftGeom.twoThirds`: `4τ ≤ N → 2f ≤ 3h`;
 * `ShiftGeom.matching_one`, `ShiftGeom.matching_two`: `f ≤ h + (1 - 2T)`, and
   `f ≤ h + (4T - 1)` for `3τ ≤ N ≤ 4τ` (path matching);
-* `ShiftGeom.eq2a`, `ShiftGeom.eq2b`: geometry.md (2), with `D = |a-T| + (a+2T-1)_+ + (T-a)_+`;
-* `ShiftGeom.eq3`: geometry.md (3) for `b = 4`;
-* `ShiftGeom.eq4`: geometry.md (4).
+* `ShiftGeom.eq2a` (`1/4 ≤ T ≤ 1/3`): `g + (3/2)h ≥ (9/4)f - D - 1/N`, and `ShiftGeom.eq2b`
+  (`1/4 ≤ T ≤ 1/2`): `g + h ≥ 2f - D - (1-3T)_+ - 1/N`, with
+  `D = |a-T| + (a+2T-1)_+ + (T-a)_+` (`geoD`);
+* `ShiftGeom.eq3` (`1/3 ≤ T ≤ 1/2`, `N` even):
+  `g + 4h ≥ 4f - 2(T-a)_+ - 2(a + 3/2 - 5T)_+ - 2/N`;
+* `ShiftGeom.eq4` (`1/2 ≤ T ≤ (1+a)/2`, `a ≤ 1/2`): `g + 3h ≥ 3f - 2(a+T-1)_+ - 2/N`.
 
-The proofs follow geometry.md, with all counting done through translates of intervals, the
-Cauchy–Davenport bound `|X + Y| ≥ |X| + |Y| - 1` in `ℤ`, and clipping to windows. The losses
-come out slightly better than in the notes (`-1/N` or `-2/N` in place of `-2/N`, `-3/N`).
+All counting is done through translates of intervals, the Cauchy–Davenport bound
+`|X + Y| ≥ |X| + |Y| - 1` in `ℤ`, and clipping to windows.
 -/
 
 namespace Selector
@@ -214,7 +216,7 @@ theorem half (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) (h2 : 2 * τ ≤ N
   have c2 := card_le_card (inter_subset_left (s₁ := H1) (s₂ := Ico (α + N - τ - τ) (α + N - τ)))
   omega
 
-/-- **geometry.md (1)**, `h ≥ 2f/3` when `T ≤ 1/4`. Write `a₁, a₃` for the low sites in the
+/-- **`h ≥ 2f/3`** when `T ≤ 1/4`. Write `a₁, a₃` for the low sites in the
 first and last portions of length `T`. Then `h ≥ f - a₃`, `h ≥ f - a₁` (translate the rest
 inwards) and `h ≥ a₁ + a₃` (the two inward translates are disjoint since `4T ≤ 1`). -/
 theorem twoThirds (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) (h4 : 4 * τ ≤ N) :
@@ -273,12 +275,12 @@ theorem matching_two (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) (h3 : 3 * 
   rw [e6] at p2 hH
   omega
 
-/-! ### The two end intervals (geometry.md (2)) -/
+/-! ### The two end intervals (`eq2a`, `eq2b`) -/
 
-/-- The loss `D = |a-T| + (a+2T-1)_+ + (T-a)_+` of geometry.md (2), in lattice units. -/
+/-- The loss `D = |a-T| + (a+2T-1)_+ + (T-a)_+` of `eq2a`, `eq2b`, in lattice units. -/
 def geoD (N : ℕ) (α τ : ℤ) : ℤ := |α - τ| + max 0 (α + 2 * τ - N) + max 0 (τ - α)
 
-/-- The `h` count in geometry.md (2): with `A, B, C` the low sites in the first `T`, middle
+/-- The `h` count of `eq2a`, `eq2b`: with `A, B, C` the low sites in the first `T`, middle
 `1 - 2T` and last `T` portions, `h ≥ 2β + α' - o₁` and `h ≥ 2β + χ - o₂`, where the overlaps
 satisfy `o₁ + o₂ ≤ β` and `o₁, o₂ ≤ (1 - 3T)_+`. -/
 theorem eq2_h (h : ShiftGeom N α τ L H1 H2) (_hτ : 0 ≤ τ) (h2 : 2 * τ ≤ N) (h4 : N ≤ 4 * τ) :
@@ -400,7 +402,7 @@ theorem eq2_h (h : ShiftGeom N α τ L H1 H2) (_hτ : 0 ≤ τ) (h2 : 2 * τ ≤
     have := card_union_add_card_inter Bp Cm
     omega
 
-/-- The `g` count in geometry.md (2), both end sets nonempty: `T + (A-A)_{≥0}` (or the same with
+/-- The `g` count of `eq2a`, `eq2b`, both end sets nonempty: `T + (A-A)_{≥0}` (or the same with
 `C`) clipped to the first portion, and `T + C - A` clipped to the rest. -/
 theorem eq2_g (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) (h2 : 2 * τ ≤ N)
     (hA : (L ∩ Ico α (α + τ)).Nonempty) (hC : (L ∩ Ico (α + N - τ) (α + N)).Nonempty) :
@@ -464,7 +466,7 @@ theorem eq2_g (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) (h2 : 2 * τ ≤ 
   · rw [max_eq_right (by exact_mod_cast hle)]; omega
   · rw [max_eq_left (by exact_mod_cast hle)]; omega
 
-/-- **geometry.md (2), first line** (`1/4 ≤ T ≤ 1/3`):
+/-- **End intervals, first bound** (`1/4 ≤ T ≤ 1/3`):
 `g + (3/2) h ≥ (9/4) f - D - 1/N`, in lattice units. -/
 theorem eq2a (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) (h3 : 3 * τ ≤ N) (h4 : N ≤ 4 * τ) :
     9 * (L.card : ℤ) ≤ 4 * H2.card + 6 * H1.card + 4 * geoD N α τ + 4 := by
@@ -489,7 +491,7 @@ theorem eq2a (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) (h3 : 3 * τ ≤ N
     rw [hA, card_empty] at s1 hh1
     omega
 
-/-- **geometry.md (2), second line** (`1/4 ≤ T ≤ 1/2`):
+/-- **End intervals, second bound** (`1/4 ≤ T ≤ 1/2`):
 `g + h ≥ 2f - D - (1-3T)_+ - 1/N`, in lattice units. -/
 theorem eq2b (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) (h2 : 2 * τ ≤ N) (h4 : N ≤ 4 * τ) :
     4 * (L.card : ℤ) ≤ 2 * H2.card + 2 * H1.card + 2 * geoD N α τ + 2 * max 0 (N - 3 * τ) + 2 := by
@@ -515,9 +517,9 @@ theorem eq2b (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) (h2 : 2 * τ ≤ N
     rw [hA, card_empty] at s1 hh1
     omega
 
-/-! ### Three-vertex paths (geometry.md (3), `b = 4`) -/
+/-! ### Three-vertex paths -/
 
-/-- **geometry.md (3)** with `b = 4` (`1/3 ≤ T ≤ 1/2`, `N = 2M`):
+/-- **Three-vertex paths** (`1/3 ≤ T ≤ 1/2`, `N = 2M`):
 `g + 4h ≥ 4f - 2(T-a)_+ - 2(a + 3/2 - 5T)_+ - 2/N`, in lattice units. -/
 theorem eq3 (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) {M : ℤ} (hM : (N : ℤ) = 2 * M)
     (h2 : 2 * τ ≤ N) (h3 : N ≤ 3 * τ) :
@@ -594,10 +596,10 @@ theorem eq3 (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) {M : ℤ} (hM : (N 
     le_rfl
   omega
 
-/-! ### Long shifts (geometry.md (4)) -/
+/-! ### Long shifts -/
 
-/-- **geometry.md (4)** (`1/2 ≤ T ≤ (1+a)/2`): `g + 3h ≥ 3f - 2(a+T-1)_+ - 2/N`, in lattice
-units. -/
+/-- **Long shifts** (`1/2 ≤ T ≤ (1+a)/2`, `a ≤ 1/2`): `g + 3h ≥ 3f - 2(a+T-1)_+ - 2/N`, in
+lattice units. -/
 theorem eq4 (h : ShiftGeom N α τ L H1 H2) (hτ : 0 ≤ τ) (h2 : N ≤ 2 * τ) (h2' : 2 * τ ≤ N + α)
     (hα : 2 * α ≤ N) :
     3 * (L.card : ℤ) ≤ H2.card + 3 * H1.card + 2 * max 0 (α + τ - N) + 2 := by

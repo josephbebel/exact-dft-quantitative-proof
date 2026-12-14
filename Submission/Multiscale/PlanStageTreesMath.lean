@@ -4,7 +4,7 @@ import Submission.Multiscale.InputsWidth
 import Submission.Multiscale.PlanTreeFacts
 
 
-/-! # D2 helper: numeric forms of the tree tables (work item D2 of `PlannerSpec`) -/
+/-! # Stage D2: numeric forms of the tree tables -/
 set_option autoImplicit false
 
 namespace Multiscale.PlanStageTrees
@@ -14,7 +14,7 @@ open Multiscale.WidthPlan Multiscale.PlannerSpec
 open Multiscale.ChartDigits (wbit wbit_lt)
 noncomputable section
 
-/-! ## Bits (copied from `PlanStageEndsMath`, work item B1) -/
+/-! ## Bits (copied from `PlanStageEndsMath`) -/
 
 theorem wbit_low (x y b c : ℕ) (hb : b < c) : wbit (x + 2 ^ c * y) b = wbit x b := by
   unfold wbit

@@ -2,7 +2,7 @@ import Submission.Multiscale.PlanStageTreesKit
 
 set_option autoImplicit false
 
-/-! # D2 helper: the `Dry` derivation of the tree tables
+/-! # Stage D2: the `Dry` derivation of the tree tables
 
 On `b3` (params, codes, keyTab) the stage binds three tables and then reads them:
 

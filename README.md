@@ -33,8 +33,8 @@ The prefix-height cube of the previous certificate (three edge-ordered
 subset-sum passes over the full Boolean cube of grade rows, with Fourier
 endpoint transforms shared within runs) runs with an exact-mass selector:
 
-- **Planner** (`Submission/Selector/Planner.lean`). Equal blocks with a length
-  shift $\sigma \approx R/\log 2$, so the capacity rises from
+- **Planner** (`Submission/Selector/Planner.lean`). Equal blocks with rational
+  length shifts approaching $R/\log 2$ from below, so the capacity rises from
   $1/\log 3 - \log(17/8)/(2\log^2 3)$ to $F_\infty$.
 - **Charged mask.** Interpolated weights cancel every heavy odd binomial type.
   The rank lemma comes from Lucas and Krawtchouk parity (`Selector/Rank`,

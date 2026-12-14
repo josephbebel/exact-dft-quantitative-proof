@@ -167,7 +167,7 @@ private theorem logWidth_contract_of_pow {k child : ℕ} (h : (child+1)^100 ≤ 
   linarith only [hlog]
 
 /-- Every linear bundle, including both halves of the largest auxiliary
-bundle, contracts log width by the factor required by the seven-coefficient
+bundle, contracts log width by the factor `67/100` of the repair-free
 recurrence. The reserve can vary freely with the input. -/
 theorem eventually_linearMiddle_logWidth :
     ∀ᶠ k : ℕ in atTop, ∀ r child : ℕ,

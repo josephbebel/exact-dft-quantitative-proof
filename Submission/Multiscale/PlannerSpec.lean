@@ -10,12 +10,12 @@ This file fixes the architecture of the multiscale planner RAM, the program behi
 `prepare`, `prepareWork`, `prepareDegree`, `prepare_ok` and `prepare_work_le` fields of
 `Multiscale.TopLevel.Inputs`. It contains
 
-* the **stage values**: Lean functions of the width `k` with RAM types (`stage_*` below);
-* one **stage lemma** per stage (proved in the `PlanStage*` files), each a `Dry` judgment
+* the **stage values**: Lean functions of the width `k` with RAM types (`codes` …
+  `labelCharts` below);
+* the **stage obligations** `Stages`: one judgment per stage, each a `Dry` judgment
   (cost `poly(small k)`) or a `Lin` judgment (cost `n k · V k + poly(small k)`, for the
-  stages that output `n k` chart tapes of length `V k`);
-* two **counting lemmas** (proved in `PlanCounting`): `small_dom` (`poly(small) ≤ V` eventually)
-  and `plan_le_bank` (`planSize ≤ c · bankOrd` eventually);
+  stages that output `n k` chart tapes of length `V k`), and two counting facts, `dom`
+  (`poly(small) ≤ V` eventually) and `bank` (`planSize ≤ c · bankOrd` eventually);
 * the **proved composition**: `planner_of : Stages → ∃ prog C D, ∀ᶠ k, (run prog k).OK
   (preparationAt k) (C·(planSize k+1)) ((2^k+2)^D)`, and `work_of_bank`, which turns
   `TopLevel.Inputs.bank_work_le` into `prepare_work_le` for `prepareWork k = C·(planSize k+1)`.
@@ -29,7 +29,7 @@ one `Bench.extend` per stage, so stage `i` may read every earlier stage value fo
 | bench | adds value | type | judgment | count |
 |---|---|---|---|---|
 | `b0` | input `k` | `w` | | |
-| `b1` | `PlanCanParams.params` | `Out` | `Dry` (done: `PlanCanParams.dry`) | 0 |
+| `b1` | `PlanCanParams.params` | `Out` | `Dry` (`PlanCanParams.dry`) | 0 |
 | `b2` | `codes`: offsets, out offsets, banks as codes | `TCodes` | `Dry` | 0 |
 | `b3` | `keyTab`: encoded keys, plain order | `TKeys` | `Dry` | 0 |
 | `b4` | `trees`: tree levels/folds, leaf indices, free directory | `TTrees` | `Dry` | 0 |
@@ -49,13 +49,14 @@ label (`labelCharts`, `2·m·W` tapes) and not per group.
 
 The stage values are the Lean subterms of `boundaryPlan` themselves (or explicit numeric
 encodings of plan objects for the tables `codes`, `keyTab`), so no separate decode lemma
-is needed between stages; the read-back facts that several items use are stated here
-(`maskCode_wbit`, proved in `PlanStageKeysPure`).
+is needed between stages. The mask read-back is `Cube.PlanStageKeys.maskCode_wbit`;
+`PlanStageSpectra.wbit_maskCode` and `PlanStageEnds.mask_wbit` are equivalent local versions.
 
 `small k = 2^(2(m+a) + 2·labelBits + 2L + 2t) + k` dominates every table size
 (labels `W`, columns `2^{2H}`, keys `≤ W²`, local labels `2^ell ≤ W`, groups `≤ 2^L·W`,
 bank candidates `≤ W·4^L`, grades `2^{2t}`, the parameter search `poly(k)`), and it is
-`2^{O(k^{1/3})}` while `V k = 2^{f·2(m+a)} ≥ 2^{k - O(k^{1/3})}` (research note §1.2).
+`2^{O(k^{1/3})}` while `V k = 2^{f·2(m+a)} ≥ 2^{k - O(k^{1/3})}`; every fixed power of
+`small k + 2` is eventually below `V k` (`PlanCounting.small_dom`).
 `planSize k = (chartCount k + 1) · V k` with `chartCount = 2 + nEnds + nRoutes + nLabel`.
 
 ## Proved helpers
@@ -63,87 +64,34 @@ bank candidates `≤ W·4^L`, grades `2^{2t}`, the parameter search `poly(k)`), 
 `≤ n·V + G` with `Small small G`), `can_of_prog` (a closed `Prog` with an `OK` bound and a
 `Small` peak is a `Can`). Reading earlier values: `envNow bᵢ` then `Moves.fst`/`Moves.snd`;
 e.g. on `b5` the parameter tuple is `Moves.snd (Moves.fst (Moves.fst (Moves.fst (Moves.fst
-(envNow b5)))))` and `m` is its `.2.2.2.2.1` (`PlanCanParams.params_m`). This plumbing and
-`can_of_prog` were checked on the gauge half of D1 (`MiddleGaugeTableRAM.compile_ok` piped
-after `(m+a, f)`), see `scratch_ps/GaugeCheck.lean`.
+(envNow b5)))))` and `m` is its `.2.2.2.2.1` (`PlanCanParams.params_m`).
 
-## Work items (each in its own new file, importing only this file and its own helpers)
-To fill item X: create the target file, `import Submission.Multiscale.PlannerSpec`, prove
-the statement under a new name (e.g. `PlanStageCodes.stage_codes`), and never edit this
-file; the final `Submission/Multiscale/PlannerAssembly.lean` imports all target files and
-applies `planner_fields` to `⟨…⟩ : Stages`. Stage lemmas proved on a smaller bench lift
-with `Lin.lift` / `Moves.transfer h (Instant.extend _ _)`. Costs: `Dry` means any fixed
-polynomial of `small k`; quadratic list algorithms are fine (note §1.2, §3).
+## Stage labels and implementations
+The stages carry the labels below, which the `PlanStage*` files and `Cube.PlannerSpec` use.
+`Stages` is not instantiated at the multiscale width plan. The cube planner `Cube.PlannerSpec`
+imports the stage types, `finTab`, `maskCode` and `can_of_prog` from this file, copies the
+stage values, the `Lin` layer and `chain`, and proves its stage judgments at the cube width
+plan. The multiscale files below hold the parts that do not depend on the width plan, and two
+stage judgments proved at the multiscale plan.
 
-**Agent A (labels, banks, keys).**
-* A1 `stage_codes` → `Submission/Multiscale/PlanStageCodes.lean` (3–5 d).
-  Offsets/out offsets: prefix-sum loops over `r` (from `params`). Banks: transcribe
-  `BanksGreedy.greedyBanks` (`Cover.greedy` over `Enum.allPi` candidates) as a loop whose
-  state is the list of chosen codes; candidates and items are product ranges of letter
-  codes (`PlanCanList.filter_dry`), `formCovers`/`flipCovers` are parity sums of codes.
-  Main risk: matching `Cover.greedy`'s tie-breaking exactly (prove `ofList` of the RAM
-  state = `ofList` of the Lean list by induction on the fuel).
-* A2 `stage_keys` + `maskCode_wbit` → `PlanStageKeys.lean` (3–4 d).
-  `freePairs` is a filter of `range (W·W)` (`flatMap_filter_map_range`), `sig` via
-  `firstForm/firstFlip` searches (`find_dry`), `keyList` = `dedup` = filter by "no later
-  equal" (`dedup_eq_filter_range`, `O(W⁴)` is fine), compare keys by their encodings
-  (injective encoding lemma needed). Per-key fields: `ptOf/psOf` searches, `srcPos/dstPos/
-  plainPos` filtered `finRange`s, `dOff` sums, `keyStates`, colouring codes.
+| label | field of `Stages` | multiscale files | stage judgment |
+|---|---|---|---|
+| P0 | (parameters) | `PlanCanParams` | `PlanCanParams.dry`, `stage_params` |
+| A1 | `codes` | `PlanStageCodes{Pure,RAM,Enc,Kit,Lists}` | `Cube.PlanStageCodes.stage_codes` |
+| A2 | `keys` | | `Cube.PlanStageKeys.stage_keys` |
+| D2 | `trees` | `PlanStageTrees{Math,Kit,Dry}`, `PlanStageLocalCodes{Math,Dry}` | `PlanStageTrees.stage_trees`, `Cube.PlanStageTrees.stage_trees` |
+| C1 | `ranks` | | `Cube.PlanStageRanks.stage_ranks` |
+| D1 | `vtapes` | `PlannerPoC` | `Cube.PlanStageVTapes.stage_vtapes` |
+| B1 | `ends` | `PlanStageEnds{Math,RAM}` | `Cube.PlanStageEnds.stage_ends'` |
+| B2 | `routes` | `PlanStageRoutes{Math,Ev,Tab,Gen,Dry}` | `Cube.PlanStageRoutes.stage_routes'` |
+| C2 | `spectra` | `PlanStageSpectra{Bits,Kernel,Value,Grain,Bounds}` | `PlanStageSpectra.stage_spectra`, `Cube.PlanStageSpectra.stage_spectra` |
+| C3 | `charged` | `PlanStageCharged{Math,Kit}` | `Cube.PlanStageCharged.stage_charged'` |
+| C4 | `labels` | | `Cube.PlanStageLabels.stage_labels'` |
+| D3 | `assemble` | | `Cube.PlanAssemble.stage_assemble'` |
+| D4 | `dom`, `bank` | `PlanCounting` | `PlanCounting.small_dom`, `PlanCounting.plan_le_bank` |
 
-**Agent B (free charts; ChartDigits + `PlannerPoC.lift_moves`).**
-* B1 `stage_ends` → `PlanStageEnds.lean` (4–6 d). Per key `e` and local label `l`: decide
-  red source / blue destination (`PlanFits.src_fits_exists` etc. and their converses, to
-  prove: "fits exist ↔ the colour condition"; needs `∀ p ∈ D, ∃ blue/red letter`, from
-  nonzero forms), then the column table `endTab … (srcMat/dstMat/plainMat …)`,
-  `idTab` when absent (`ChartDigits.chartOf_*_tape`, `chartOf_*_none`), lifted by
-  `lift_moves` (`O(V + f)`). Column tables cost `2^{2H}·poly(H)`, i.e. `poly(small)`.
-* B2 `stage_routes` → `PlanStageRoutes.lean` (3–4 d). Same skeleton per query `j < m`:
-  `ChartDigits.srcRouteOf_src_tape`, `dstRouteOf_dst_tape`, `*_plain_tape`, `*_none`, with
-  `vl` the letter codes of `srcLabel σ (unpackLocal ell l)` / `dstLabel σ (unpackLocal ell l)`
-  (coset coordinates: `CosetLetters.ins` at the key's pivots, codes in its header) and `bl = colourNat rr fc fl`
-  (`blueOf_iff`). Shares the fits decision with B1 (copy the lemma or put it in a helper
-  file `PlanFitsDecide.lean` owned by B).
-
-**Agent C (charged side, spectra, ranks).**
-* C1 `stage_ranks` → `PlanStageRanks.lean` (1 d). Reuse closed programs (`Bank.closed`:
-  any `Prog` with an `OK` bound is a `Can`): `SparseMiddleGradesRAM.build_ok (2t)`,
-  `QueryGradeDirectoryRAM.fromGrades_ok (2t) s d` (rows `j < 2t = m+1`, `strideTape`),
-  `MiddleGaugeReadoutRAM.complement_ok`; all `O(2^{2t}·poly)`, `2^{2t} ≤ small`.
-  Note `t ≥ 1` always; `fromGrades_ok` needs `0 < 2t`.
-* C2 `stage_spectra` → `PlanStageSpectra.lean` (2–3 d). Decide `Kernel σ (diffLabel σ Δ)`
-  (support test and `findIdx?` over the form codes of `codes`), mask value
-  `-P(D) = -2^{-(L-1)}·Σ_U χ_U(D)` as an integer sum and a binary-doubling complex numeral
-  (`natC` is too slow), naive `O(4^ell)` Walsh sums (`Can.sum` loops, `χ` = parity).
-* C3 `stage_charged` → `PlanStageCharged.lean` (2–3 d). `chargedSets` (filter of
-  `range 2^L` by `coeff ≠ 0`, decided by an integer sum), `chargedGroups` (product-range
-  filter), `members` (filter of `range W`), the rational `coeff/2^((a+1)f)`,
-  `activeFlags`, `chargedDirectory` (filterMap over groups + `idxOf`).
-* C4 `stage_labels` → `PlanStageLabels.lean` (2 d). `ChartDigits.dstChart_tape` and
-  `srcChartInv_tape` give the column tables `chargedDstNat/chirpNat` (a `tab`) and the
-  `sow` of `chargedSrcNat`; lift by `lift_moves`; `vl` = letter codes of `labelOf l`.
-
-**Agent D (shared tapes, trees, assembly, counting).**
-* D1 `stage_vtapes` → `PlanStageVol.lean` (0.5 d). Chirp chart: `PlannerPoC`
-  (`digitTab`, `lift_moves`, `chirpChart_tape`). Gauge table: the closed program
-  `MiddleGaugeTableRAM.compile` with `compile_ok (m+a) f` (`1400·(V+1)`).
-* D2 `stage_trees` → `PlanStageTrees.lean` (3–4 d). `states`, `level`, `parents` as
-  product-range filters over encoded nodes `(labelCode, last state)` (`PlanCanList`),
-  `flags` by a search for the out slot, `egressFold` children filters, `leafIndex` an
-  `idxOf` search, `freeDirectory` a `filterMap` over keys with `Dst` and `pack ∘ localOf`.
-* D3 `stage_assemble` → `PlanStageAssemble.lean` (2 d). Bind the free scale
-  `(2^((a+1)f))⁻¹`; build `boundaryPlans` as `tab (t+1)` of `tab (t+1)` of references
-  into the pool (`look`), chirp phases as `tab W` of `(l, chart)`; prove the reference
-  form equal to `Shape.boundaryPlan` with `PlanCanList.tab_congr`/`Tape.look_tab`
-  (`labelOf_labelCode` for the charged member lookups); then `preparationAt`.
-* D4 `small_dom`, `plan_le_bank` → `PlanCounting.lean` (2 d). `small_dom`: copy
-  `WidthPlan.beta_small` with `12·8^β ≤ k` strengthened to `D·8^β ≤ k`, plus
-  `2^z ≤ (k+1)^{1/3}` and `low ≥ k - reserve - labelBits - 2(m+a)`. `plan_le_bank`:
-  `bankOrd ≥ boundaryWork (t-1) t`; its `freeWork` has, per key, `2^ell·Rs·rowWork V H ≥
-  2^ell·V` and `FreeQueryMixingRAM.Work ell (2^ell) V Rd m ≥ 2·m·2^ell·V`; its
-  `chargedWork` has `350·(Rd+1)·(V+1)·W` with `Rd = C(2t,t) ≥ t+1 > m/2`; `chirpWork ≥ V`.
-
-Total ≈ 27–37 agent-days; the critical path is B1/B2 (endpoint and route charts) and A1
-(banks). Every other item is routine `PolyCan` plumbing. -/
+Stage judgments proved on a smaller bench lift with `Lin.lift` /
+`Moves.transfer h (Instant.extend _ _)`. -/
 
 namespace Multiscale.PlannerSpec
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty OAI.PowerSaving.Binary
@@ -539,15 +487,8 @@ theorem planner_fields (H : Stages) :
   obtain ⟨c, hc⟩ := H.bank
   exact ⟨prog, C, D, C * (c + 1), h, fun bc hb => work_of_bank C c bc hc hb⟩
 
-/-! ## The work items
-
-Statements removed: the work items `maskCode_wbit`, `maskCode_lt`, `stage_codes` …
-`stage_assemble`, `small_dom`, `plan_le_bank`, their bundle `stages`, and the `Inputs` fields
-built from it (`prepare`, `prepareConst₀`, `prepareDegree`, `prepareExtra`, `prepareWork`,
-`prepare_ok`, `prepare_work_le`) of this obsolete multiscale planner. Proved stage lemmas are in
-the `Multiscale.PlanStage*` files (e.g. `Multiscale.PlanStageSpectra.maskCode_lt'`); `small_dom`
-and `plan_le_bank` are proved in `Submission/Multiscale/PlanCounting.lean`. The cube planner
-(`Cube.PlannerSpec`, `Cube.Final`) supersedes this composition. -/
+/-! `Stages` is not instantiated at the multiscale width plan; the cube planner
+`Cube.PlannerSpec` reuses this layer (see the module header). -/
 
 end
 end Multiscale.PlannerSpec

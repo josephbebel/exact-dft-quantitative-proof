@@ -8,7 +8,7 @@ set_option maxHeartbeats 2000000
 
 Row zero of the translated kernel bank supplies its one-bit pivot representatives.
 Every other row is already translated to colour one. Toggling a representative
-when the requested colour is zero gives the original Python kernel order. -/
+when the requested colour is zero gives the original kernel order. -/
 
 namespace AdaptiveDFT.LinearFreeCosetWordsRAM
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset

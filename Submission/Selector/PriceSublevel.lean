@@ -1,16 +1,17 @@
 import Submission.Selector.PriceCyclic
 
 /-!
-# Sublevel growth on the lattice (entropy.md, eq. (3), combinatorial core)
+# Sublevel growth on the lattice (combinatorial core)
 
 Indices are integers in `[0, N)`. `A ⊆ B` are the strict sublevels at `s ≤ t`, and `S` is the
 strict sublevel at `t + 2s`. The price argument shows that `S` contains every index
 `b + a - a' + e` (`b ∈ B`, `a, a' ∈ A`, `e ∈ {0,1}`) in range. Also `S` misses some index,
-because `t + 2s ≤ P`. Then `|S| ≥ |B| + |A| - 1`, which is (3) after dividing by `N`.
+because `t + 2s ≤ P`. Then `|S| ≥ |B| + |A| - 1`, which gives `F(t+2s) ≥ F(t) + F(s) - 1/N`
+after dividing by `N`.
 
-The proof is the one in entropy.md "Counting sublevels". Reduce `B ∩ [u,v)` and
+Proof: reduce `B ∩ [u,v)` and
 `A ∩ [u,v) - u` modulo `L = v - u`, where `u = min A` and `v = max A`. Apply `cyclic_growth`
-and lift each residue back into `S ∩ [u,v)`. If that hull is incomplete we are done.
+and lift each residue back into `S ∩ [u,v)`. If that hull is incomplete, the bound follows.
 Otherwise use the first missing index `x` beyond `v` (or the last one below `u`): the
 translate `x - v + A` (or `x - u + A`) gives `|A| - 1` new indices of `S \ B`.
 -/

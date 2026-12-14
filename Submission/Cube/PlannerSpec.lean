@@ -21,33 +21,33 @@ and `prepare_work_le` fields of `Cube.TopLevel.Inputs`:
   table;
 * the **stage values** (Lean functions of `k` with RAM types), one **stage judgment** per stage
   (`Dry`: cost `poly(small k)`; `Lin`: cost `n k · V k + poly(small k)`), bundled in `Stages`;
-* the **proved composition** `chain`, `planner_of` and the `Inputs` fields, with
-  `prepareWork k = C·(planSize k + 1)`, `prepareK = 2C`, `prepareC = 0`
-  (`PlanSizes.prepare_le_form`: no comparison with the bank's work is needed, since
-  `planSize ≤ 2^k` eventually);
-* `BankFields` and `BankFields.toInputs`: the remaining (bank) fields of `Inputs` at this plan,
-  so that the planner part is plugged in once and for all.
+* the composition `chain` and `planner_of`; the `Inputs` fields built from them
+  (`Cube.Final.toInputs`) have `prepareWork k = C·(planSize k + 1)`, `prepareK = 2C`,
+  `prepareC = 0` (`PlanSizes.prepare_le_form`: no comparison with the bank's work is needed,
+  since `planSize ≤ 2^k` eventually);
+* `BankFields`: the remaining (bank) fields of `Inputs` at this plan.
 
 ## Stages
 
-| bench | adds value | type | judgment | status |
-|---|---|---|---|---|
-| `b0` | input `k` | `w` | | |
-| `b1` | `params`: the cube parameter tuple | `PlanCanParams.Out` | `Dry id` | port P0 |
-| `b2` | `codes` | `TCodes` | `Dry` | port A1 |
-| `b3` | `keyTab` | `TKeys` | `Dry` | port A2 |
-| `b4` | `trees` | `TTrees` | `Dry` | port D2 |
-| `b5` | `ranks`: `rankTape t j 0 0`, `j ≤ m` | `TRanks` | `Dry` | port C1 (reduced) |
-| `b6` | `vtapes`: chirp chart, gauge table | `TVol` | `Lin 2` | port D1 |
-| `b7` | `freeEnds` | `TEnds` | `Lin nEnds` | port B1 |
-| `b8` | `freeRoutes` | `TRoutes` | `Lin nRoutes` | port B2 |
-| `b9` | `spectra` | `TSpec` | `Dry` | port C2 |
-| `b10` | `charged` | `TCharged` | `Dry` | port C3 |
-| `b11` | `labelCharts` | `TLabel` | `Lin nLabel` | port C4 |
-| `b12` | `events`: `PlanEvents.tables m` | `TEv` | `Dry` | **proved** (`stage_events`) |
-| `b13` | `grades`: complement and parity tapes | `TGrades` | `Dry` | **proved** (`stage_grades`) |
-| | `preparationAt (Q k) k` | `Prep` | `Dry` | new D3c |
+| bench | adds value | type | judgment | code | proof |
+|---|---|---|---|---|---|
+| `b0` | input `k` | `w` | | | |
+| `b1` | `params`: the cube parameter tuple | `PlanCanParams.Out` | `Dry id` | P0 | `PlanStageParams.stage_params` |
+| `b2` | `codes` | `TCodes` | `Dry` | A1 | `PlanStageCodes.stage_codes` |
+| `b3` | `keyTab` | `TKeys` | `Dry` | A2 | `PlanStageKeys.stage_keys` |
+| `b4` | `trees` | `TTrees` | `Dry` | D2 | `PlanStageTrees.stage_trees` |
+| `b5` | `ranks`: `rankTape t j 0 0`, `j ≤ m` | `TRanks` | `Dry` | C1 | `PlanStageRanks.stage_ranks` |
+| `b6` | `vtapes`: chirp chart, gauge table | `TVol` | `Lin 2` | D1 | `PlanStageVTapes.stage_vtapes` |
+| `b7` | `freeEnds` | `TEnds` | `Lin nEnds` | B1 | `PlanStageEnds.stage_ends'` |
+| `b8` | `freeRoutes` | `TRoutes` | `Lin nRoutes` | B2 | `PlanStageRoutes.stage_routes'` |
+| `b9` | `spectra` | `TSpec` | `Dry` | C2 | `PlanStageSpectra.stage_spectra` |
+| `b10` | `charged` | `TCharged` | `Dry` | C3 | `PlanStageCharged.stage_charged'` |
+| `b11` | `labelCharts` | `TLabel` | `Lin nLabel` | C4 | `PlanStageLabels.stage_labels'` |
+| `b12` | `events`: `PlanEvents.tables m` | `TEv` | `Dry` | | `stage_events` |
+| `b13` | `grades`: complement and parity tapes | `TGrades` | `Dry` | | `stage_grades` |
+| | `preparationAt (Q k) k` | `Prep` | `Dry` | D3c | `PlanAssemble.stage_assemble'` |
 
+The stages are bundled in `Cube.Final.stages_of`.
 `small_dom` and `planSize_le` are proved in `Cube/PlanSizes.lean`.
 
 The stage values `codes … labelCharts` are the multiscale ones verbatim, at the cube width plan
@@ -55,7 +55,7 @@ The stage values `codes … labelCharts` are the multiscale ones verbatim, at th
 are statements about `Multiscale.WidthPlan` (whose `shape k`, `m k`, `f k` are different
 functions of `k`), and their proofs read the multiscale parameter tuple
 `Multiscale.PlanCanParams.params` and multiscale facts (`Multiscale.Policy.L`,
-`Multiscale.WidthPlan.W`, …) directly. The ports below are mechanical copies of the multiscale
+`Multiscale.WidthPlan.W`, …) directly. The cube stage files are copies of the multiscale
 stage files with `Multiscale.{WidthPlan,Policy,PlannerSpec,PlanCanParams}` replaced by the cube
 modules; only the generic layers (files that never mention the width plan, e.g.
 `PlanStageCodesPure/RAM`, `PlanStageEndsRAM`, `PlanStageRoutesDry/Ev/Tab`,
@@ -280,7 +280,7 @@ abbrev b11 : Bench false ℕ := b10.extend TLabel labelCharts
 abbrev b12 : Bench false ℕ := b11.extend TEv events
 abbrev b13 : Bench false ℕ := b12.extend TGrades grades
 
-/-! ## The stage obligations -/
+/-! ## The stages -/
 
 /-- One judgment per stage. -/
 structure Stages : Prop where
@@ -326,7 +326,7 @@ theorem chain (H : Stages) : Lin b0 chartCount Prep target := by
   have L0 := Lin.bind (stage_params_lin H.params) L1
   exact L0.mono fun k => by unfold chartCount; omega
 
-/-- **The planner OK theorem**, from the stage obligations (with `small_dom`). -/
+/-- **The planner OK theorem**, from the stages (with `small_dom`). -/
 theorem planner_of (H : Stages) :
     ∃ (prog : Prog false w Prep) (C D : ℕ), ∀ᶠ k in atTop,
       (run prog k).OK (target k) (C * (planSize k + 1)) ((2 ^ k + 2) ^ D) := by
@@ -405,13 +405,10 @@ theorem parityTape_look (n : ℕ) (S : Finset (Fin n)) :
   rw [PlanEvents.pcN_mask S le_rfl, Finset.filter_true_of_mem (fun q _ => q.isLt),
     Nat.even_iff]
 
-/-! ## The work items
+/-! ## The bank fields
 
-Statements removed: the work items `stage_params` … `stage_assemble`, their bundle `stages`, and
-the `Inputs` fields built from it (`prepare`, `prepareConst₀`, `prepareDegree`, `prepareWork`,
-`prepare_ok`, `prepareK`, `prepareC`, `prepare_work_le`). The stages are proved in the
-`Cube.PlanStage*` files and `Cube.PlanAssemble.stage_assemble'`, bundled as
-`Cube.Final.stages_of`; the `Inputs` fields are `Cube.Final.toInputs` in
+The stages are proved in the `Cube.PlanStage*` files and `Cube.PlanAssemble.stage_assemble'`,
+bundled as `Cube.Final.stages_of`; the `Inputs` fields are `Cube.Final.toInputs` in
 `Submission/Cube/Final.lean`. -/
 
 open AdaptiveDFT.AdaptiveAxisPassRAM (ChildPort) in
@@ -442,7 +439,7 @@ structure BankFields where
   bank_work_le : ∀ᶠ k : ℕ in atTop,
     ((groups k * bankOrd k : ℕ) : ℝ) ≤ TopLevel.ordinaryForm bankK bankC k
 
-/-! Statement removed (`BankFields.toInputs`); proved form: `Cube.Final.toInputs` in
+/-! `BankFields` and a proved `Stages` give the `Inputs` fields: `Cube.Final.toInputs` in
 `Submission/Cube/Final.lean`. -/
 
 end

@@ -4,12 +4,12 @@ set_option autoImplicit false
 
 /-! # The box as words: type index and digit decoding
 
-Phase B, step B6b (RAM weight stage, pure part). The RAM stores the solved weight as a table
+Pure part of the machine weight stage. The machine stores the solved weight as a table
 indexed by the position of a type in `Selector.Solve.boxList d n` (lexicographic, block `0`
 most significant), and enumerates the box by that position. Both directions are words:
 
-* `typeIdx n u = Σ_i u_i (n+1)^(d−1−i)` (`typeIdx_cons`): `boxList.getD (typeIdx n u) = u` on
-  the box (`getD_typeIdx`), and `typeIdx n u < (n+1)^d`;
+* `typeIdx n u = Σ_i u_i (n+1)^(d−1−i)`: `boxList.getD (typeIdx n u) = u` on the box
+  (`getD_typeIdx`), and `typeIdx n u < (n+1)^d` (`typeIdx_lt`);
 * `digit n d c i = c / (n+1)^(d−1−i) % (n+1)`: `boxList.getD c = digit n d c` for
   `c < (n+1)^d` (`getD_boxList`);
 * `typeMask_eq_range`: the right side of the solve is a sum over the index range of the box;

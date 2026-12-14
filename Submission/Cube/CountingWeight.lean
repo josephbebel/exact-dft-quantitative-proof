@@ -22,16 +22,21 @@ Notation: `H = m + a`, `V = 2^(2Hf)`, `W = 2^labelBits`, `gam k V = V / (2^k √
    `2^k = groups · W · 2^m · V` gives `groups · gam = 1/(W 2^m √(k+1))`.
 3. **Run multiplicity.** `nOut + nIn ≤ 3·2^m(8⌊√m⌋+12) ≤ 60·2^m·√m` and `nEv ≤ 2m·2^m`.
    The width ratio `√(fA+1)/√(k+1) ≤ √(A+1)/√m` (from `2(m+a)f ≤ k`) cancels the `√m`
-   of the runs and one `√m` of the events; the other `√m` of the events is paid by the
-   capacity test, `NG · √m ≤ W` (`CountingLabels.NG_sq_m_le`, from `W ≥ 2·4^L·m`).
+   of the runs and one `√m` of the events. The other `√m` of the events is paid by
+   `NG · √m ≤ W` (`CountingLabels.NG_sq_m_le`): every charged set lies in the band
+   `2ω(J) ≤ labelBits + b` with `b = Policy.band`, and the band capacity test
+   `2L + z + 2 + b ≤ log₂ W` (`Policy.capacity_band_ge`) pays for the band.
    Result (`weight_norm`): `weight ≤ (60/W)(TI' + TO' + FS') + 2 √(2(a+1)+1)`, with the
    `√(A+1)` forms `TI'`, `TO'`, `FS' = FV √(2L+1)`.
-4. The label counts (`CountingLabels`): `TI', TO' ≤ W·P^(8d+1)·2^β`,
-   `FV ≤ W·P^(2d)·3^L`, `3^L ≤ 2^β`, `√(2a+3) ≤ P·2^β`. So `weight_le` holds with
-   `weightConst = 9`.
+4. The label counts (`CountingLabels`): `TI', TO' ≤ W·P^(8d+1)·2^β` (`tree_sum_le`) and
+   `√(2a+3) ≤ P·2^β` (`aux_sqrt_le`). The free volume is bounded through the surviving
+   types: from the selector threshold `k₀` on, `FV ≤ W·P^(3d)·2^β` (`FV_real`, from
+   `CountingLabels.FV_le_surv`). A surviving type has mass at most `2^(−σL)·3^L`, the length
+   test of the configured policy gives `3^L·2^(−σL) ≤ 2^β`, and the extra `P^d` counts the
+   `(n₀+1)^d` types. So `weight_le` holds with `weightConst = 9`.
 
-The same chain with the sentinels appended once (`bankCalls ++ sentC`) costs
-`(2+2NK)/(W 2^m)` more (`weight_le_sent`, constant `10`).
+The same chain with the sentinels appended once (`bankCalls ++ sentC`) costs at most
+`(2+2NK)/W ≤ 4·P^(3d)·2^β` more (`CountingBank.bb_weight_le`, constant `10`).
 
 The chain mirrors `Multiscale/InputsWeight.lean` (credit to its authors); the generic
 block lemmas are used from there unchanged. -/
@@ -305,7 +310,7 @@ theorem NG_sqrt_le (k : ℕ) : Real.sqrt (WidthPlan.m k) * (NG k : ℝ) ≤ Widt
     rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]; linarith
   exact (pow_le_pow_iff_left₀ h0 hW two_ne_zero).mp hsq
 
-/-- Normalized sums. -/
+/-- The sums `TI`, `TO`, `FS` with `√(A+1)` in place of `√(fA+1)`. -/
 def TI' (k : ℕ) : ℝ := ∑ i ∈ range (Policy.d k), (lvlS k i : ℝ) * Real.sqrt ((Ab k i : ℝ) + 1)
 def TO' (k : ℕ) : ℝ := ∑ i ∈ range (Policy.d k), (lvlD k i : ℝ) * Real.sqrt ((Ab k i : ℝ) + 1)
 def FS' (k : ℕ) : ℝ := (CountingLabels.FV k : ℝ) * Real.sqrt (((2 * Policy.L k : ℕ) : ℝ) + 1)
@@ -552,7 +557,7 @@ theorem weight_le_gen (nO nE nI : ℕ → ℕ)
     _ ≤ P ^ (9 * (Policy.d k + 1)) * B2 :=
         mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hP1 (by rw [hE]; omega)) (by positivity)
 
-/-- **`Inputs.weight_le`** for the intended bank list (the three-pass counts), `weightConst = 9`. -/
+/-- **`Inputs.weight_le`** for `Counting.bankCalls` (the three-pass counts), `weightConst = 9`. -/
 theorem weight_le : ∀ᶠ k : ℕ in atTop,
     (WidthPlan.groups k : ℝ) * ((bankCalls k).map fun u => scale u / scale k).sum ≤
       ((Policy.poly k : ℕ) : ℝ) ^ (9 * (Policy.d k + 1)) * (2 : ℝ) ^ Policy.beta k :=

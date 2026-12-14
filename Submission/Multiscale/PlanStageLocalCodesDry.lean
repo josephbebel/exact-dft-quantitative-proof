@@ -2,7 +2,7 @@ import Submission.Multiscale.PlanStageLocalCodesMath
 
 set_option autoImplicit false
 
-/-! # D2 helper: `Dry` derivations of the local-label numerics
+/-! # Stage D2: `Dry` derivations of the local-label numerics
 
 On any bench `c` with `hc : c.Instant b3 π`: the key table entry fields (`gDm` … `gFf`), the
 coset letter bit `insN` (`insG`, after `PlanStageSpectra.corG`), and the three words

@@ -6,7 +6,7 @@ import Submission.Selector.NumericsLimit
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
 
-/-! # The cube policy configured from a target coefficient (Phase B7)
+/-! # The cube policy configured from a target coefficient
 
 The price certificate (`Selector.layerBound_of_cert`) proves the layer bound at every rate below
 `R** = rateR` up to vanishing losses. Here, for each `m ≥ 10^8`, all the parameters are chosen
@@ -28,7 +28,7 @@ and `layerBound_of_cert`, given the certificate facts `PriceCertData` (the check
 * `race_bound_of_gt hcert C (hC : C_lim < C)`: the race statement at every `C` above
   `C_lim = (1 + 1/√2)/√F_lim = 1/(2 (1 − 1/√2) √F_lim)`;
 * `race_bound_q hcert`: the instance at `qLim`, the closest rational above `C_lim` with
-  numerator and denominator below `10^40`. -/
+  numerator and denominator below `10^40` (both have 39 digits). -/
 
 namespace Cube.SelectorTarget
 open Selector.Planner (Params N')
@@ -548,7 +548,7 @@ theorem race_bound_of_gt (hcert : PriceCertData) (C : ℝ) (hC : C_lim < C) :
     exact coef_lt _ C _ ha hC0 (by linarith)
   exact @Cube.Final.race_bound_cfg (cfg hcert m hm) C hlt
 
-/-! ## The instance at the closest 40-digit rational above `C_lim` -/
+/-! ## The instance at `qLim`, a rational just above `C_lim` -/
 
 /-- The closest rational above `C_lim` with numerator and denominator below `10^40`
 (both have 39 digits; the excess over `C_lim` is `≈ 1.46·10^-79`). -/
@@ -627,7 +627,7 @@ theorem C_lim_lt_qLim : C_lim < (qLim : ℝ) := by
   rw [e2, div_lt_iff₀ (by positivity)]
   exact hlt
 
-/-- **The race statement at `qLim`**, the closest 40-digit rational above `C_lim`, given the
+/-- **The race statement at `qLim`** (numerator and denominator below `10^40`), given the
 certificate facts. -/
 theorem race_bound_q (hcert : PriceCertData) :
     ∃ order solve W, DFTProgram order solve W ∧

@@ -2,15 +2,14 @@ import Submission.Selector.PriceSublevel
 import Submission.Selector.PriceAssembly
 
 /-!
-# Sublevel growth for the modified prices (entropy.md, eq. (3))
+# Sublevel growth for the modified prices
 
 For a layer `r`, put `Q = (1-ε) q_r + ε` and let `cnt(s)` be the number of grid points
 `a + j/N` (`0 ≤ j < N`) with `Q < s`, so `F(s) = cnt(s)/N`. If `0 ≤ s ≤ t`, some grid point
 has `Q ≥ t + 2s` (i.e. `t + 2s ≤ P`), and `(1-ε)λ/N ≤ 2ε`, then
 \[ \mathrm{cnt}(t) + \mathrm{cnt}(s) \le \mathrm{cnt}(t+2s) + 1, \]
-i.e. `F(t+2s) ≥ F(t) + F(s) - 1/N`. The three prices pay two excess offsets `ε`, which cover one
-lattice step of cost `λ/N` (entropy.md: "the three prices together pay two excess offsets
-`ε` and shifting by one lattice step costs at most `λ/N`").
+i.e. `F(t+2s) ≥ F(t) + F(s) - 1/N`. The three prices together pay two excess offsets `ε`, which
+cover one lattice step of cost at most `λ/N`.
 -/
 
 namespace Selector
@@ -28,7 +27,7 @@ theorem mem_gridSublevel {N : ℕ} {a : ℝ} {Q : ℝ → ℝ} {s : ℝ} {j : �
     j ∈ gridSublevel N a Q s ↔ (0 ≤ j ∧ j < N) ∧ Q (a + (j : ℝ) / N) < s := by
   simp [gridSublevel]
 
-/-- **Eq. (3) of entropy.md** in counting form. -/
+/-- **Sublevel growth** in counting form: `cnt(t) + cnt(s) ≤ cnt(t + 2s) + 1`. -/
 theorem gridSublevel_growth {K N : ℕ} {a lam ε : ℝ} {q : ℕ → ℝ → ℝ} (hax : PriceAxioms K lam q)
     (hN : 0 < N) (hε1 : ε ≤ 1) (hlip : (1 - ε) * lam / N ≤ 2 * ε) (r : ℕ) {s t : ℝ}
     (hs : 0 ≤ s) (hst : s ≤ t)

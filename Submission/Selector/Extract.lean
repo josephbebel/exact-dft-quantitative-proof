@@ -5,7 +5,7 @@ set_option autoImplicit false
 /-!
 # Extreme-coefficient extraction modulo two
 
-interpolation.md, "A certificate for each extreme coefficient". Over `ZMod 2` put
+Over `ZMod 2` put
 `Y(w) = ∏_i (1 + X_i)^{w_i}`, so that `(Y w).coeff k = ∏_i C(w_i, k_i)` is the binary row
 `p_k(w)`. A cube of difference steps produces `Y(b) ∏_s (Y(v⁺_s) + Y(v⁻_s))`, whose
 coefficients in degree `≤ M` are those of the product of the linear symbols.
@@ -342,10 +342,9 @@ theorem symbol_low (r : Fin d → ℕ) (i : Fin d) (vp vm : Fin d → ℕ) (hodd
   · push Not at hs
     rw [coeff_linSym_of_not_single _ _ _ hs, ite_eq_right_of_eq_false _ _ (eq_false (fun h => hs i h.symm)), sub_zero]
 
-/-- **Binary independence** (interpolation.md, "A certificate for each extreme coefficient").
-If every order vector of `I` has a difference cube inside the column set `B`, then the binary
-rows `u ↦ ∏_i C(u_i, k_i) = coeff k (Y u)`, `k ∈ I`, are linearly independent over `ZMod 2`
-on `B`. -/
+/-- **Binary independence.** If every order vector of `I` has a difference cube inside the column
+set `B`, then the binary rows `u ↦ ∏_i C(u_i, k_i) = coeff k (Y u)`, `k ∈ I`, are linearly
+independent over `ZMod 2` on `B`. -/
 theorem modTwo_independent (B : Set (Fin d → ℕ)) (r : Fin d → ℕ) (I : Finset (Fin d →₀ ℕ))
     (hcube : ∀ k ∈ I, CubeHyp B r k) (a : (Fin d →₀ ℕ) → ZMod 2)
     (hrel : ∀ u ∈ B, ∑ k ∈ I, a k * (Y u).coeff k = 0) : ∀ k ∈ I, a k = 0 := by

@@ -3,16 +3,15 @@ import Submission.Selector.Allocation
 /-!
 # Separation: a failed fractional allocation yields prices
 
-This is the first step of the section "Dual problem and lattice" of
-`research/integer_path_review/entropy.md` (branch `codex/dft-path-optimization-20261213`):
-if no fractional allocation (`AllocationHyp`) exists on the finite menu of lists of length
-`≤ L`, then there are nonnegative site prices `c_j` and an error price `λ` with
+This is the first step of the dual (price) argument: if no fractional allocation (`AllocationHyp`)
+exists on the finite menu of lists of length `≤ L`, then there are nonnegative site prices `c_j` and
+an error price `λ` with
 \[ \sum_i x_i\, q_i > \sum_j (1 - x_j) c_j + λ E, \]
 where `q_i` is the cheapest cost `∑_j c_j use_j(ℓ) + λ |t_i - y(ℓ)|` of an allowed list `ℓ`
-of length `≤ L` at site `i` (entropy.md, eq. (1), before passing to unrestricted lists).
+of length `≤ L` at site `i`.
 
-We state the conclusion for every selection of allowed short lists, which is equivalent
-because `x ≥ 0`, and keep a strict margin `m`.
+The conclusion is stated for every selection of allowed short lists, which is equivalent
+because `x ≥ 0`, with a strict margin `m`.
 
 ## Proof
 
@@ -133,7 +132,7 @@ theorem sepFinsupp_sum (θ : Fin d' → Menu → ℝ) (i : Fin d') (g : SignedLi
   refine Finset.sum_congr rfl fun ℓ _ => ?_
   rw [dif_pos ℓ.2]
 
-/-- **Separation on finite menus** (entropy.md, eq. (1) for the finite menu). -/
+/-- **Separation on finite menus.** -/
 theorem exists_prices_of_not_allocationHyp (hx : ∀ i, 0 ≤ x i)
     (h : ¬ AllocationHyp d' layer t x budget L) :
     ∃ (c : Fin d' → ℝ) (lam m : ℝ), (∀ j, 0 ≤ c j) ∧ 0 ≤ lam ∧

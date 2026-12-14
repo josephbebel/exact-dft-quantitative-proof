@@ -7,10 +7,10 @@ set_option maxHeartbeats 4000000
 
 /-! # The three counting fields of `Cube.TopLevel.Inputs` for `Cube.BankBill`
 
-For the committed bank bill (`BankBill.bankCalls`, `BankBill.bankOrd`):
+For the bank bill (`BankBill.bankCalls`, `BankBill.bankOrd`):
 * `width_le`  with `widthConst = 2`;
-* `weight_le` with `weightConst = 10` (the sentinels, appended once, cost
-  `(2 + 2·nKeys)/(W 2^m) ≤ 4 P^(2d) 2^β` on top of the constant-9 bound of the stage lists);
+* `weight_le` with `weightConst = 10` (the sentinels, appended once, cost at most
+  `(2 + 2·nKeys)/W ≤ 4 P^(3d) 2^β` on top of the constant-9 bound of the stage lists);
 * `bank_work_le` with `bankK = 132·3000 + 124·10^6`, `bankC = 10`.
 
 These are the arguments of `Cube.BankInst.mkBankFields`. -/

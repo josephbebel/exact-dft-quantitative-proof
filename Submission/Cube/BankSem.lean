@@ -106,7 +106,8 @@ theorem word_image {ι κ R : Type*} [DecidableEq ι] [DecidableEq κ] [Ring R] 
     rw [Finset.noncommProd_insert_of_notMem' _ _ _ _ (by simpa [hg.eq_iff] using ha), ih]
     exact (Finset.noncommProd_insert_of_notMem' _ _ _ _ ha).symm
 
-/-- `Cube.Design.cube_word`, proved. -/
+/-- Dropping the padding identity does not change the full word: the cube queries and the
+physical queries have the same product over `univ`. -/
 theorem cube_word_proof {t m : ℕ} (a f : ℕ) (hm : 2 * t = m + 1) :
     MiddleLayer.word (Cube.Design.cubeQuery a f hm) (Cube.Design.cube_comm a f hm) univ =
       MiddleLayer.word (physicalQuery a f hm) (physical_comm a f hm) univ := by

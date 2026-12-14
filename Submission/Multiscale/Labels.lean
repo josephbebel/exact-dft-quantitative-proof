@@ -39,8 +39,8 @@ structure Shape where
   /-- Survivor test on difference sets: the free rectangles run only on odd sets that
   survive (by default every set survives). -/
   surv : Finset (Fin L) → Bool := fun _ => true
-  /-- The weight cancels every odd non-survivor, so dropping those pairs from the free
-  plan loses nothing. -/
+  /-- The mask of the weight vanishes on every odd non-survivor, so dropping those pairs from
+  the free plan loses nothing. -/
   surv_cancel : ∀ D : Finset (Fin L), Odd D.card → surv D = false → ChargedMask.Pw x D = 0 := by
     intro _ _ h; exact absurd h (by decide)
   /-- Word test for the charged position sets: it must keep every set with a nonzero

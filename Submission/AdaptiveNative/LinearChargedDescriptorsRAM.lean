@@ -214,8 +214,7 @@ theorem project_bounds (q m L x : ℕ) (hq : 0<q) (hx : x<q^L) :
     · simp only [LinearChargedMembersRAM.project,LinearChargedMembersRAM.fixedCount,hc,ite_false,Nat.add_sub_add_right,pow_succ']
       exact ⟨digit a,b⟩
 
-/-- In increasing rank, the generated members follow Python's increasing
-ambient-label order. -/
+/-- In increasing rank, the generated members follow increasing ambient-label order. -/
 theorem weave_strictMono (q m L g : ℕ) (hq : 0<q) :
     StrictMonoOn (weave q m L g) (Set.Iio (q^(L-LinearChargedMembersRAM.fixedCount m L))) := by
   induction L generalizing g with

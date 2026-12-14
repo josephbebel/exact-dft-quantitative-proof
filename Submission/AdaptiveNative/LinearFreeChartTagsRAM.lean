@@ -217,7 +217,7 @@ private def slots (dual : Bool) : Prog false Two Bits := .tab dim (slotCell dual
 private def finish : Prog false Two Output :=
   merge.fork ((slots false).fork ((slots true).fork cut))
 
-/-- Build all ordinary stars in their Python order and the primal and
+/-- Build all ordinary stars, front stars first, and the primal and
 rotated dual slot tapes. The last word is the primal prefix dimension. -/
 def compile : Prog false Source Output := ((scan true).fork (scan false)).comp finish
 

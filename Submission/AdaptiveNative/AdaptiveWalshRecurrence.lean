@@ -299,8 +299,7 @@ theorem closeRepairFree
       have hp : 0 ≤ M * squareRootEnvelope C k := by positivity
       linarith only [hadd, hcall, hp])
 
-/-- Rational margins for the linear-cover invoice. The allowance for the
-local Walsh program stays strictly below the final all-length coefficient. -/
+/-- Rational margins for the linear-cover invoice, with local coefficient `27/4 < 7`. -/
 theorem linearMiddle_margins :
     Real.sqrt (Real.log 3 / 3) < (5/8 : ℝ) ∧
     2 * Real.sqrt (Real.log 3 / 3) < (39/32 : ℝ) ∧
@@ -315,8 +314,7 @@ theorem linearMiddle_margins :
   exact ⟨by linarith, by linarith, by norm_num, by linarith, by norm_num⟩
 
 open Filter in
-/-- The three rational ledger targets imply a local coefficient below
-seven, with room for the all-length compiler. -/
+/-- The ledger targets `5/8`, `39/32` and `67/100` give the local coefficient `27/4`. -/
 theorem closeLinearMiddle
     (cost : ℕ → ℝ) (countAxis : ℕ → ℕ) (axis : ℕ → ℕ → ℕ) (weight : ℕ → ℕ → ℝ)
     (hledger : ∀ᶠ k in atTop,
@@ -1341,7 +1339,7 @@ theorem sqrt_ram {I : Type} {allow : Bool} {b : Bench allow I} {S x : I → ℕ}
   exact ⟨hmove.congr fun i => min_eq_right (Nat.sqrt_le_self _),
     hx.small.mono fun _ => Nat.sqrt_le_self _⟩
 
-/-- Compile the exact signed-count prediction window used by Python. -/
+/-- Compile the signed-count prediction window `windowLow`, `windowHigh`. -/
 theorem windows_ram {I : Type} {allow : Bool} {b : Bench allow I} {S m : I → ℕ}
     (hm : b.Grain S m) (hs : Small S m) :
     (b.Grain S fun i => windowLow (m i)) ∧ (b.Grain S fun i => windowHigh (m i)) := by

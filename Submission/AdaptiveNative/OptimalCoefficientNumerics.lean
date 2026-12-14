@@ -4,8 +4,12 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 set_option autoImplicit true
 set_option maxHeartbeats 2000000
 
-/-! Exact rational gap certificate for the best upper coefficient under the
-verifier's 40-digit reduced numerator/denominator cap. The logarithm bound uses a finite rational series and a geometric tail. -/
+/-! Exact rational gap certificate for the historical repair-free coefficient threshold
+`2 √(log 3) (√3 + √2) ≈ 6.59549558657`. `gap` holds at `localCoefficient`, a 90-digit decimal just
+above the threshold, and `local_lt_upper` compares it with the rational `upperCoefficient` (40-digit
+numerator, 39-digit denominator, within the verifier's 40-digit cap). The selector construction reuses
+only the `log 3` enclosure `logUpper`, `log_three_lt`, proved with a finite rational series and a
+geometric tail. -/
 namespace AdaptiveDFT.OptimalCoefficientNumerics
 open Finset
 noncomputable section

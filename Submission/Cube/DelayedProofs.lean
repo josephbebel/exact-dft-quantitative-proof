@@ -307,7 +307,7 @@ theorem cdelayed_eq (hc : Closed σ dR fA apply PR PA) (evs : List (Ev V E)) (hf
 
 end Sim
 
-/-! ## The abstract statements of `Cube.Delayed` -/
+/-! ## The abstract machine of `Cube.Delayed` -/
 
 section Abstract
 
@@ -328,7 +328,8 @@ theorem foldl_step_eq (σ : Stages Row Cache Acc E) (evs : List (Ev V E)) (s : S
   | nil => rfl
   | cons e es ih => simp only [List.foldl_cons]; rw [step_eq_cstep, ih]
 
-/-- `Cube.Delayed.delayed_eq`, proved. -/
+/-- **Simulation.** If `finish (contrib e (prep r)) = apply e r` and the flags are the run
+flags (`FlagsOK`), the delayed machine computes the rows of the sequential schedule. -/
 theorem delayed_eq' (σ : Stages Row Cache Acc E) (apply : E → Row → Row)
     (hcomp : ∀ e r, σ.finish (σ.contrib e (σ.prep r)) = apply e r)
     (evs : List (Ev V E)) (hf : FlagsOK evs) (s : St V Row Cache Acc) :
@@ -388,7 +389,7 @@ theorem filterMap_ori_ofEvents {m : ℕ} {E : Type*} (op : Fin m → E) (es : Li
   · rw [hm, ← List.map_take, List.filterMap_map, hfun, ← List.filterMap_map, List.map_take, he]
   · rw [hm, ← List.map_drop, List.filterMap_map, hfun, ← List.filterMap_map, List.map_drop, he]
 
-/-- `Cube.Delayed.events_flagsOK`, proved (needs only validity, for `src ≠ dst`). -/
+/-- The cube events of a valid edge list satisfy `FlagsOK` (validity gives `src ≠ dst`). -/
 theorem events_flagsOK' {m : ℕ} {E : Type*} (op : Fin m → E) (es : List (Edge (Fin m)))
     (hv : ∀ e ∈ es, e.Valid) : FlagsOK (ofEvents op (events es)) := by
   refine flagsOK_of _ fun n h => ?_
@@ -416,7 +417,8 @@ theorem seq_events {m : ℕ} {R M : Type*} [Ring R] [AddCommGroup M] [Module R M
   conv_rhs => rw [runRows, ← events_edge es, List.foldl_map]
   rfl
 
-/-- `Cube.Delayed.delayed_pass`, proved. -/
+/-- One delayed pass over the cube events of a valid edge list is the edge-ordered pass
+`runRows`, given the per-event identity `finish (contrib j (prep r)) = c • Q_j • r`. -/
 theorem delayed_pass' {m : ℕ} {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     {Cache Acc : Type*} [AddCommGroup Acc] (Q : Fin m → R) (c : ℤ)
     (σ : Stages M Cache Acc (Fin m))

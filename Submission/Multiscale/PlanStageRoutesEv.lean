@@ -4,7 +4,7 @@ import Submission.Multiscale.PlanStageEndsRAM
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! # B2 helper: evaluable word functions
+/-! # Stage B2: evaluable word functions
 
 The route column tables evaluate small functions (`vl`, `bl`, picks, anchor bits, the inverse of
 `τ`, the bits `z` of a column word) at computed arguments, inside nested sums. `Ev b S g` says that

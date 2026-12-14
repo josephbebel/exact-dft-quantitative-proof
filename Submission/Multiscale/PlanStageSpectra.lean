@@ -2,9 +2,9 @@ import Submission.Multiscale.PlanStageSpectraBounds
 
 set_option autoImplicit false
 
-/-! # Stage 9 of the planner: Walsh spectra of the free masks (work item C2)
+/-! # Stage 9 of the planner: Walsh spectra of the free masks (stage C2)
 
-`stage_spectra : b8.Dry small TSpec spectra`, the statement of `PlannerSpec.stage_spectra`.
+`stage_spectra : b8.Dry small TSpec spectra`, the `spectra` field of `PlannerSpec.Stages`.
 
 The derivation (helpers `PlanStageSpectraBits`, `…Kernel`, `…Value`, `…Grain`, `…Bounds`):
 * `P(D) = 2^{-(L-1)} · Ŵ[idx D]`, where `Ŵ` is the Walsh transform of the indicator of the
@@ -362,7 +362,7 @@ theorem HQ : Q.Dry SQ (a sc) fun d =>
 
 theorem outQ : Q.Dry SQ (a sc) fun d => outK d.i d.j := outG HQ ellQ ellSQ powSQ powBQ
 
-/-- **Stage 9 (spectra)**, `PlannerSpec.stage_spectra`. -/
+/-- **Stage 9 (spectra)**: the `spectra` field of `PlannerSpec.Stages`. -/
 theorem stage_spectra : b8.Dry small TSpec spectra :=
   Dry.congr (arrayG gK bothK.1 outK outQ) fun k => (spectra_eq k).symm
 

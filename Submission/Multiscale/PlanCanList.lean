@@ -4,8 +4,7 @@ set_option autoImplicit false
 
 /-! # Lists as tapes in the `Can`/`Bench` framework
 
-Generic infrastructure for the multiscale planner tables (research note
-`notes/multiscale-planner-can.md`, "Lists without list primitives").
+Generic infrastructure for the multiscale planner tables.
 
 The planner tables are Lean `List`s built with `filter`, `map`, `flatMap`, `filterMap`,
 `dedup` and `find?`/`findIdx?`/`idxOf`. A RAM has no list primitive, so each table becomes

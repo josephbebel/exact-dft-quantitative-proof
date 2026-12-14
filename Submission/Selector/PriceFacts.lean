@@ -2,13 +2,12 @@ import Submission.Selector.PriceCase
 import Submission.Selector.PriceShift
 
 /-!
-# The layer facts from the price axioms (E5)
+# The layer facts from the price axioms
 
 For the modified prices `Q_r = (1-ε) q_r + ε` on the grid `[α, α+N)` and a common shift `τ`
 with `Q_r(τ/N) ≥ 1/2`, every layer `1 ≤ r ≤ K` satisfies `LayerFacts` in its sector
-`secOf = min 7 ⌊8 P_r⌋`, `P_r = max_G Q_r` (boost.md, "Shift cases" and "A chain of
-multipliers"): `P ≥ 1/4`; `T ≥ a ⇒ P ≥ 1/2`; for `2T ≤ 1` every price is at least `1/2 - P`;
-`Q ≤ 1` on `G`.
+`secOf = min 7 ⌊8 P_r⌋`, `P_r = max_G Q_r`. Intermediate facts: `P ≥ 1/4`; `T ≥ a ⇒ P ≥ 1/2`;
+for `2T ≤ 1` every price is at least `1/2 - P`; `Q ≤ 1` on `G`.
 -/
 
 namespace Selector
@@ -64,8 +63,7 @@ section Facts
 
 variable {K N : ℕ} {lam ε : ℝ} {q : ℕ → ℝ → ℝ} {α τ : ℤ} {a : ℝ} {c : ℕ}
 
-/-- Every price is at least `1/2 - P` when `2T ≤ 1` (boost.md, "For `P < 1/2` ... every price
-at least `1/2 - P`"). -/
+/-- Every price is at least `1/2 - P` when `2T ≤ 1`. -/
 theorem price_ge_half_sub {Q : ℝ → ℝ} (heven : ∀ y, Q (-y) = Q y)
     (hsub : ∀ y z, Q (y + z) ≤ Q y + Q z) (hT : 1 / 2 ≤ Q ((τ : ℝ) / N)) (hN : 0 < N)
     (h2 : 2 * τ ≤ (N : ℤ)) (hτ0 : 0 ≤ τ) {X : ℤ} (hX : X ∈ Ico α (α + N)) :

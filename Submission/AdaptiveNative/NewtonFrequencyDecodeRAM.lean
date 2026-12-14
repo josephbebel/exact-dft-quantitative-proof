@@ -143,8 +143,8 @@ private def classify : Prog false PostInput Classified :=
   .fork bad (.fork (.comp (.atom .snd) (.atom .fst))
     (.fork count (op .mod (.comp counts (.atom .snd)) (.atom (.lit 2)))))
 
-/-- The flag, node address, multiplier/window table index, and sign bit used
-at a single entry of the Python repair decoder. -/
+/-- The out-of-window flag, node address `x XOR y`, table index `weight x`, and
+sign bit `weight (x XOR y) % 2` of one offset `x` under frequency mask `y`. -/
 def address (lo hi x y : ℕ) : Classified.T :=
   (if weight x < lo ∨ hi < weight x then 1 else 0,
     x ^^^ y, weight x, weight (x ^^^ y) % 2)

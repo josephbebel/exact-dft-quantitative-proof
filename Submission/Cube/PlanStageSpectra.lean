@@ -5,15 +5,17 @@ set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
-/-! # Stage 9 of the planner: Walsh spectra of the free masks (work item C2)
+/-! # Stage 9 of the planner: Walsh spectra of the free masks (stage C2)
 
-`stage_spectra : b8.Dry small TSpec spectra`, the statement of `Cube.PlannerSpec.stage_spectra`.
+`stage_spectra : b8.Dry small TSpec spectra`, the field `spectra` of `Cube.PlannerSpec.Stages`.
 
 The derivation (helpers `PlanStageSpectraBits`, `…Kernel`, `…Value`, `…Grain`, `…Bounds`):
-* `P(D) = 2^{-(L-1)} · Ŵ[idx D]`, where `Ŵ` is the Walsh transform of the indicator of the
-  chosen sets on `2^L` points (`P_eq`); the indicator is a word formula (`chosenW`) and `Ŵ` is
-  the butterfly `AdaptiveSignedRoutingRAM.Butterfly.direct` (`direct_ok`);
-* per key `e < nK`: the mask tape on `2^ell` local words is `-P(D)` on the kernel and `0`
+* `Pw(D) = 2^{-(L-1)} · Ŵ[idx D]`, where `Ŵ` is the Walsh transform of the selector-weight tape
+  `wtK` on `2^L` points (`CSk`, `coefK_eq` via `PlanStageWeights.Pw_eq_tape`): entry `x` is the
+  weight `xsel` of the block type of the word `x`, read from the selector table
+  (`Cube.WeightSel.wtSel`), and `Ŵ` is the butterfly `iterLayers 1`. For the indicator of the
+  chosen sets this is the multiscale form `P_eq` (indicator word `chosenW`);
+* per key `e < nK`: the mask tape on `2^ell` local words is `-Pw(D)` on the kernel and `0`
   elsewhere, the kernel being decided by the word sums `supBad`, `blkBad` over the parameter
   tables, the key encoding and the bank (`kernel_iff`, coset coordinates); its butterfly is the
   Walsh spectrum of `maskOf` (`spectrum_eq`), scaled by the numeral `(2^ell)⁻¹`.
@@ -383,7 +385,7 @@ theorem HQ : Q.Dry SQ (a sc) fun d =>
 
 theorem outQ : Q.Dry SQ (a sc) fun d => outK d.i d.j := outG HQ ellQ ellSQ powSQ powBQ
 
-/-- **Stage 9 (spectra)**, `Cube.PlannerSpec.stage_spectra`. -/
+/-- **Stage 9 (spectra)**, the field `spectra` of `Cube.PlannerSpec.Stages`. -/
 theorem stage_spectra : b8.Dry small TSpec spectra :=
   Dry.congr (arrayG gK bothK.1 outK outQ) fun k => (spectra_eq k).symm
 

@@ -2,12 +2,12 @@ import Submission.Multiscale.PlannerSpec
 
 set_option autoImplicit false
 
-/-! # Bit read-back facts for the spectra stage (work item C2, helper)
+/-! # Bit read-back facts for the spectra stage (stage C2)
 
 Word-level facts used by `PlanStageSpectra`:
 * `wbit_add_mul`, `wbit_sum`: bits of mixed sums of powers of two;
 * `wbit_maskCode`: the mask code of a position set holds its indicator bits (the content of
-  `PlannerSpec.maskCode_wbit`, reproved here so that this item does not depend on A2);
+  `Cube.PlanStageKeys.maskCode_wbit`, proved here without the keys stage);
 * `pack_wbit`, `unpack_val`: `FlatLabelConvolutionRAM.pack` is high-bit-first, so local bit `i`
   of `unpackLocal n x` is bit `n-1-i` of `x`;
 * `labelCode_bit`: letter bit `b` at position `p` of a label is bit `off p + b` of its code. -/

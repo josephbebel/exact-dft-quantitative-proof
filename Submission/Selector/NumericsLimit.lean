@@ -6,15 +6,18 @@ set_option maxHeartbeats 2000000
 
 /-! # Capacity at the limit length shift
 
-The exact-rate price certificate (`Selector.PriceShared.shared_final_exact`) admits every
-cutoff `c` with `c · ln 2 ≤ (1 − 2K/D)(ρ* − 1/(1.6 K))`. The supremum
+At the exact rate `ρ* = sharedRateExact`, `entropyStatement_of_layerBound` admits every cutoff
+`c` with `c · ln 2 ≤ (1 − 2K/D)(ρ* − 1/(1.6 K))`; `Selector.shared_final_exact` checks this
+numerically at the fixed cutoff `c = 0.12581986`. The supremum
 `c_sup = 0.125819862506557345163320511243258003864146232821012639449522950585376632312…` is
 irrational (it is a rational divided by `ln 2`). Survivors are counted at the cutoff and the
 planner's length test runs at the shift `σ`, so `σ ≤ c` and the best choice is `σ = c`.
 
 `sigmaStar` is `c_sup` rounded down to 90 decimals, through a 100-digit upper bound on `ln 2`.
-At `σ★ = sigmaStar`, with `D = 10^35 + 1` and `δ = 10^-10` (fixed by the price rows), the
-capacity is `Flim(σ★) = 0.62029070310218245199596101701728357640986…`.
+At `σ★ = sigmaStar`, with `D = 10^35 + 1` and `δ = 10^-10` (the parameters of the price
+certificate), the capacity `1/N − ln(17/8)/(2N²) − 3/D − 4δ`, `N = ln 3 − σ★ ln 2`, is
+`0.62029070310218245199596101701728357640986…`; `limitRow_capacity` bounds it below by
+`limitFlo`.
 
 The 100-digit bounds on `ln 2` use Mathlib's `atanh` series at `x = 1/3` with a geometric tail,
 as in `Selector.Numerics.log2_gt/lt`. The bounds on `ln 3` and `ln(17/8)` are the 100-digit
@@ -70,7 +73,7 @@ def limitFlo : ℝ :=
       (2 * (Multiscale.Numerics.logThreeLower - sigmaStar * l2hi100) ^ 2) -
     3 / (10 ^ 35 + 1 : ℝ) - 4 * (1 / 10 ^ 10 : ℝ)
 
-/-- **The capacity at the limit shift**: `Flim(σ★) ≥ limitFlo`. -/
+/-- **The capacity at the limit shift** is at least `limitFlo`. -/
 theorem limitRow_capacity :
     limitFlo ≤
       1 / (Real.log 3 - sigmaStar * Real.log 2) -

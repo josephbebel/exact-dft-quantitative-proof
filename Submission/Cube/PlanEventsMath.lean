@@ -6,7 +6,7 @@ set_option autoImplicit false
 
 /-! # The event-table planner, numeric normal forms
 
-Pure part of the event-table planner (`notes/cube-2208-design.md`, §2, "Planner"). Every
+Pure part of the event-table planner. Every
 object the RAM planner computes is a function of the cube dimension `m` and of words only:
 
 * a vertex `Y` is its mask `Schedule.mask m Y < 2^m`; bit `j` of a mask is `bitN`, `|Y ∩ [0,n)|` is

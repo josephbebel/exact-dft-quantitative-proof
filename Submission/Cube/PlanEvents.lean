@@ -24,8 +24,8 @@ Statements (size measure `2^m`, so the cost is `2^{O(m)}`):
 * `tables_dry_k`, `passTables_dry_k`: the same from the width `k` on the bench
   `PlanCanParams.env` (input `k`, word bound `2^k`) with the measure `2^(m k) + k`, where
   `m k = Cube.Policy.m k = 2^(z k) + 1` is computed first (`policy_m_grain`). Since
-  `m k ≤ 2√(k+1)` (`Cube.Policy.m_le_sqrt`), the measure is `2^{O(√k)}`, which is what a later
-  `small_dom`-style domination needs. -/
+  `m k ≤ 2√(k+1)` (`Cube.Policy.m_le_sqrt`), the measure is `2^{O(√k)}`, below the planner's
+  `small` measure (`PlannerSpec.kMeasure_small`). -/
 
 namespace Cube.PlanEvents
 variable [Cube.Policy.Cfg]

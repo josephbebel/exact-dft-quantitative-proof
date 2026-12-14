@@ -4,7 +4,7 @@ set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
-/-! # Size bounds and table read-backs for the spectra stage (work item C2, helper)
+/-! # Size bounds and table read-backs for the spectra stage (stage C2)
 
 Cube port of `Multiscale/PlanStageSpectraBounds.lean` (credit to its authors; the shape facts
 are copied verbatim, the width-`k` facts read the cube width plan `Cube.WidthPlan` and the cube

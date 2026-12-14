@@ -2,15 +2,14 @@ import Submission.Selector.PriceRow
 import Submission.Selector.PriceLayer
 
 /-!
-# Averaging over `v` (E6, mean side)
+# Averaging over `v`
 
-entropy.md, "Reading the finite certificate": each indicator of a row is averaged over the
+Each indicator of a row is averaged over the
 parameter `v ∈ [0, 1]` of its affine threshold `((1-v) A + v B)/144`, which gives the ramp
 `ind A B x` of `PriceRow.lean` (`ind_eq_integral`). Summed over the grid points of one layer,
 an averaged indicator becomes the average over `v` of the count `F((A + (B-A)v)/144) N`
 (`sum_ind_eq_integral`). Hence any bound on a term that holds for every `v ∈ [0, 1]` holds for
-its layer sum (`sum_Sreal_ge`): this is "This finite sum is linear and respects pointwise
-inequalities".
+its layer sum (`sum_Sreal_ge`).
 -/
 
 namespace Selector
@@ -201,8 +200,7 @@ theorem sum_Sreal_eq (N : ℕ) (α : ℤ) (Q : ℝ → ℝ) (e : ℚ × Inds) :
     have h2 := this.sub (intervalIntegrable_const (c := (N : ℝ) * (e.1 : ℝ)))
     simpa using h2
 
-/-- **Pointwise in `v` implies on average** (entropy.md: "This finite sum is linear and respects
-pointwise inequalities"). -/
+/-- **Pointwise in `v` implies on average.** -/
 theorem sum_Sreal_ge (N : ℕ) (α : ℤ) (Q : ℝ → ℝ) (e : ℚ × Inds) {L : ℝ}
     (h : ∀ v ∈ Icc (0 : ℝ) 1, L ≤ termCnt N α Q e v) :
     L ≤ ∑ X ∈ Ico α (α + N), Sreal e (144 * Q ((X : ℝ) / N)) := by

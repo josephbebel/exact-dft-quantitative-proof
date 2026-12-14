@@ -7,7 +7,7 @@ set_option maxHeartbeats 4000000
 
 /-! # Plan-size counting for the bank work bound (`Inputs.bank_work_le`)
 
-Sharp(ish) counts of the plan tables that enter `Shape.boundaryWork`:
+Counts of the plan tables that enter `Shape.boundaryWork`:
 
 * `egressFold_inc_le`: the fold of egress level `i+1` has exactly one incidence per child,
   so at most `|level (i+1)|` incidences.
@@ -18,7 +18,7 @@ Sharp(ish) counts of the plan tables that enter `Shape.boundaryWork`:
   hence at most `2^L` groups. Consequences: `chargedDirectory_inc_le`, `members_sum_le`.
 * The free volume `Σ_σ 2^(ell σ)` itself is bounded in `FreeVolume.FV_le_nat`
   (`≤ W · P^(2d) · 3^L`, coset coordinates); `freeVol_gen_le` passes it to any smaller exponent.
-* Concrete level sizes: `|level ok j| ≤ W · P^(7d) · 17^L` for `j ≤ d`. -/
+* `chargedGroups_le`: at most `2^labelBits · 2^L` charged groups. -/
 
 namespace Multiscale.InputsWork
 open OAI.PowerSaving OAI.PowerSaving.Binary Finset

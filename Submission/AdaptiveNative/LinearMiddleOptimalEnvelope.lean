@@ -5,9 +5,11 @@ set_option autoImplicit true
 set_option maxHeartbeats 2000000
 
 /-! # Arbitrarily narrow coefficient margins for the verified program
-Proof-only generalizations of the existing fixed-margin theorems.
-No changes to the actual planner, callback list, cutoff, or solver.
-The estimates apply to the emitted callback list of that program. -/
+
+Generalizations of the fixed-margin theorems to every coefficient above the
+threshold `limitingCoefficient`. The planner, callback list, cutoff and solver
+are those of the fixed-margin construction; the estimates apply to its emitted
+callback list. -/
 
 namespace AdaptiveDFT.LinearMiddleEnvelope
 open AdaptiveWalshRecurrence Filter
@@ -82,8 +84,8 @@ private theorem label_size (k : ℕ) :
   change 1+L+b ≤ 50*(1+x)
   nlinarith only [h,h1,h2,h3,hs,hl,hx]
 
-/-- The grade normalization and the factor-two bank padding leave this
-dimension and incidence multiplier. Its logarithmic coefficient is unchanged. -/
+/-- The axis multiplier left by the grade normalization and the factor-two bank
+padding is eventually at most `squareRootEnvelope a k`, for every `a > 2√(log 3/3)`. -/
 theorem covering_axis_envelope_for {a : ℝ} (ha : 2 * Real.sqrt (Real.log 3 / 3) < a) : ∀ᶠ k in atTop,
     let m := linearQueryCount k
     8 * (coverFactor m:ℝ) * Real.sqrt (2*(linearMiddleDimension m:ℝ)) ≤ squareRootEnvelope a k := by
@@ -188,8 +190,8 @@ private theorem linear_columns_le_pow (k r : ℕ) :
   exact Nat.le_of_mul_le_mul_left (hfj.trans ht) (by positivity)
 
 
-/-- Retain the subleading square-root term instead of choosing a fixed
-rational contraction and a gigantic numeral cutoff. -/
+/-- Child log width is at most `(2/3) logWidth k + 8 √(logWidth k) + 41`, keeping the
+subleading square-root term instead of a fixed rational contraction. -/
 theorem linearMiddle_logWidth_affine {k r child : ℕ} (hk : 0 < k)
     (hc : child ≤ 2 * linearMiddleDimension (linearQueryCount k) * linearMiddleColumns k r) :
     logWidth child ≤ (2/3 : ℝ) * logWidth k + 8 * Real.sqrt (logWidth k) + 41 := by
@@ -554,9 +556,10 @@ open AdaptiveRootFreeDriver (Ledger scale entryToll cellRateFor normalized outpu
 open AdaptiveWalshRecurrence (logWidth squareRootEnvelope)
 noncomputable section
 
-/-- All coefficients strictly above the theoretical threshold, with the same
-verified body and chargedLedger. The parameters below are proof parameters:
-none is compiled into the RAM instruction tree. -/
+/-- For every `C > 5/8` with `2√(log 3/3) < C (1 - √(2/3))`, the normalized
+`chargedLedger` is at most `M * squareRootEnvelope C` for some `M ≥ 1`, with the
+same verified body. The parameters below are proof parameters: none is compiled
+into the RAM instruction tree. -/
 theorem normalized_for (C : ℝ) (h5 : (5/8:ℝ)<C)
     (hgap : 2*Real.sqrt (Real.log 3/3) < C*(1-Real.sqrt (2/3:ℝ))) :
     ∃ M : ℝ, 1 ≤ M ∧ ∀ k, normalized chargedLedger k ≤ M * squareRootEnvelope C k := by

@@ -323,8 +323,8 @@ theorem scheduler_bounds (k : ℕ) (hf : 0<f k) :
     FlatMiddleSchedulerRAM.peak_linear (Nat.two_pow_pos _) hB (Nat.two_pow_pos _)
       (slots_fit k).1 (Nat.two_pow_pos _) (scheduled_split k hf).1⟩
 
-/-- The fixed polynomial width-planning bill eventually fits in one signal
-length. This comparison also covers the unknown absolute compiler degree. -/
+/-- The fixed polynomial width-planning bill is eventually at most one signal
+length `2^k`, for any value of the polynomial degree `workDegree`. -/
 theorem eventually_plan_linear :
     ∀ᶠ k : ℕ in Filter.atTop, (run plan k).OK (layout k) (2^k) ((2^k+2)^wordDegree) := by
   have h := (isLittleO_pow_const_const_pow_of_one_lt (R:=ℝ) workDegree

@@ -1,10 +1,11 @@
 import Submission.Cube.SelectorFinal
 
-/-! Specialization of the quantitative proof at the closest 39-digit upper rational to the
-selector cube coefficient C_lim = (1 + 1/sqrt 2)/sqrt F_lim = 2.1675196895988649..., where
-F_lim = 1/N - ln(17/8)/(2N^2) and N = ln 3 - R** for the certified rate R** of the shared
-150-row price certificate. `Cube.SelectorTarget.race_bound_above` proves the bound for every
-coefficient above C_lim. Retains the credited original RAM body and compiler. -/
+/-! `Race.bound` at the closest rational above the selector coefficient
+C_lim = (1 + 1/sqrt 2)/sqrt F_lim = 2.1675196895988649... whose numerator and denominator have at
+most 39 digits. Here F_lim = 1/N - ln(17/8)/(2N^2) and N = ln 3 - R**, where R** is the rate
+certified by the 150-row shared price certificate. `Cube.SelectorTarget.race_bound_above` proves
+the bound for every coefficient C > C_lim; `Cube.SelectorTarget.C_lim_lt_qLim` proves that the
+rational below exceeds C_lim. -/
 
 /-!
 # Uniform quantitative exact DFT
@@ -35,13 +36,12 @@ leader tree above.
 /-!
 ## The 2.1675 selector construction
 
-The prefix-height cube above, with an exact-mass planner (equal blocks, length shift
-sigma = R**/ln 2), an interpolated charged mask that cancels every heavy odd binomial type
+The prefix-height cube above, with an exact-mass planner (equal blocks, rational length
+shifts approaching R**/ln 2 from below), an interpolated charged mask that cancels every heavy odd binomial type
 (rank lemma via Lucas and Krawtchouk parity, weights computed on the RAM by exact
 Gram elimination), surviving free volume grouped by type, and a 150-row price certificate
 (separation, cyclic sumset growth, shift geometry; kernel-checked with `decide +kernel`).
-Mathematics by Joseph Bebel with OpenAI Codex (research/dft_path_review,
-research/integer_path_review); Lean formalization by Joseph Bebel with Anthropic Claude
+Mathematics by Joseph Bebel with OpenAI Codex; Lean formalization by Joseph Bebel with Anthropic Claude
 (Submission/Selector, Submission/Cube/Selector*, Submission/Cube/*Weight*), on top of the
 credited trees above.
 -/

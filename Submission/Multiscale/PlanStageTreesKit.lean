@@ -2,7 +2,7 @@ import Submission.Multiscale.PlanStageTreesMath
 
 set_option autoImplicit false
 
-/-! # D2 helper: generic `Dry` derivations of the numeric tree tables
+/-! # Stage D2: generic `Dry` derivations of the numeric tree tables
 
 Every lemma here works on an arbitrary bench `c` with an `Instant` into `b3` along `π`
 (`hc : c.Instant b3 π`), with work measure `fun x => small (π x)`. -/

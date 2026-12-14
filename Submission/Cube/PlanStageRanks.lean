@@ -3,11 +3,11 @@ set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
-/-! # Stage 5 of the cube planner: the reduced rank row (work item C1c)
+/-! # Stage 5 of the cube planner: the reduced rank row (stage C1c)
 
 Cube port of `Multiscale/PlanStageRanks.lean` (credit to its authors), reduced to what the cube
-uses: `stage_ranks : b4.Dry small TRanks ranks`, the statement of
-`Cube.PlannerSpec.stage_ranks`, where `ranks k = [rankTape t j 0 0 | j ≤ m]` is the single
+uses: `stage_ranks : b4.Dry small TRanks ranks`, the field `ranks` of
+`Cube.PlannerSpec.Stages`, where `ranks k = [rankTape t j 0 0 | j ≤ m]` is the single
 boundary row `(s, d) = (0, 0)` (`j = m` is the padding query of `chargedPrepared`).
 
 The derivation reuses the hand-written closed programs through `PlannerSpec.can_of_prog`:
@@ -196,7 +196,7 @@ theorem row00_dry : c2.Dry small (a (a w))
 
 theorem stage_c2 : c2.Dry small TRanks ranks := row00_dry.congr fun _ => rfl
 
-/-- **C1c**: the rank row `(0, 0)` (`Cube.PlannerSpec.stage_ranks`). -/
+/-- **C1c**: the rank row `(0, 0)` (the field `ranks` of `Cube.PlannerSpec.Stages`). -/
 theorem stage_ranks : b4.Dry small TRanks ranks :=
   PolyCan.bind levels_dry (PolyCan.bind stride_dry stage_c2)
 

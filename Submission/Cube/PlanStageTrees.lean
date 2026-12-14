@@ -4,14 +4,15 @@ set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
-/-! # Work item D2: the trees stage
+/-! # Planner stage D2: the trees stage
 
-`stage_trees'` is `PlannerSpec.stage_trees` for any numeric interface `LocalCodes` of the
-free-rectangle local labels (`PlanStageTreesDry`). Everything else of the stage (block states,
-both trees, flags, folds, the leaf search and the directory filter) is derived without
-hypotheses.
+`stage_trees'` proves the trees judgment `b3.Dry small TTrees trees` (the field `trees` of
+`PlannerSpec.Stages`) for any numeric interface `LocalCodes` of the free-rectangle local labels
+(`PlanStageTreesDry`). Everything else of the stage (block states, both trees, flags, folds, the
+leaf search and the directory filter) is derived without hypotheses.
 
-Open: an instance `localCodes : LocalCodes`. Its fields are, for key `e < nK k`:
+The instance `localCodes : LocalCodes` is defined in `Cube/PlanStageLocalCodes.lean`, which
+proves `stage_trees`. Its fields are, for key `e < nK k`:
 * `srcC k e l = labelCode (srcLoc k e l)`: per position `p`, off `D` the common letter
   (`labelCode` of `σ.common`, stored in the key encoding), on `D` the letter
   `Coset.ins form_p flip_p (part x p)` with `x = unpackLocal (ell k e) l`, i.e. bits
@@ -36,7 +37,7 @@ open Multiscale.PlannerSpec (finTab maskCode flipCode TBank TCodes TState KeyEnc
   TEnds TRoutes TSpec TGroup TCharged TLabel Cell can_of_prog)
 open Multiscale.PlanStageTrees
 
-/-- **D2** (`PlannerSpec.stage_trees`), given the local-label numerics. -/
+/-- **D2**: the trees stage (`PlannerSpec.Stages.trees`), given the local-label numerics. -/
 theorem stage_trees' (Lc : LocalCodes) : b3.Dry small TTrees trees := stage_trees_of Lc
 
 end Cube.PlanStageTrees

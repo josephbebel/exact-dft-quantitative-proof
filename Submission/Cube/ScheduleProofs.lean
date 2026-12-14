@@ -6,13 +6,14 @@ import Mathlib.Tactic.Linarith
 set_option autoImplicit false
 
 /-!
-# Proofs of the skeleton statements of `Submission/Cube/Schedule.lean` (edge order part)
+# The edge-order facts of `Submission/Cube/Schedule.lean`
 
-Each theorem has exactly the statement of the skeleton theorem in `Cube.Schedule`, under
-the name `<name>_proof`: `upEdges_valid`, `downEdges_valid`, `upEdges_up`, `downEdges_up`,
-`upEdges_length`, `pathCount_reverse`, `upEdges_rising` (and `downEdges_rising`).
+Validity, orientation and length of the schedules (`upEdges_valid_proof`,
+`downEdges_valid_proof`, `upEdges_up_proof`, `downEdges_up_proof`, `upEdges_length_proof`),
+reversal of path counts (`pathCount_reverse_proof`) and the rising-path property
+(`upEdges_rising_proof`, `downEdges_rising_proof`).
 
-`upEdges_rising` is reduced to `Cube.exists_unique_rising_upPath`
+`upEdges_rising_proof` is reduced to `Cube.exists_unique_rising_upPath`
 (`Submission/Cube/EdgeOrder.lean`) through `Cube.uniqueRising_upSchedule`
 (`Submission/Cube/CubeZeta.lean`): the numeric key `Schedule.key` orders upward edges
 exactly like the lexicographic `Cube.upKey`, so the sorted list of `Schedule.upEdges` is

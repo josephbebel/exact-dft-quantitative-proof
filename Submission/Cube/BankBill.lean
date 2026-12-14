@@ -208,8 +208,8 @@ def bankCalls (k : ℕ) : List ℕ :=
   Design.bankCalls (nOut (m k)) (nEv (m k)) (nIn (m k)) (srcCalls k) (edgeCalls k) (dstCalls k) ++
     sentinels k
 
-/-- **The ordinary work of one bank**: the bank skeleton plus the three passes at the ordinary
-stage works. -/
+/-- **The ordinary work of one bank**: the overhead `BankRAM.bankWork` plus the three passes at
+the ordinary stage works. -/
 def bankOrd (k : ℕ) : ℕ :=
   BankRAM.bankWork (W k) (2 ^ m k) (2 ^ low k) (e k) (BankRAM.zeroWork Edge.Cache)
       (BankRAM.zeroWork Edge.Acc) +

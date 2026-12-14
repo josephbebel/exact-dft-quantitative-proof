@@ -5,17 +5,18 @@ set_option linter.unusedSectionVars false
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! # Cube planner, work item P0: the parameter tuple
+/-! # Cube planner, stage P0: the parameter tuple
 
-`PlanStageParams.stage_params : b0.Dry id Out params`, the statement of
-`Cube.PlannerSpec.stage_params`.
+`PlanStageParams.stage_params : b0.Dry id Out params`, the field `params` of
+`Cube.PlannerSpec.Stages`.
 
 Port of `Multiscale.PlanCanParams.dry` (credit to its authors; the generic combinators
 `logG`, `sqrtG`, `sumG`, `Budget`, `prefix_eq`, `lin_of_eventually` are imported from there
 unchanged). Cube changes:
 * `z = ⌊u/2⌋ - 16⌊√u⌋` (`sqrtG`, as in `PlanEvents.policy_m_grain`);
-* the policy is the exact-mass planner at `σ = 0` (`Cube.Policy`): the feasibility word and the
-  words `L`, `d`, `bits` come from `Cube.PlannerGrain` (bounded searches for `j` and `d`); the
+* the policy is the exact-mass planner at the configured setup (`Cube.Policy`): the feasibility
+  word and the words `L`, `d`, `bits` come from `Cube.PlannerGrain` (bounded searches for `j`
+  and `d`); the
   ceiling logarithm `⌈log₂ 2m⌉` of the budget test is `z + 2` (`Policy.clog_two_m`);
 * the block tapes `blockSize L d`, `prefixSize L d` are computed from the words `L`, `d`
   (`blockSizeW`, `prefixW`; all blocks have size `n₀`);

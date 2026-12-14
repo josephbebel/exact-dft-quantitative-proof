@@ -5,19 +5,19 @@ set_option autoImplicit false
 
 /-! # Capacity certificates for the selector parameters
 
-The two parameter sets of `research/dft_path_review` (`transfer.md`, `boost.md`):
+Capacity certificates for three parameter sets:
 
-* eight price rows: length shift `θ = 0.1206795`, `D = 10^32 + 1`, `δ = 10^-10`,
+* `eightRow_capacity`: length shift `θ = 0.1206795`, `D = 10^32 + 1`, `δ = 10^-10`,
   capacity `F = 0.6194020314`;
-* 300 price rows: `θ = 0.125722192`, `D = 10^35 + 1`, `δ = 10^-10`, `F = 0.6202738442`.
+* `finalRow_capacity`: `θ = 0.125722192`, `D = 10^35 + 1`, `δ = 10^-10`, `F = 0.6202738442`;
+* `sharedRow_capacity`: `θ = 0.12581974`, `D = 10^35 + 1`, `δ = 10^-10`, `F = 0.6202906819`.
 
 Each certificate shows `F < 1/N' − M/(2N'²) − 3/D − 4δ` with `N' = ln 3 − θ ln 2` and
-`M = ln(17/8)`, plus the side conditions of `Planner.capacity_band`. The margins are
-about `1.6·10^-11` and `8.3·10^-11`, so 35-digit bounds on the logarithms suffice. The
-bounds use Mathlib's finite `atanh` series with a geometric tail
-(`Real.sum_range_le_log_div`, `Real.log_div_le_sum_range_add`), the method of
-`Multiscale/Numerics.lean` in the accepted tree. This file imports only Mathlib and the
-planner, so both submissions can use it. -/
+`M = ln(17/8)` (`capacity_cert`); `side_conditions` gives the side conditions of
+`Planner.capacity_band`. The margins are about `1.6·10^-11`, `8.3·10^-11` and `5.7·10^-11`, so
+35-digit bounds on the logarithms suffice. The bounds use Mathlib's finite `atanh` series with
+a geometric tail (`Real.sum_range_le_log_div`, `Real.log_div_le_sum_range_add`), as in
+`Multiscale/Numerics.lean`. -/
 
 namespace Selector.Numerics
 open Finset
@@ -106,7 +106,7 @@ theorem capacity_cert (θ : ℝ) (hθ : 0 ≤ θ) (D δ F : ℝ)
     linarith
   linarith
 
-/-- The eight-row capacity: `F = 0.6194020314`. -/
+/-- The capacity `F = 0.6194020314` at `θ = 0.1206795`, `D = 10^32 + 1`. -/
 theorem eightRow_capacity :
     (6194020314 / 10 ^ 10 : ℝ) <
       1 / (Real.log 3 - (1206795 / 10 ^ 7 : ℝ) * Real.log 2) -
@@ -115,7 +115,7 @@ theorem eightRow_capacity :
   capacity_cert _ (by norm_num) _ _ _
     (by norm_num [l3hi, l3lo, l2lo, l2hi, mhi]) (by norm_num [l3lo, l2hi])
 
-/-- The 300-row capacity: `F = 0.6202738442`. -/
+/-- The capacity `F = 0.6202738442` at `θ = 0.125722192`, `D = 10^35 + 1`. -/
 theorem finalRow_capacity :
     (6202738442 / 10 ^ 10 : ℝ) <
       1 / (Real.log 3 - (125722192 / 10 ^ 9 : ℝ) * Real.log 2) -
@@ -148,9 +148,8 @@ theorem side_conditions (θ : ℝ) (_hθ0 : 0 ≤ θ) (hθ : θ ≤ 13/100) (D :
     linarith
   linarith
 
-/-- The shared 150-row capacity (`research/dft_path_review/shared.md`):
-`F = 0.6202906819` at `θ = 0.125819740`, `D = 10^35 + 1`, `δ = 10^-10`. The margin is
-about `5.7·10^-11`. This is the capacity both submissions use. -/
+/-- The capacity at the 150-row parameters: `F = 0.6202906819` at `θ = 0.12581974`,
+`D = 10^35 + 1`, `δ = 10^-10`. The margin is about `5.7·10^-11`. -/
 theorem sharedRow_capacity :
     (6202906819 / 10 ^ 10 : ℝ) <
       1 / (Real.log 3 - (12581974 / 10 ^ 8 : ℝ) * Real.log 2) -
@@ -159,13 +158,13 @@ theorem sharedRow_capacity :
   capacity_cert _ (by norm_num) _ _ _
     (by norm_num [l3hi, l3lo, l2lo, l2hi, mhi]) (by norm_num [l3lo, l2hi])
 
-/-- Integer closure condition `16 F B³ > 9` at the shared capacity and the rounded
-coefficient `B = 0.96792660` (excess about `1.2·10^-7`). -/
+/-- Integer closure condition `16 F B³ > 9` at the capacity `F = 0.6202906819` of
+`sharedRow_capacity` and the rounded coefficient `B = 0.96792660` (excess about `1.2·10^-7`). -/
 theorem integer_closure_cond :
     (9 : ℝ) < 16 * (6202906819 / 10 ^ 10) * (96792660 / 10 ^ 8) ^ 3 := by norm_num
 
 /-- DFT closure condition `F C² > 3/2` and `(F C² − 3/2)² > 2`, i.e.
-`C > (1 + 1/√2)/√F`, at the shared capacity and `C = 2.167519728`. -/
+`C > (1 + 1/√2)/√F`, at the capacity of `sharedRow_capacity` and `C = 2.167519728`. -/
 theorem dft_closure_cond :
     (3 / 2 : ℝ) < (6202906819 / 10 ^ 10) * (2167519728 / 10 ^ 9) ^ 2 ∧
       (2 : ℝ) < ((6202906819 / 10 ^ 10) * (2167519728 / 10 ^ 9) ^ 2 - 3 / 2) ^ 2 := by

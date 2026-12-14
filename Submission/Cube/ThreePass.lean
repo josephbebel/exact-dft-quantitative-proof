@@ -9,10 +9,7 @@ import Mathlib.Algebra.Ring.Subring.Basic
 /-!
 # Three subset sums give the physical product
 
-Source: `research/adaptive_dft/grouped_edge_rise.md`, section
-"Three subset sums give the physical product".
-
-Conventions (matching the note).  Rows are indexed by grades `S : Finset (Fin m)`; on
+Conventions.  Rows are indexed by grades `S : Finset (Fin m)`; on
 each symbol the grade order is (absent, present).
 
 * The *descending* pass `pass Q (downSchedule m)` processes downward edges

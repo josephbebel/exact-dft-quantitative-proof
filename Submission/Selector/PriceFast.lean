@@ -4,8 +4,8 @@ import Submission.Selector.PriceCert
 # A fast kernel evaluation of the row check
 
 `checkRow` evaluates the row function `S(κ) = c₀ + ∑ c ind(A, B, κ)` by direct substitution at
-every knot, which costs `#knots × #indicators` rational operations in the kernel (about 100 s
-and 20 GB for a high row). `fastRow` computes the same values in one pass:
+every knot, which costs `#knots × #indicators` rational operations in the kernel.
+`fastRow` computes the same values in one pass:
 
 * every indicator is a combination of steps `1[κ < m]` (`ind(A, B, κ) = (1/d) ∑_{t<d} 1[κ < M - t]`
   for `d = |A - B| > 0`, `M = max A B`; a single step at `A`, or at `A + 1` for the left limit,
@@ -21,8 +21,6 @@ and 20 GB for a high row). `fastRow` computes the same values in one pass:
 The tariff tables are checked one knot per declaration (`checkTariffAt`, glued by
 `checkTariffAt_append` and `checkTariffs_of_at`), each through `tariffFast`, a natural-number
 evaluation of the same rational (`tariff_eq_fast`, `checkTariffAt_of_fast`).
-
-Measurements: notes/log/2026-12-14-price-cert-cost.md.
 -/
 
 namespace Selector
@@ -407,10 +405,9 @@ theorem checkTariffs_of_at {γ : ℚ} {tar : List ℚ} (h : checkTariffAt γ tar
 rational: the last 31 squarings run on numerators over `10²²` (`iterSqN`), the series is one
 natural-number sum over the common denominator `b³⁹ lcm(1, 3, …, 39)` (`atanhNum`), and powers of
 `u ≥ 0` use `Nat.pow` (`powF`). `tariff_eq_fast` proves `tariff = tariffFast`, so
-`checkTariffAt_of_fast` gives the unchanged `checkTariffAt` statements (about 20 ms of kernel time
-per knot instead of about 60 ms). -/
+`checkTariffAt_of_fast` gives the unchanged `checkTariffAt` statements. -/
 
-/-- One rounded squaring of `log_moment_hi` on the numerator over `10²²`. -/
+/-- `sqUp` on the numerator over `10²²`: one squaring, rounded up. -/
 def sqUpN (n : ℕ) : ℕ := n * n / 10 ^ 22 + 1
 
 /-- `k` rounded squarings on numerators. -/

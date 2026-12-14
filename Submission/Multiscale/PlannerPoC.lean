@@ -4,10 +4,10 @@ import Submission.Multiscale.PlanBoundary
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! # Planner proof of concept: the chirp phase as a `Can` derivation
+/-! # The chirp phase as a `Can` derivation
 
-Scratch PoC (not imported anywhere). It builds the chirp phase `Shape.chirpPhase m f R`
-of the boundary plan with the compositional RAM judgment `Can`
+This file builds the chirp phase `Shape.chirpPhase m f R` of the boundary plan with the
+compositional RAM judgment `Can`
 (`Compiler/Judgment.lean`, `Compiler/Layout.lean`). The parameters are explicit numbers
 `q = (m, a, f, lb, R)`, with `a = S.auxDim` and `lb = S.labelBits`.
 
@@ -25,7 +25,11 @@ Results:
   `work q = V + f + 2^(2(m+a))·(a+1) + 2^lb` and `size q = V + 2^(2(m+a)) + 2^lb + f + R`.
 * `phaseNum_eq : phaseNum (m, S.auxDim, f, S.labelBits, R) = S.chirpPhase m f R`.
 * `chirpPhase_can`: the same derivation for any family of shapes.
-* `phase_program`: one fixed program with constants `C, d`, from `Can.unfold_bound`. -/
+* `phase_program`: one fixed program with constants `C, d`, from `Can.unfold_bound`.
+
+The generic column lift `lift_moves` is reused by `PlanStageEndsRAM` and `PlanStageRoutesDry`,
+and the stages `powers`, `table`, `liftM` with `digitTab` and `chirpChart_tape` by
+`Cube.PlanStageVTapes`. -/
 
 namespace Multiscale.PlannerPoC
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset

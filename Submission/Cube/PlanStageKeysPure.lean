@@ -9,8 +9,7 @@ set_option maxHeartbeats 1000000
 
 Cube port of `Multiscale/PlanStageKeysPure.lean` (credit to its authors).
 
-* `maskCode_wbit`, `maskCode_lt`: the read-back of position masks (statements of
-  `PlannerSpec.maskCode_wbit` / `maskCode_lt`).
+* `maskCode_wbit`, `maskCode_lt`: the read-back of position masks.
 * Every field of a key `sig v w` as a word function of the label codes `c₁, c₂` of `v, w`
   (`v = labelOf c₁`): difference indicator `nq`, `maskN`, `cardN`, `commonN`, `ellN`, `locN`,
   the first separating form `formIdxN` (a search over the stored form bank of `codes`, with
@@ -295,7 +294,7 @@ theorem flipIdxN_eq (k c₁ c₂ i : ℕ) :
   rw [FL_getD, formIdxN_eq, ← locN_eq, admN_iff, locN_eq]
   rfl
 
-/-! ## Key equality on codes -/
+/-! ## The key of a pair of codes -/
 
 /-- The key of the pair of label codes. -/
 abbrev sigN (k c₁ c₂ : ℕ) : (Sh k).Key := (Bk k).sig (V k c₁) (V k c₂)

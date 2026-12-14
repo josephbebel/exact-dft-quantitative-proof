@@ -153,7 +153,7 @@ theorem price_flatten_replicate (pr : ℕ → ℕ) (n : ℕ) (l : List ℕ) :
   | zero => simp [price]
   | succ n ih => rw [List.replicate_succ, List.flatten_cons, price_append, ih]; ring
 
-/-- `Design.price_bankCalls`, proved. -/
+/-- The price of `Design.bankCalls` splits by blocks. -/
 theorem price_bankCalls_proof (pr : ℕ → ℕ) (nOut nEv nIn : ℕ) (sc ec dc : List ℕ) :
     price pr (Design.bankCalls nOut nEv nIn sc ec dc) =
       nOut * price pr sc + nEv * price pr ec + nIn * price pr dc := by

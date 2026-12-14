@@ -17,7 +17,7 @@ checked as two one-sided comparisons of naturals (`mem_weightedBand_iff`). Hence
 RAM never needs a real comparison.
 
 The one-sided half is the charged-set test of a shape: a weight vanishing off
-`2ω ≤ ω(univ) + b`, `b = ⌊8 δn M β / δd⌋`, has its charged sets there too (`coeffw_band`).
+`2ω ≤ ω(univ) + b`, `b = ⌊8 δn M β / δd⌋`, has its charged sets there too (`coeffw_type_band`).
 `bandN_upper` gives this side from `bandN`, `x0_support` from the base weight. -/
 
 namespace Multiscale.SelectorBand

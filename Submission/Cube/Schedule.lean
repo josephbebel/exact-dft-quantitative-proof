@@ -6,9 +6,6 @@ set_option autoImplicit false
 
 /-! # The prefix-height edge order, local runs and event flags
 
-Design skeleton (research/adaptive_dft/grouped_edge_rise.md, sections
-"Prefix heights give a unique rising path" and "Counting and building the runs").
-
 Symbols are `Fin m`; a vertex is a subset `Y`, stored at row `mask Y`.
 The upward edge adding `i ∉ Y` has key `(h(Y,i), i mod 2, i, mask Y)` with
 `h(Y,i) = 2|Y ∩ [0,i)| - i - |Y|`, encoded lexicographically as one natural
@@ -51,9 +48,10 @@ def Edge.flip {ι : Type*} [DecidableEq ι] (e : Edge ι) : Edge ι := ⟨e.dst,
 /-- The descending schedule: reversed order, reversed edges. -/
 def downEdges : List (Edge (Fin m)) := (upEdges m).reverse.map Edge.flip
 
-/-! Statements removed: `upEdges_valid`, `downEdges_valid`, `upEdges_up`, `downEdges_up`,
-`upEdges_length`, `pathCount_reverse`, `upEdges_rising` and `downEdges_rising` are proved as
-`<name>_proof` in `Submission/Cube/ScheduleProofs.lean`. -/
+/-! Validity, orientation, length and the rising-path property of the schedules
+(`upEdges_valid`, `downEdges_valid`, `upEdges_up`, `downEdges_up`, `upEdges_length`,
+`pathCount_reverse`, `upEdges_rising`, `downEdges_rising`) are proved as `<name>_proof` in
+`Submission/Cube/ScheduleProofs.lean`. -/
 
 /-! ## Local runs -/
 
@@ -74,7 +72,7 @@ def walk (S : Finset (Fin m)) (i : ℕ) : ℤ := 2 * ((S.filter (·.val < i)).ca
 def walkMax (S : Finset (Fin m)) : ℤ := ((range (m + 1)).image (walk m S)).max' (by simp)
 def walkMin (S : Finset (Fin m)) : ℤ := ((range (m + 1)).image (walk m S)).min' (by simp)
 
-/-! Statements removed: `runs_le_range`, `runs_down` and `total_runs`
+/-! The run bounds `runs_le_range`, `runs_down` and `total_runs`
 (`∑ S, runs (upEdges m) S ≤ 2 ^ m * (8 * Nat.sqrt m + 12)`) are proved as `<name>_proof` in
 `Submission/Cube/RunsProofs.lean`. -/
 
@@ -98,8 +96,8 @@ def events {ι : Type*} [DecidableEq ι] (es : List (Edge ι)) : List (Event ι)
     ⟨e, decide (lastOrient es n e.src ≠ some true), decide (lastOrient es n e.dst ≠ some false),
       decide (nextOrient es n e.dst ≠ some false)⟩
 
-/-! Statement removed (`starts_add_ends`: source preparations plus destination finishes are
-the local runs); proved as `starts_add_ends_proof` in `Submission/Cube/EventsProofs.lean`. -/
+/-! Source preparations plus destination finishes are the local runs:
+`starts_add_ends_proof` in `Submission/Cube/EventsProofs.lean`. -/
 
 end
 end Cube.Schedule

@@ -5,22 +5,21 @@ set_option autoImplicit false
 
 /-! # Full-cube subset sums: the abstract algebra
 
-Design skeleton for the 2.2076 grade layer (research/adaptive_dft/grouped_edge_rise.md).
-
 Over a ring `R` acting on a module `M`, a commuting family `Q : ι → R` gives the
 weighted subset sums
 * `up c x X   = ∑_{Y ⊆ X} c^{|X \ Y|} Q_{X \ Y} x_Y`   (ascending, step weight `c Q_j`),
 * `down x Y   = ∑_{X ⊇ Y} Q_{X \ Y} x_X`                (descending),
 * `gradeSign x S = (-1)^{|S|} x_S`.
 For involutions, `up 1 ∘ gradeSign ∘ down ∘ up (-1)` sends `x` to `S ↦ Q_ι x_{Sᶜ}`
-(`three_pass`). This is `Zᵗ D Z (Zᵗ)⁻¹` of the note, a tensor product of the
-single-symbol identity `[[I,0],[Q,I]] diag(I,-I) [[I,Q],[0,I]] [[I,0],[-Q,I]] = [[0,Q],[Q,0]]`.
+(`three_pass_proof`). This is a tensor product of the single-symbol identity `[[I,0],[Q,I]] diag(I,-I) [[I,Q],[0,I]] [[I,0],[-Q,I]] = [[0,Q],[Q,0]]`.
 
 Edge-ordered execution: `runRows c es x` processes a list of single-symbol edges in
 order, adding `c • Q_j` times the current source row to the destination row.
-`runRows_paths` expands the result over time-increasing paths, counted by
-`pathCount`. When every interval has exactly one rising path (`Rising`), the
-result is the subset sum (`runRows_up`, `runRows_down`). -/
+`runRows_paths_proof` expands the result over time-increasing paths, counted by
+`pathCount`. When every interval has exactly one rising path (`RisingUp`, `RisingDown`), the
+result is the subset sum (`runRows_up_proof`, `runRows_down_proof`).
+
+The theorems are proved in `Submission/Cube/AlgebraProofs.lean`. -/
 
 namespace Cube.Algebra
 open Finset
@@ -47,9 +46,9 @@ descending with `Q`, grade sign, ascending with `Q`. -/
 def threePass (x : Finset ι → M) : Finset ι → M :=
   up Q hc 1 (gradeSign (down Q hc (up Q hc (-1) x)))
 
-/-! The statements `three_pass` (the physical product `threePass Q hc x S = word Q hc univ • x Sᶜ`)
-and `up_neg` (`up Q hc (-1) x = gradeSign (up Q hc 1 (gradeSign x))`) were removed; proved as
-`three_pass_proof` and `up_neg_proof` in `Submission/Cube/AlgebraProofs.lean`. -/
+/-! `three_pass_proof` (`threePass Q hc x S = word Q hc univ • x Sᶜ` for involutions) and
+`up_neg_proof` (`up Q hc (-1) x = gradeSign (up Q hc 1 (gradeSign x))`) are in
+`Submission/Cube/AlgebraProofs.lean`. -/
 
 /-! ## Edge-ordered execution -/
 
@@ -84,8 +83,7 @@ def pathCount (es : List (Edge ι)) : Finset ι → Finset ι → ℕ :=
 
 variable (hc)
 
-/-! Statement removed (path expansion `runRows_paths`); proved as `runRows_paths_proof` in
-`Submission/Cube/AlgebraProofs.lean`. -/
+/-! The path expansion is `runRows_paths_proof` in `Submission/Cube/AlgebraProofs.lean`. -/
 
 /-- The rising-path property for an upward list: exactly one rising path for
 every interval `S ⊆ T`, none otherwise. -/
@@ -95,9 +93,7 @@ def RisingUp (es : List (Edge ι)) : Prop :=
 def RisingDown (es : List (Edge ι)) : Prop :=
   ∀ S T, pathCount es S T = if T ⊆ S then 1 else 0
 
-/-! Statements removed: `runRows_up`, `runRows_down` (the rising edge lists compute the subset
-sums) are proved as `runRows_up_proof`, `runRows_down_proof` in
-`Submission/Cube/AlgebraProofs.lean`; the composite `three_runs` (and `threePass_signed`) followed
-from them and were removed with them. -/
+/-! Rising edge lists compute the subset sums: `runRows_up_proof`, `runRows_down_proof` in
+`Submission/Cube/AlgebraProofs.lean`. -/
 
 end Cube.Algebra

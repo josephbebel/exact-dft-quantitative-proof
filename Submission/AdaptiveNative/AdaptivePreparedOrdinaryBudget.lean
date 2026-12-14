@@ -98,8 +98,7 @@ private theorem bank_sum (k : ℕ) (hf : 0<f k) (bank : ℕ → ℕ → ℕ) (C 
 
 /-- Compose an ordinary bound for emitted per-bank traversal work and
 one per-width plan with the exact work expression of the width-only
-scheduler. The dispatch and entry toll are included in the original
-5/8 coefficient. -/
+scheduler. The dispatch and entry toll are included in the 5/8 coefficient. -/
 theorem eventually_ordinary (prepare : ℕ → ℕ) (bank : ℕ → ℕ → ℕ → ℕ)
     (CP CB : ℝ) (hCP : 0≤CP) (hCB : 0≤CB)
     (hp : ∀ᶠ k : ℕ in atTop, (prepare k : ℝ) ≤ CP*factor k*scale k)

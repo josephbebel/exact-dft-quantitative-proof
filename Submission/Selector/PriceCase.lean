@@ -1,9 +1,9 @@
 import Submission.Selector.PriceLink
 
 /-!
-# One shift case: the chain of multipliers (E8)
+# One shift case: the chain of multipliers
 
-boost.md, "A chain of multipliers": for a checked case (`checkCase`) and checked common rows
+For a checked case (`checkCase`) and checked common rows
 (`checkCommon`) there is a multiplier `γ ∈ [1.653, 1.764]` of the chain such that every layer
 `r` (each in its own price sector `sec r`) satisfies `N R - 2 ≤ ∑_X (e_k + (1-2k/n) Q_r/γ)`.
 The threshold test of a link is `N (R - H) ≤ ∑_j w_j N F_K(j/72)`; on a pass the high row
@@ -262,7 +262,7 @@ theorem good_of_at (hset : CaseSetting N α τ QK Qs sec c K) (hn : 1 ≤ n)
   obtain ⟨hok, hA⟩ := checkAt_sound htc hs h
   exact good_of_site hset hn hok hA
 
-/-- **One shift case** (E8): a checked case and checked common rows give a multiplier
+/-- **One shift case**: a checked case and checked common rows give a multiplier
 `γ ∈ [1653, 1764]` (units `10⁻³`) good for every layer. -/
 theorem case_good (hset : CaseSetting N α τ QK Qs sec c K) (hn : 1 ≤ n)
     (htc : ∀ g, tarOf g = [] ∨ TariffTable ((g : ℚ) / 1000) (tarOf g)) {d : CaseD} {R : ℚ}

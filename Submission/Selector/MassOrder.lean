@@ -3,11 +3,13 @@ import Mathlib
 /-!
 # The decreasing-mass order of the counts of one block
 
-entropy.md, "Statement": order the `n + 1` counts by decreasing mass `π(h) = 3^{-n} 2^h C(n,h)`,
-ties by smaller count. Since the ratio `2(n-h)/(h+1)` decreases, the masses are unimodal and every
-prefix of the order is an integer interval. We construct the order greedily (`massOrd`, with
-prefix interval `[massStart k, massStart k + k]`) and prove the properties used by the rank
-lemma: prefixes are intervals, the order is onto `[0,n]`, and the masses are nonincreasing.
+The `n + 1` counts of one block are ordered by mass `π(h) = 3^{-n} 2^h C(n,h)`. Since the ratio
+`2(n-h)/(h+1)` decreases, the masses are nondecreasing up to the upper mode `mode n` and
+nonincreasing afterward. The order (`massOrd`) starts at `mode n` and repeatedly adds the adjacent
+count of larger mass, breaking extension ties to the left; its prefix of length `k + 1` is the
+interval `[massStart n k, massStart n k + k]`. The file proves the properties used by the rank
+lemma: prefixes are intervals, the order is onto `[0,n]`, and the masses along the order are
+nonincreasing.
 -/
 
 namespace Selector
@@ -15,7 +17,8 @@ namespace Selector
 /-- `m(h) = 2^h C(n,h) = 3^n π(h)`. -/
 def mass (n h : ℕ) : ℕ := 2 ^ h * n.choose h
 
-/-- The mode `⌊(2n+2)/3⌋`: masses increase strictly below it and decrease from it on. -/
+/-- The upper mode `⌊(2n+2)/3⌋`: masses are nondecreasing up to it (`mass_mono_left`) and
+nonincreasing from it on (`mass_anti_right`). -/
 def mode (n : ℕ) : ℕ := (2 * n + 2) / 3
 
 theorem mass_succ_mul (n h : ℕ) : mass n (h + 1) * (h + 1) = mass n h * (2 * (n - h)) := by
@@ -52,8 +55,8 @@ theorem mass_anti_right (n a b : ℕ) (ha : mode n ≤ a) (hab : a ≤ b) : mass
 
 theorem mode_le (n : ℕ) (hn : 1 ≤ n) : mode n ≤ n := by unfold mode; omega
 
-/-- Greedy step: extend the interval `[l, l+k]` to the left? (Ties go left, to the smaller
-count.) -/
+/-- Greedy step: extend the interval `[l, l+k]` to the left (if `l > 0` and either the right end
+is `n` or the right neighbour has mass at most that of the left neighbour; ties go left). -/
 def extendLeft (n l k : ℕ) : Prop := 0 < l ∧ (n ≤ l + k ∨ mass n (l + k + 1) ≤ mass n (l - 1))
 
 instance (n l k : ℕ) : Decidable (extendLeft n l k) := by unfold extendLeft; infer_instance

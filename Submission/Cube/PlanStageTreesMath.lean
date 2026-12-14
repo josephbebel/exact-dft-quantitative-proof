@@ -7,7 +7,7 @@ import Submission.Multiscale.InputsWidth
 import Submission.Multiscale.PlanTreeFacts
 set_option linter.unusedSectionVars false
 
-/-! # D2 helper: numeric forms of the tree tables (work item D2 of `PlannerSpec`)
+/-! # D2 helper: numeric forms of the tree tables (stage D2 of `PlannerSpec`)
 
 Cube port of `Multiscale/PlanStageTreesMath.lean` (credit to its authors). Only the declarations
 that read the width plan are copied, with

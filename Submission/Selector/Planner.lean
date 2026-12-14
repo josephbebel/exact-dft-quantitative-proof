@@ -5,20 +5,18 @@ import Mathlib.Algebra.Order.Field.Basic
 
 /-! # The exact-mass planner and its capacity
 
-Shared by the exact-DFT and the integer multiplication proofs. Sources:
-`research/dft_path_review/transfer.md` ("Mask and endpoint costs") and
-`research/integer_path_review/README.md` ("Numerical capacity and transfer"), on
-`codex/dft-path-optimization-20261213`. Only Mathlib is imported, so the file can be copied
-unchanged into both submission trees.
-
 The budget is `B = 2^β`, so `z = β ln 2`. Fix an odd block-count floor `D` and a rational
 length shift `θ = θn/θd`, with `N' = ln 3 − θ ln 2`. Then:
 
-* `n₀ + 1 = 2^j` is the largest power of two with `D (n₀+1) N' ≤ z`;
+* `n₀ + 1 = 2^j` is the largest power of two (`j ≤ β`) with `D (n₀+1) N' ≤ z`;
 * `d` is the largest odd block count `≤ 3D` with `L = d n₀` satisfying `L N' ≤ z`;
 * block `i = 1..d` has alphabet `q_i = 2^(bitsAt β (n₀ i))`, the largest power of two with
   `q_i (17/8)^(2 n₀ i) ≤ B²`;
 * `logW = Σ_i n₀ log₂ q_i` is the base-two log of the label count `W`.
+
+These maxima are computed by `Nat.findGreatest` and `Nat.log`, which return `0` when no
+candidate passes. For `N' ≥ 1` and `D ≥ 3`, `structure_eventually` shows `n₀ ≥ 1` and
+`D ≤ d ≤ 3D` for all large `β`.
 
 `capacity_core` is the exact estimate
 `(logW ln 2)/2 ≥ L z − (M/2)(1 + 1/d) L² − (L ln 2)/2` with `M = ln(17/8)`. The asymptotic
@@ -30,7 +28,8 @@ namespace Selector.Planner
 
 open Finset Filter
 
-/-- Largest `r` with `2^r · 17^(2S) ≤ 2^(2β) · 8^(2S)`, as in the accepted policy. -/
+/-- `⌊log₂ ⌊2^(2β) 8^(2S) / 17^(2S)⌋⌋`: the largest `r` with `2^r · 17^(2S) ≤ 2^(2β) · 8^(2S)`
+when `17^(2S) ≤ 2^(2β) · 8^(2S)`, and `0` otherwise (then `r = 0` fails the inequality). -/
 def bitsAt (β S : ℕ) : ℕ := Nat.log 2 (2 ^ (2 * β) * 8 ^ (2 * S) / 17 ^ (2 * S))
 
 /-- Parameters: odd block-count floor `D` and length shift `θ = θn / θd`. -/
@@ -48,20 +47,20 @@ def Fits (β len : ℕ) : Prop := 3 ^ (len * P.θd) ≤ 2 ^ (β * P.θd + P.θn 
 
 instance (β len : ℕ) : Decidable (Fits P β len) := by unfold Fits; infer_instance
 
-/-- `j β`: largest `j ≤ β` with `D 2^j N' ≤ z`. -/
+/-- `j β`: largest `j ≤ β` with `D 2^j N' ≤ z` (`Fits`), or `0` if there is none. -/
 def j (β : ℕ) : ℕ := Nat.findGreatest (fun j => Fits P β (P.D * 2 ^ j)) β
 
 /-- Block length `n₀ = 2^j − 1`. -/
 def n0 (β : ℕ) : ℕ := 2 ^ j P β - 1
 
-/-- Largest odd block count `d ≤ 3D` with `d n₀ N' ≤ z`. -/
+/-- Largest odd block count `d ≤ 3D` with `d n₀ N' ≤ z` (`Fits`), or `0` if there is none. -/
 def d (β : ℕ) : ℕ :=
   Nat.findGreatest (fun d => Odd d ∧ Fits P β (d * n0 P β)) (3 * P.D)
 
 /-- Total number of label positions. -/
 def L (β : ℕ) : ℕ := d P β * n0 P β
 
-/-- Alphabet bits of block `i` (0-based; block `i+1` of the paper). -/
+/-- Alphabet bits of block `i` (0-based; block `i+1` in the module docstring). -/
 def bits (β i : ℕ) : ℕ := bitsAt β (n0 P β * (i + 1))
 
 /-- Base-two log of the label count `W = ∏ q_i^(n₀)`. -/

@@ -6,22 +6,25 @@ import Submission.AdaptiveNative.PreparedRectangleInvoice
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
 
-/-! # Execution and cost of one multiscale grade boundary (specification)
+/-! # Callbacks, work and cap of one multiscale grade boundary
 
-This file states the run/cost side of `Multiscale.BoundaryRAM.execute` on the
-concrete plan `S.boundaryPlan B m f t src dst hL`. The stage proofs live in BoundaryExecTrees/Free/Charged and BoundaryOK:
-the statements are a spec, split by stage so the proofs can be done in parallel.
+This file defines the callback list, the ordinary work and the word cap of
+`Multiscale.BoundaryRAM.execute` on the concrete plan `S.boundaryPlan B m f t src dst hL`.
+The stage lemmas are proved in `BoundaryExec{Trees,Free,Charged}.lean` and assembled in
+`BoundaryOK.lean`.
 
-* `boundaryCallbacks` is the multiset of child widths that one run calls, on any
-  rectangular input. Every multiplicity is a function of the plan tables only, not
-  of the data: per tree node and row the bundle makes `childCount flags f` calls;
-  per free rectangle each endpoint makes `2^ell * R * count` calls; per charged
-  group and query `j` the bundles make `|matched rows of j| * 2^(f*(2*(m-1)))` calls.
-  The two chirp phases have no bundle axes and make no calls.
+* `boundaryCallbacks` is the callback charging list of one run: the widths of the calls
+  that the run makes on any rectangular input, followed by the proof sentinels
+  `sentinelCallbacks`, which are never executed. The multiplicities of the actual calls
+  are functions of the plan tables only, not of the data: per tree node and row the
+  bundle makes `childCount flags f` calls; per free rectangle each endpoint makes
+  `2^ell * R * count` calls; per charged group and query `j` the bundles make
+  `|matched rows of j| * 2^(f*(2*(m-1)))` calls. The two chirp phases have no bundle
+  axes and make no calls.
 * `boundaryWork` is the ordinary (non-callback) work, a closed expression in the
   plan sizes.
 * `boundaryCap` is a sufficient word cap, a sum of plan sizes.
-* `boundary_ok` is the composite: OK with `boundaryWork + price p boundaryCallbacks`,
+* `boundary_ok` (`BoundaryOK.lean`) is the composite: OK with `boundaryWork + price p boundaryCallbacks`,
   plus the facts that `boundary_rows` (BoundaryValue.lean) and the free-side value
   proofs take as hypotheses.
 
@@ -95,13 +98,15 @@ def chargedCallbacks : List ℕ :=
           2 ^ (f * (2 * (m - 1))))
         (f * (2 * (S.auxDim + 1)))
 
-/-- Sentinel contracts: one call's worth of every width the value proofs quote
+/-- Sentinel contracts: one entry for every width the value proofs quote
 unconditionally (width 0, the charged width, and both endpoint widths of every key).
-They are never executed, so they only add a negligible term to the charge. -/
+They are never executed; they only add `2 + 2·|keyList|` widths to the charge
+(bounded in `InputsWeight.sentinel_le`). -/
 def sentinelCallbacks : List ℕ :=
   0 :: f * (2 * (S.auxDim + 1)) :: (S.keyList B).flatMap fun σ => [f * (2 * S.hsOf σ), f * (2 * S.hdOf σ)]
 
-/-- All calls of one boundary run. -/
+/-- The callback charging list of one boundary run: the actual calls (ingress, free,
+egress, charged) followed by the sentinels. -/
 def boundaryCallbacks : List ℕ :=
   ingressCallbacks B m f t src ++ freeCallbacks B m f t src dst ++
     egressCallbacks B m f t dst ++ chargedCallbacks (S := S) m f t src dst ++ sentinelCallbacks B f

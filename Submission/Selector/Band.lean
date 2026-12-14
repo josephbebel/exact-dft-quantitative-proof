@@ -4,9 +4,8 @@ import Submission.Selector.Mask
 /-!
 # Realizing the difference cube inside the band
 
-interpolation.md, last paragraph of "A certificate for each extreme coefficient": an integral
-allocation (`IntAllocation`) yields a difference cube (`CubeHyp`) inside the weighted band
-`|∑_i w_i (u_i - n/2)| ≤ β` as soon as `budget/2 + ∑_i |w_i| / 2 ≤ β`. The site ranks are the
+An integral allocation (`IntAllocation`) yields a difference cube (`CubeHyp`) inside the weighted
+band `|∑_i w_i (u_i - n/2)| ≤ β` as soon as `budget/2 + ∑_i |w_i| / 2 ≤ β`. The site ranks are the
 layers.
 -/
 

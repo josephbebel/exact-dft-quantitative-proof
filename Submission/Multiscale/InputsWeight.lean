@@ -18,8 +18,8 @@ Notation: `H = m + a`, `V = 2^(f·2H)`, `R_g = C(2t,g)`, `W = 2^labelBits`, and
   the packing gives `groups·chunks·V ≤ 2·2^k/(W R)`.
 * `4^t ≤ 2√t·R` and `(fA+1)/(k+1) ≤ (A+1)/(2H)` cancel the grade inflation.
 
-See `notes/multiscale-weight-counting.md` for the full chain. The free rectangles use coset
-coordinates (`ell σ = Σ_{p∈D} (r_p - 1)`, red sources and blue destinations only), so
+The free rectangles use coset coordinates (`ell σ = Σ_{p∈D} (r_p - 1)`, red sources and blue
+destinations only), so
 `FV = Σ_σ 2^(ell σ) ≤ W·Pn^(2d)·3^L`; that bound and `Inputs.weight_le` are in
 `FreeVolume.lean`. (With all `2^(Σ r_p)` labels per side, `FV ≥ W·4^L/2` and the bound fails.) -/
 
@@ -704,7 +704,7 @@ theorem lvl_real (k i N : ℕ)
   have : poly k ^ (7 * (i + 1) + 1) ≤ poly k ^ (8 * (i + 1)) := pow_le_pow_right₀ hP1 (by omega)
   gcongr
 
-/-- Tree level sizes (§9 of the note): with `P = poly k`, for `i < d`,
+/-- Tree level sizes: with `P = poly k`, for `i < d`,
 `|level srcOK (i+1)| · √(Ab_i + 1) ≤ W · P^(8(i+1)) · 2^β`. -/
 theorem lvlS_le (k i : ℕ) (hi : i < d k) :
     (lvlS k i : ℝ) * Real.sqrt ((Ab k i : ℝ) + 1) ≤ W k * poly k ^ (8 * (i + 1)) * 2 ^ beta k := by
@@ -721,7 +721,7 @@ theorem lvlD_le (k i : ℕ) (hi : i < d k) :
     (Shape.dstOK (shape k) (banks k)) (fun j c v => rfl) (CountingLabels.block_sum_dst k)
   exact CountingLabels.level_sq_le k i hi _ hN
 
-/-- Charged groups (§12): `|chargedGroups| · m ≤ W` (`CountingLabels.NGm_le`). -/
+/-- Charged groups: `|chargedGroups| · m ≤ W` (`CountingLabels.NGm_le`). -/
 theorem NGm_le (k : ℕ) : (NG k : ℝ) * m k ≤ W k := by
   have := CountingLabels.NGm_le k
   unfold NG

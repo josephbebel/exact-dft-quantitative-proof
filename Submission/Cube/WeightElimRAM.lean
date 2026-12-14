@@ -6,8 +6,7 @@ set_option maxHeartbeats 1000000
 
 /-! # The weight solve on the machine: elimination without pivoting on scalar tapes
 
-Phase B, step B6b-3 (`notes/dft-phaseB-design.md`, "Status B6b", plan item 3). Generic `Dry`
-derivations, on any bench, of the loop form of `Selector.Solve` (`SolveElim.lean`):
+Generic `Dry` derivations, on any bench, of the loop form of `Selector.Solve` (`SolveElim.lean`):
 
 * tables: a size-`m` square table `A` is the tape `sq m A` (entry `(i,j)` at `i·m + j`), a
   vector is `vec m v`, an `a × b` table is `rect a b M`;

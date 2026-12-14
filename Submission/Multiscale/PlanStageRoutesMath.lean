@@ -5,9 +5,9 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option linter.constructorNameAsVariable false
 
-/-! # B2 helper: the route charts as numeric column tables
+/-! # Stage B2: the route charts as numeric column tables
 
-Pure mathematics for `PlanStageRoutes.stage_routes'`:
+Pure mathematics for the route stage `PlannerSpec.freeRoutes`:
 
 * **letter codes of coset labels** (`letN`, `cosetLabel_loc`): the letter code of
   `cosetLabel σ c (unpackLocal ell x)` at `p` is a digit sum of the coset bits `cbitN` (pivot

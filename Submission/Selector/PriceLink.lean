@@ -1,14 +1,13 @@
 import Submission.Selector.PriceTerms
 
 /-!
-# Rows and links on one layer (E6/E8)
+# Rows and links on one layer
 
 * `row_ge`: an admissible row (`rowOK`) has count form at least
   `-(rowLoss) - (rowCharge) + (extra)`, with `rowLoss ≤ 2` (`rowLoss_le`) and no charge for
   rows without link tags (`rowCharge_eq_zero`).
 * `rowCharge_le`: the charge of a low link row is at most `ρ N Z_K + N · excess`, where
-  `N Z_K = ∑ w_j F_K(j/72)` (in counts) and `excess` is the exact rational of `PriceCert`
-  (boost.md: "Denote by `u_j` the total coefficient charged to `F_K(j/m)` ...").
+  `N Z_K = ∑ w_j F_K(j/72)` (in counts) and `excess` is the exact rational of `PriceCert`.
 * `cntSum_highExtra`: the threshold terms of a high row count `∑ w_j F_r(j/72)`.
 -/
 

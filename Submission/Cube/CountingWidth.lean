@@ -107,7 +107,7 @@ def edgeC (k : ℕ) : List ℕ := EdgeRAM.edgeCalls (S := shape k) (WidthPlan.m 
 def dstC (k : ℕ) : List ℕ := EdgeRAM.dstCalls (banks k) (WidthPlan.m k) (WidthPlan.f k) (WidthPlan.t k)
 def sentC (k : ℕ) : List ℕ := Shape.sentinelCallbacks (banks k) (WidthPlan.f k)
 
-/-- **The intended bank call list** at width `k`. -/
+/-- **The bank call list** at width `k`, without the sentinels. -/
 def bankCalls (k : ℕ) : List ℕ :=
   Design.bankCalls (nOut (WidthPlan.m k)) (nEv (WidthPlan.m k)) (nIn (WidthPlan.m k)) (srcC k) (edgeC k) (dstC k)
 
@@ -128,7 +128,7 @@ theorem width_le_gen (k nO nE nI : ℕ) :
   · exact bankCalls_le _ _ _ _ nO nE nI u hu
   · exact sentinel_widths_le _ _ u hu
 
-/-- **`Inputs.width_le`** for the intended bank list, `widthConst = 2`. -/
+/-- **`Inputs.width_le`** for this bank list, `widthConst = 2`. -/
 theorem width_le : ∀ᶠ k : ℕ in Filter.atTop, ∀ u ∈ bankCalls k, u ≤ 2 * Policy.Q k * WidthPlan.f k :=
   Filter.Eventually.of_forall fun k u hu =>
     width_le_gen k _ _ _ u (List.mem_append_left _ hu)

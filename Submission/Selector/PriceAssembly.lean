@@ -4,28 +4,27 @@ import Submission.Selector.Final
 /-!
 # From the layer bound to `EntropyStatement`
 
-This file assembles the price argument of `research/integer_path_review/entropy.md` (sections
-"Dual problem and lattice" and "A single telescoping sum"), in the form used for the shared
-150-row certificate (`research/dft_path_review/shared.md`, section 4):
+This file assembles the price argument (dual prices and a telescoping sum) in the form used for
+the 150-row certificate:
 
 * a failed allocation gives prices (`exists_prices_layerPrice`);
 * normalized by `M = max_G q_K`, the layer prices satisfy `PriceAxioms` with `λ δ < 1`;
 * the telescoping sum gives `∑_i (1 - 2x_i) q_{r(i)}(t_i) < N`;
-* summing the per-layer bound `LayerBound` (boost.md eq. (2), with a common multiplier
-  `γ ≥ γmin`) over the `K` layers forces
+* summing the per-layer bound `LayerBound` (with a common multiplier `γ ≥ γmin`) over the
+  `K` layers forces
   `∑_i e_{k_i} > d (1 - 2K/D)(ρ - 1/(K γmin)) ≥ θ d ln 2`, contradicting the hypothesis.
 
-`LayerBound` is the remaining certificate obligation. It quantifies over *abstract* price
-families satisfying `PriceAxioms`, so it does not mention lists, sites or allocations.
+`LayerBound` is the hypothesis supplied by the certificate (`layerBound_of_cert` in
+`PriceFinal`, instantiated in `PriceSharedFinal`). It quantifies over abstract price families
+satisfying `PriceAxioms`, so it does not mention lists, sites or allocations.
 -/
 
 namespace Selector
 
 open Finset
 
-/-- The properties of the layer prices `q_r` used by the price certificate (entropy.md,
-"Dual problem and lattice", and boost.md "Setup"): nonnegative, `q_r(0) = 0`,
-`q_r(y) ≤ λ|y|`, even, subadditive, `λ`-Lipschitz, nondecreasing in `r`, and
+/-- The properties of the layer prices `q_r` used by the price certificate: nonnegative,
+`q_r(0) = 0`, `q_r(y) ≤ λ|y|`, even, subadditive, `λ`-Lipschitz, nondecreasing in `r`, and
 `q_K(2y) ≤ 2 q_0(y)`. -/
 structure PriceAxioms (K : ℕ) (lam : ℝ) (q : ℕ → ℝ → ℝ) : Prop where
   nonneg : ∀ r y, 0 ≤ q r y
@@ -37,17 +36,16 @@ structure PriceAxioms (K : ℕ) (lam : ℝ) (q : ℕ → ℝ → ℝ) : Prop whe
   mono : ∀ r r', r ≤ r' → ∀ y, q r y ≤ q r' y
   double : ∀ y, q K (2 * y) ≤ 2 * q 0 y
 
-/-- **The remaining certificate obligation** (boost.md eq. (2) with a common multiplier, as
-used in shared.md section 4). For every grid `G = {a + j/N : j < N}` with `N ≥ Nmin` even,
-`aN` even, `a ∈ [aLo, aHi]`, every Lipschitz constant `0 ≤ λ < λmax` and every price family
-satisfying `PriceAxioms` normalized by `max_G q_K = 1`, and every block length `n ≥ 1`, there
-is a multiplier `γ ≥ γmin` such that in every layer `1 ≤ r ≤ K` and for every assignment of
-orders `k_j ≤ n` to the grid points
+/-- **The per-layer certificate bound** with a common multiplier. For every grid
+`G = {a + j/N : j < N}` with `N ≥ Nmin` even, `aN` even, `a ∈ [aLo, aHi]`, every Lipschitz constant
+`0 ≤ λ < λmax` and every price family satisfying `PriceAxioms` normalized by `max_G q_K = 1`, and
+every block length `n ≥ 1`, there is a multiplier `γ ≥ γmin` such that in every layer `1 ≤ r ≤ K`
+and for every assignment of orders `k_j ≤ n` to the grid points
 `N ρ < ∑_{j<N} (e_{k_j} + (1 - 2k_j/n) q_r(a + j/N) / γ)`.
 
-In the notes this is proved with the modified prices `Q = (1-ε)q + ε` and the bound
-`R - 10⁻⁹ - 3/N`; passing back to `q` costs at most `ε/γ` per site, so
-`ρ = R - 10⁻⁹ - 3/Nmin - ε/γmin` is the matching rate. -/
+`layerBound_of_cert` proves it from a checked certificate with rate `R` when
+`ρ + ε/1.653 + 2/Nmin < R`: the rows bound sums in the modified prices `Q = (1-ε)q + ε`, and
+passing back to `q` costs at most `ε/γ` per site. -/
 def LayerBound (K Nmin : ℕ) (aLo aHi lamMax γmin ρ : ℝ) : Prop :=
   ∀ (N : ℕ) (a lam : ℝ) (q : ℕ → ℝ → ℝ),
     Nmin ≤ N → Even N → (∃ m : ℤ, a * N = 2 * m) → aLo ≤ a → a ≤ aHi →

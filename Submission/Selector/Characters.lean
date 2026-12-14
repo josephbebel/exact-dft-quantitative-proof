@@ -6,8 +6,7 @@ import Submission.Selector.Mask
 The `L = d n` coordinates are split into `d` blocks of `n`; a subset `U` of the coordinates is
 given blockwise as `U : Fin d → Finset (Fin n)`, its count type is `i ↦ |U_i|`, and the
 character `χ_U(D) = (-1)^{|U ∩ D|} = ∏_i (-1)^{|U_i ∩ D_i|}`. Summing the characters of a fixed
-count type `u` at `D` gives the type matrix entry `A_{type D, u}`
-(interpolation.md, "The necessary rank statement"). Hence the mask
+count type `u` at `D` gives the type matrix entry `A_{type D, u}`. Hence the mask
 `2^{1-L} ∑_U x(type U) χ_U(D)` equals `2^{1-L} typeMask n x (type D)` (`charMask_eq`).
 -/
 

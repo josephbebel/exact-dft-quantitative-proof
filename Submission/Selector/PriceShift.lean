@@ -3,14 +3,14 @@ import Submission.Selector.PriceAssembly
 /-!
 # The common lattice shift
 
-entropy.md ("Dual problem and lattice"): "For a maximizing point `t_* ∈ G` of `q_K`, take
-`T = ⌊N t_*/2⌋/N`. The rounding distance to `t_*/2` is at most `1/(2N)`, so
-`Q_r(T) ≥ (1-ε)(1/2 - λ/(2N)) + ε ≥ 1/2`." The shift is the same in every layer.
+For a maximizing point `t_* ∈ G` of `q_K`, take `T = ⌊N t_*/2⌋/N`. The rounding distance to
+`t_*/2` is at most `1/(2N)`, so `Q_r(T) ≥ (1-ε)(1/2 - λ/(2N)) + ε ≥ 1/2`. The shift is the same
+in every layer.
 
-Here, for any price family satisfying `PriceAxioms` normalized by `q_K(t_*) = 1` at a grid
-point `t_* = a + j/N`, we produce a lattice point `T` (`TN ∈ ℤ`) with `0 < T`, `2T ≤ t_*`,
-`t_* - 2T ≤ 1/N` and `q_r(T) ≥ 1/2 - λ/(2N)` in every layer `r` (item E1 of
-`notes/selector-price-plan.md`). The passage to `Q = (1-ε)q + ε` is immediate once `λ/N ≤ ε`.
+`exists_common_shift`: for any price family satisfying `PriceAxioms` normalized by `q_K(t_*) = 1` at
+a grid point `t_* = a + j/N`, there is a lattice point `T` (`TN ∈ ℤ`) with `0 < T`, `2T ≤ t_*`,
+`t_* - 2T ≤ 1/N` and `q_r(T) ≥ 1/2 - λ/(2N)` in every layer `r`. The passage to `Q = (1-ε)q + ε` is
+immediate once `λ/N ≤ ε`.
 -/
 
 namespace Selector

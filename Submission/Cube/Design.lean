@@ -5,14 +5,14 @@ import Submission.Multiscale.Closure
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
 
-/-! # The full-cube Walsh step: RAM design skeleton
+/-! # The full-cube Walsh step: RAM design
 
-Design note: scratch_cube_design.md. This file fixes
+This file defines
 1. the physical queries of the cube (`cubeQuery`, the leader's `physicalQuery`
-   without the padding identity) and the readout identity `cube_readout`: the
-   ingress gauge sign, the three passes and the complement readout give the
-   unnormalized Walsh row (from `Algebra.three_pass_proof` and
-   `PackedWalshGauge.physical_recover`, proved in `Cube.BankSem.bank_value`);
+   without the padding identity); the readout identity (the ingress gauge sign, the three
+   passes and the complement readout give the unnormalized Walsh row) is proved in
+   `Cube.BankSem.bank_value` from `Algebra.three_pass_proof` and
+   `PackedWalshGauge.physical_recover`;
 2. the RAM event table encoding and the event-loop pass program `pass`, generic in
    the four stage programs (`prep`, `mix`, `add`, `fin`), with the per-vertex
    state as three flat tapes of length `2^m` rebuilt by pointer copies;
@@ -40,11 +40,9 @@ theorem cube_comm {t m : ℕ} (a f : ℕ) (hm : 2 * t = m + 1) (i j : Fin m) :
 theorem cube_invol {t m : ℕ} (a f : ℕ) (hm : 2 * t = m + 1) (j : Fin m) :
     cubeQuery a f hm j * cubeQuery a f hm j = 1 := physical_invol a f hm _
 
-/-! Statements removed: `cube_word` (dropping the padding identity does not change the full
-word) is proved as `cube_word_proof` in `Submission/Cube/BankSem.lean`; the readout identity
-`cube_readout` (ingress sign, three passes, complement readout give the unnormalized Walsh row)
-is proved inline in `Cube.BankSem.bank_value` from `Cube.Algebra.three_pass_proof`,
-`cube_word_proof` and `PackedWalshGauge.physical_recover`. -/
+/-! Dropping the padding identity does not change the full word (`cube_word_proof` in
+`Submission/Cube/BankSem.lean`). The readout identity is proved in `Cube.BankSem.bank_value` from
+`Cube.Algebra.three_pass_proof`, `cube_word_proof` and `PackedWalshGauge.physical_recover`. -/
 
 /-! ## 2. Event table and the event-loop pass -/
 
@@ -158,10 +156,10 @@ theorem pass_ok (prep : Program (p Pl RowBank) C) (mix : Program (p (p Pl w) C) 
     (hi.pass (f := fun y => Bill.steps y (fun i z => (body prep mix add fin).run h (x, (i, z)))
       x.1.2.len) (Bill.native_steps_ok W x.1.2.len cap hN hb))).pay (Nat.zero_le cap)
 
-/-- Per-event bill (shape to be proved from the stage bills): pointer rebuilds of
-`2^m` entries for the accumulators every event, for the caches at `srcStart` and
-for the rows at `dstEnd`; `prep` at `srcStart`; `mix` always; `add` unless
-`dstStart`; `fin` at `dstEnd`. -/
+/-- Per-event bill shape: pointer rebuilds of `2^m` entries for the accumulators every
+event, for the caches at `srcStart` and for the rows at `dstEnd`; `prep` at `srcStart`; `mix`
+always; `add` unless `dstStart`; `fin` at `dstEnd`. The bill proved for `body` is
+`LoopProofs.eventWork'`, with larger constants. -/
 def eventWork (n wPrep wMix wAdd wFin : ℕ) (srcStart dstStart dstEnd : Bool) : ℕ :=
   (if srcStart then wPrep + 40 * (n + 1) else 0) + wMix + (if dstStart then 0 else wAdd) +
     40 * (n + 1) + (if dstEnd then wFin + 40 * (n + 1) else 0) + 400
@@ -184,9 +182,9 @@ def stepVal (prepV : Pl.T → RowBank.T → C.T) (mixV : Pl.T → ℕ → C.T �
       else s.1.look v RowBank.blank
   (rows', caches', Tape.tab s.2.2.len fun v => if v = dst then acc else s.2.2.look v A.blank)
 
-/-! Statement removed (`body_ok`, the event bill from the stage bills); proved as `body_ok'`
-in `Submission/Cube/LoopProofs.lean` (with the corrected bill `eventWork'`; the skeleton form is
-`body_ok_skeleton` there). -/
+/-! The event bill from the stage bills is `body_ok'` in `Submission/Cube/LoopProofs.lean`
+(bill `eventWork'`; `body_ok_skeleton` there states it with the stage contracts for all
+arguments). -/
 
 /-! ## 3. Ledger of one bank and closure -/
 
@@ -197,8 +195,8 @@ def bankCalls (nOut nEv nIn : ℕ) (srcCalls edgeCalls dstCalls : List ℕ) : Li
   (List.replicate nOut srcCalls).flatten ++ (List.replicate nEv edgeCalls).flatten ++
     (List.replicate nIn dstCalls).flatten
 
-/-! Statement removed (`price_bankCalls`, the price of `bankCalls` splits by blocks); proved
-as `Cube.Counting.price_bankCalls_proof` in `Submission/Cube/CountingRuns.lean`. -/
+/-! The price of `bankCalls` splits by blocks: `Cube.Counting.price_bankCalls_proof` in
+`Submission/Cube/CountingRuns.lean`. -/
 
 open AdaptiveDFT.AdaptiveRootFreeDriver (Ledger LocalStep OpenWalsh normalized scale entryToll)
 open AdaptiveDFT.AdaptiveWalshRecurrence (logWidth squareRootEnvelope)

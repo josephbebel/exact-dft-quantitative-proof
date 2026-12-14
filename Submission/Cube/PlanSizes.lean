@@ -14,8 +14,8 @@ proved here:
   tables and the event tables of size `2^{O(m)}`, the parameter search `poly(k)`).
   **`small_dom`**: `(small k + 2)^D ≤ V k` eventually, for every `D`, where
   `V = 2^{f·2(m+a)} = 2^low` is the chart length. Here `m = 2^z + 1 ≤ 2√(k+1)` (a power
-  `k^{1/2-o(1)}`, much larger than the multiscale `k^{1/3}`), so the domination is checked
-  with care: with `Z = 2^z`, `X = 8^β`,
+  `k^{1/2-o(1)}`, much larger than the multiscale `k^{1/3}`), so the domination needs explicit
+  bounds: with `Z = 2^z`, `X = 8^β`,
   `smallExp ≤ 5Z + 14X + 6`, `u ≤ 4Z + 4200`, and the fold loss
   `k - low ≤ reserve + labelBits + 2(m+a) ≤ 3Z + 6X + 3` (`WidthPlan.demand_le`). Eventually
   `4(14D+6)·X ≤ k` (`beta_pow_small`, from `Policy.weight_margin`) and `4(9D+3)·Z ≤ Z² ≤ k+1`

@@ -3,11 +3,11 @@ import Submission.Selector.PriceFunction
 /-!
 # Finite menus suffice at grid points
 
-entropy.md ("Dual problem and lattice"): "A sum with `|y| > 4` is dominated by the empty list.
-Remove zero-sum sublists and reorder the rest, always opposing the current partial sum if
-possible. Each step has magnitude less than 3 and the final one-sign tail ends at `y`. The
-partial sums, including zero, are distinct points of `N⁻¹ℤ` in `[-4,4]`. Thus lists of length
-at most `8N` suffice for all nonnegative prices."
+A sum with `|y| > 4` is dominated by the empty list. Otherwise remove zero-sum sublists and
+reorder the rest, always opposing the current partial sum if possible. Each step has magnitude
+less than 3 and the final one-sign tail ends at `y`. The partial sums, including zero, are
+distinct points of `N⁻¹ℤ` in `[-4,4]`. Thus lists of length at most `8N` suffice for all
+nonnegative prices.
 
 * `length_le_of_noZeroSubsum`: the integer core. A list of integers (given as `v : α → ℤ`)
   with `|v| ≤ B`, total `|σ| ≤ C`, `0 ≤ B ≤ C`, and no nonempty zero-sum sub-multiset has length
@@ -18,7 +18,7 @@ at most `8N` suffice for all nonnegative prices."
   allowed at layer `r` of length `≤ 8N`.
 * `exists_menu_min`: the layer price at such a target is attained by a short allowed list.
 * `exists_prices_layerPrice`: separation (`PriceDual`) restated with the unrestricted layer
-  prices `q_{r(i)}(t_i)` (entropy.md eq. (1)).
+  prices `q_{r(i)}(t_i)`.
 -/
 
 namespace Selector
@@ -43,7 +43,7 @@ theorem sum_map_nonpos : ∀ {M : List α}, (∀ x ∈ M, v x ≤ 0) → (M.map 
     have := h a List.mem_cons_self
     linarith
 
-/-- **Greedy ordering** ("always opposing the current partial sum if possible"). -/
+/-- **Greedy ordering**: always oppose the current partial sum if possible. -/
 theorem greedy_order (hBC : B ≤ C) :
     ∀ (n : ℕ) (M : List α) (S : ℤ), M.length = n → (∀ x ∈ M, |v x| ≤ B) → |S| ≤ C →
       |S + (M.map v).sum| ≤ C → GreedyInv v B S M →
@@ -179,8 +179,7 @@ theorem length_le_of_noZeroSubsum (M : List α) (hB0 : 0 ≤ B) (hBC : B ≤ C)
   have hlen : L.length = M.length := hL.length_eq
   omega
 
-/-- A sub-multiset with the same sum and no nonempty zero-sum sub-multiset ("remove zero-sum
-sublists"). -/
+/-- A sub-multiset with the same sum and no nonempty zero-sum sub-multiset. -/
 theorem exists_le_noZeroSubsum :
     ∀ (n : ℕ) (m : Multiset α), Multiset.card m = n → ∃ m' ≤ m, (m'.map v).sum = (m.map v).sum ∧
       ∀ s ≤ m', s ≠ 0 → (s.map v).sum ≠ 0 := by
@@ -232,7 +231,7 @@ theorem use_eq_multiset (ℓ : SignedList s) (j : Fin s) :
     ℓ.use j = ((ℓ : Multiset (Term s)).map fun τ => if τ.site = j then τ.mult else 0).sum := by
   simp [SignedList.use]
 
-/-- **Short lists dominate** (entropy.md: "lists of length at most `8N` suffice"). -/
+/-- **Short lists dominate**: lists of length at most `8N` suffice. -/
 theorem exists_short_dominating (hc : ∀ j, 0 ≤ c j) (hlam : 0 ≤ lam) {N : ℕ} (hN : 0 < N)
     (z : Fin s → ℤ) (ht : ∀ j, t j = z j / N) (htb : ∀ j, |t j| ≤ 3 / 2) {y : ℝ}
     (hy : |y| ≤ 2) {r : ℕ} {ℓ : SignedList s} (hℓ : LayerAllowed layer r ℓ) :
@@ -331,7 +330,7 @@ theorem exists_menu_min (hc : ∀ j, 0 ≤ c j) (hlam : 0 ≤ lam) {N : ℕ} (hN
 
 end Domination
 
-/-- **Separation with layer prices** (entropy.md, eq. (1)): if the allocation with lists of
+/-- **Separation with layer prices**: if the allocation with lists of
 length `≤ 8N` fails, and the site weights lie in `N⁻¹ℤ` with `|t_j| ≤ 3/2`, there are prices
 `c ≥ 0`, `λ ≥ 0` with
 `∑_j (1 - x_j) c_j + λ E < ∑_i x_i q_{r(i)}(t_i)`, where `q` is the unrestricted `layerPrice`. -/

@@ -7,8 +7,7 @@ set_option maxHeartbeats 1000000
 
 /-! # The cube's weight stage: the table of `xsel` on the machine
 
-Phase B, step B6b-3 (`notes/dft-phaseB-design.md`, "Status B6b", plan items 1–4), the cube
-instance of `Cube.WeightStage.solvedG`. On every bench `q` above `b1` (`q.Instant b1 f`, measure
+The cube instance of `Cube.WeightStage.solvedG`. On every bench `q` above `b1` (`q.Instant b1 f`, measure
 `small ∘ f`):
 
 * the parameters `n₀ = L/d`, `d`, `β` are words of the parameter tuple; the selector weights
@@ -19,12 +18,12 @@ instance of `Cube.WeightStage.solvedG`. On every bench `q` above `b1` (`q.Instan
   the word `k < k₀`: from `k₀` on it runs the solve (`solvedG`; every pivot is nonzero by
   `PivotAt k₀`), below `k₀` it writes the base weight. The `inv`s of the solve are evaluated
   only on the branch `k₀ ≤ k` (the restricted bench of `PolyCan.testz`).
-* `PivotAt`, `pivot_eventually`, `exists_good` moved to `Cube/SelectorCore.lean` (B7); the
+* `PivotAt`, `pivot_eventually`, `exists_good` are in `Cube/SelectorCore.lean`; the
   machine runs at the shape's threshold `SelectorCore.k₀` (`k₀_pivot`).
 * the read-back index `selIdx k u = Σ_{p<L} bit_p(u)·(n₀+1)^(p/n₀)` is the box position of
   `typeOf (eqv k) (setL u)` (`selIdx_eq`); `wlSel` reads the table there (`wlSel_eq`,
-  `wlSelG`). B7: these tables are the charged (`PlanStageCharged.wlG`) and spectra
-(`PlanStageSpectra.CT_dry`) weight tables of the concrete shape. -/
+  `wlSelG`). These tables are the charged (`PlanStageCharged.wlG`) and spectra
+  (`PlanStageSpectra.CT_dry`) weight tables of the concrete shape. -/
 
 namespace Cube.WeightSel
 variable [Cube.Policy.Cfg]

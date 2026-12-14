@@ -5,7 +5,7 @@ set_option maxHeartbeats 2000000
 
 /-! # Members of a charged equality rectangle
 
-The mask uses bit `h` for Python coordinate `h`. The two packed words use
+The mask uses bit `h` for coordinate `h`. The two packed words use
 the most significant letter first, as do the ambient label addresses. -/
 
 namespace AdaptiveDFT.LinearChargedMembersRAM

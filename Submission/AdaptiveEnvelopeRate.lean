@@ -1,7 +1,8 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
-/-! A positive, monotone natural work allowance with polynomially bounded words.
-The real rate includes both the square root normalization and the subpower loss. -/
+/-! `WidthRate`: a positive, monotone, polynomially bounded natural work allowance per
+Walsh cell at width k. `rate C` and `coverRate C` round up `√(k+1) · exp (C · slack (log (k+1)))`
+and `√(k+1) · exp (C · √(log (k+1)))`: the square-root normalization times the subpower loss. -/
 namespace OAI.PowerSaving
 
 structure WidthRate where

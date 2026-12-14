@@ -6,8 +6,7 @@ set_option autoImplicit false
 
 The rank lemma (`Selector.selector_charMask_at_cutoff`) needs the normalized block weights
 `w_i = (½ ln q) / z` in increasing order, compared with the reference grid
-`t_i = a + ⌊i/K⌋/N` scaled by `ω = M L / z`
-(`research/dft_path_review/integer_transfer.md`, "Physical weights and integral rounding").
+`t_i = a + ⌊i/K⌋/N` scaled by `ω = M L / z`.
 
 With `q_i = 2^(bits)` the planner gives exactly `w_i = bits_(d-1-i) / (2β)`, and the alphabet
 bounds give `|w_i − (1 − ω + ω i/d)| ≤ 1/(2β)` (`weight_affine`). Grid rounding then costs
@@ -338,7 +337,7 @@ lemma n0_tendsto (hN1 : 1 ≤ N' P) (hD3 : 3 ≤ P.D) (hA : 2 / (P.D : ℝ) < 1 
 
 /-- **Band inequality, eventually.** For `δ > 0` and `8K < 11 δ D`, eventually the band
 hypothesis of the rank lemma holds with `β_band = 2 δ L`:
-`(n ω δd + (δ/4) d' n + d' (4d'+1)^(8N) + n (d − d'))/2 + (∑ |w_i|)/2 ≤ 2 δ L`, where `n = n₀`,
+`(n ω δ d + (δ/4) d' n + d' (4d'+1)^(8N) + n (d − d'))/2 + (∑ |w_i|)/2 ≤ 2 δ L`, where `n = n₀`,
 `N = 2⌊d/(2K)⌋` and `d' = K N`. -/
 theorem band_eventually (hN1 : 1 ≤ N' P) (hD3 : 3 ≤ P.D) (hA : 2 / (P.D : ℝ) < 1 / N' P)
     (hMN : Real.log (17 / 8) ≤ N' P) (K : ℕ) (hK : 0 < K) {δ : ℝ} (hδ : 0 < δ)

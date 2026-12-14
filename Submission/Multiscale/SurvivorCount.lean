@@ -8,15 +8,15 @@ The selector's free volume runs only on difference sets `D ⊆ Fin L` whose *typ
 `i ↦ |D ∩ block i|` survives the exact-mass cancellation. When all `d` blocks have the
 common size `n`, there are `Π_i C(n, h_i)` difference sets of type `h`, so
 
-`Σ_{D : G(type D)} 2^|D| = Σ_{h ∈ [0,n]^d} [G h] Π_i C(n, h_i) 2^(h_i)`  (`sum_two_pow_type`)
+`Σ_{D : G(type D)} 2^|D| = Σ_{h ∈ [0,n]^d} [G h] Π_i C(n, h_i) 2^(h_i)`  (`sum_two_pow_dtype`)
 
 and, if every surviving type has `Π_i C(n,h_i) 2^(h_i) ≤ τ · 3^(dn)` (binomial mass below `τ`),
 
 `Σ_{D : G(type D)} 2^|D| ≤ (n+1)^d · 3^(dn) · τ`  (`survivor_count_le`).
 
-This is `Selector.Survivors.survivor_sum_le` stated for difference sets of a `Shape`
-(`research/dft_path_review/transfer.md`, "Mask and endpoint costs"). With `G = ⊤` and `τ = 1`
-it recovers the accepted count `Σ_D 2^|D| = 3^L` up to the factor `(n+1)^d`. -/
+This is `Selector.Survivors.survivor_sum_le` stated for difference sets of a `Shape`. With
+`G = ⊤` and `τ = 1`
+it recovers `Σ_D 2^|D| = 3^L` up to the factor `(n+1)^d`. -/
 
 namespace Multiscale.Shape
 open Finset

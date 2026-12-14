@@ -3,9 +3,9 @@ import Mathlib
 /-!
 # Cyclic growth
 
-entropy.md, "Counting sublevels": for nonempty subsets `X, Y` of a cyclic group of order `m`,
+For nonempty subsets `X, Y` of a cyclic group of order `m`,
 \[ |X + Y + \{0,1\}| \ge \min(m, |X| + |Y|). \]
-The proof follows the notes. Induct on `|Y|`. If some translate `Y + j` meets `X` without
+The proof is by induction on `|Y|`. If some translate `Y + j` meets `X` without
 being contained in it, pass to `X' = X ∪ (Y + j)`, `Y' = Y ∩ (X - j)`. Otherwise
 `X + (Y - Y) ⊆ X`, so `X + Y = X + y₀`. Either translation by `1` fixes it (and then
 `X = ZMod m`), or a new point `z` appears, and `z + (Y - y₀)` is a whole new block of size `|Y|`.
@@ -27,7 +27,7 @@ theorem zmod_eq_univ_of_add_one {m : ℕ} [NeZero m] (Z : Finset (ZMod m)) (hZ :
   have := hk (z - z₀).val
   rwa [ZMod.natCast_zmod_val, add_sub_cancel] at this
 
-/-- **Cyclic growth** (entropy.md, "Counting sublevels"). -/
+/-- **Cyclic growth**: `|X + Y + {0,1}| ≥ min(m, |X| + |Y|)` for nonempty `X, Y`. -/
 theorem cyclic_growth {m : ℕ} [NeZero m] :
     ∀ (n : ℕ) (X Y : Finset (ZMod m)), Y.card = n → X.Nonempty → Y.Nonempty →
       min m (X.card + Y.card) ≤ (X + Y + {0, 1}).card := by

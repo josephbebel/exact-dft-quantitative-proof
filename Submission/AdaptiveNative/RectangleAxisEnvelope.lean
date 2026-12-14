@@ -138,8 +138,8 @@ private theorem label_size (k : ℕ) :
   change 1+L+b ≤ 50*(1+x)
   nlinarith only [h,h1,h2,h3,hs,hl,hx]
 
-/-- The grade normalization and the factor-two bank padding leave this
-dimension and incidence multiplier. Its logarithmic coefficient is unchanged. -/
+/-- The axis multiplier left by the grade normalization and the factor-two bank
+padding is eventually at most `squareRootEnvelope (39/32) k`. -/
 theorem covering_axis_envelope : ∀ᶠ k in atTop,
     let m := linearQueryCount k
     8 * (coverFactor m:ℝ) * Real.sqrt (2*(linearMiddleDimension m:ℝ)) ≤ squareRootEnvelope (39/32) k := by

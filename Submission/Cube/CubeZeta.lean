@@ -10,8 +10,6 @@ import Mathlib.Algebra.Module.Defs
 /-!
 # Operator-valued edge-rise zeta transform on the Boolean lattice
 
-Source: `research/adaptive_dft/grouped_edge_rise.md`, section "One query per edge".
-
 An edge record `e = (a, b, j) : Edge m` is processed by `step`: row `b` receives
 `Q j • (row a)`.  `pass Q L x` processes the list `L` left to right (`List.foldl`).
 

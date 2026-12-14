@@ -10,10 +10,9 @@ set_option autoImplicit false
 /-!
 # Local runs of the prefix-height schedule
 
-Source: `research/adaptive_dft/grouped_edge_rise.md`, section "Counting and building the
-runs".  Proofs of the run statements of `Submission/Cube/Schedule.lean`, with the exact
-skeleton statements, under the names `runs_le_range_proof`, `runs_down_proof`,
-`total_runs_proof`.
+Run counts of the schedules of `Submission/Cube/Schedule.lean`: `runs_le_range_proof` (runs at
+`S` are at most `2 (max H - min H + 2)`), `runs_down_proof` (the descending schedule has the same
+runs), `total_runs_proof` (`∑_S runs(S) ≤ 2^m (8 ⌊√m⌋ + 12)`).
 
 * Per vertex: the incident edges of `S` in the global order have primary label
   `h_i = H_i - |S| + [i ∈ S]`, `H_i = 2|S ∩ [0,i)| - i`; the pair `(h_i, p_i)` (encoded as

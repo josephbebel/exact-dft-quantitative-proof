@@ -2,7 +2,7 @@ import Submission.Multiscale.PlanStageSpectraGrain
 
 set_option autoImplicit false
 
-/-! # Size bounds and table read-backs for the spectra stage (work item C2, helper)
+/-! # Size bounds and table read-backs for the spectra stage (stage C2)
 
 Everything the `Dry` derivation of `PlanStageSpectra` needs to know about the planner tables
 of width `k`, with `Λ = labelBits k`:

@@ -2,7 +2,7 @@ import Submission.Multiscale.PlannerSpec
 
 set_option autoImplicit false
 
-/-! # Planner counting facts (work item D4 of `PlannerSpec`)
+/-! # Planner counting facts (stage D4: the fields `dom` and `bank` of `PlannerSpec.Stages`)
 
 * `small_dom (D) : ∀ᶠ k, (small k + 2)^D ≤ V k`. With `X = 8^β` and `Z = 2^z`:
   `smallExp ≤ 7Z + 10 + 14X` (from `WidthPlan.demand_le`, `L ≤ β`, `2t ≤ m+1`),
@@ -158,7 +158,7 @@ theorem budget (D X Z k S u loss low : ℕ) (hX : 28 * (D + 1) * X ≤ k) (hZ : 
   have e5 : D * (10 * Z + 14 + 14 * X) = 10 * (D * Z) + 14 * D + 14 * (D * X) := by ring
   omega
 
-/-- **D4 (domination).** Eventually every fixed power of `small + 2` is below `V`. -/
+/-- **Domination** (`dom`). Eventually every fixed power of `small + 2` is below `V`. -/
 theorem small_dom (D : ℕ) : ∀ᶠ k in atTop, (small k + 2) ^ D ≤ V k := by
   filter_upwards [beta_small' (28 * (D + 1)), z_large (60 * (D + 1)), z_large 2] with k hX hZ hZ2
   have hDE : D * (smallExp k + Policy.u k + 2) ≤ low k :=
@@ -248,7 +248,8 @@ theorem ends_routes (k : ℕ) :
   unfold ell key
   ring
 
-/-- **D4 (bank).** The plan size is at most one boundary's ordinary work, for every `k`. -/
+/-- **Plan size** (`bank`). For every `k`, `planSize k ≤ bankOrd k`: the plan size is at most
+the ordinary work of the boundary `(0, 1)`, which `bankOrd` contains. -/
 theorem plan_le_bank : ∃ c : ℕ, ∀ᶠ k in atTop, planSize k ≤ c * TopLevel.bankOrd k := by
   refine ⟨1, Eventually.of_forall fun k => ?_⟩
   rw [one_mul]

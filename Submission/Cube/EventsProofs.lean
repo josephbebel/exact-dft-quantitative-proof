@@ -5,8 +5,7 @@ set_option autoImplicit false
 /-!
 # Event flags count the local runs
 
-Proof of `Cube.Schedule.starts_add_ends` (same statement, name `starts_add_ends_proof`):
-source preparations (`srcStart`, first event of an outgoing run at the source) plus
+`starts_add_ends_proof`: source preparations (`srcStart`, first event of an outgoing run at the source) plus
 destination finishes (`dstEnd`, last event of an incoming run at the destination) number
 exactly the local runs, summed over all vertices.
 

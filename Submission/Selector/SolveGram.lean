@@ -4,13 +4,17 @@ set_option autoImplicit false
 
 /-! # The Gram system
 
-Phase B, step B5 (`notes/dft-phaseB-design.md`, decision (a)). A rectangular system `M c = t`
-with `a` rows and `b` columns (tables `ℕ → ℕ → K` read below `a`, `b`) whose rows are linearly
-independent is solved by `c₀ = Mᵀ y` with `G y = t`, `G = M Mᵀ`.
+A rectangular system `M c = t` with `a` rows and `b` columns (tables `ℕ → ℕ → K` read below `a`,
+`b`) is solved by `c₀ = Mᵀ y`, where `G y = t`, `G = M Mᵀ`, and `y` is computed by elimination
+without pivoting (`solve`). The definitions only need `[Field K]`; the correctness results need an
+ordered field (`[LinearOrder K] [IsStrictOrderedRing K]`).
 
-* `gram_PD`: independent rows make `G` positive definite, so elimination without pivoting
-  applies (`PD.pivot_pos`, `PD.solve_spec`).
-* `gramSolve_spec`: `c₀ = Mᵀ (solve a G t)` satisfies `∑_{c<b} M(r,c) c₀(c) = t(r)`, `r < a`.
+* `gram_PD`: over an ordered field, independent rows make `G` positive definite, so every pivot is
+  positive (`PD.pivot_pos`, `PD.solve_spec`).
+* `gramSolve_spec`: over an ordered field, for independent rows,
+  `∑_{c<b} M(r,c) c₀(c) = t(r)` for `r < a`.
+* `gramSolve_map`: field homomorphisms commute with `gramSolve`. The system is solved over `ℚ`
+  and its result transported to `ℂ` (with `solve_map`, `pivot_map` of `SolveElim`).
 * `gramOps`, `gramOps_le`: field operations of the whole solve, `≤ 2a²b + 2(a+1)³ + 2ab`.
 -/
 
@@ -29,7 +33,9 @@ every column. -/
 def RowsIndep (a b : ℕ) (M : ℕ → ℕ → K) : Prop :=
   ∀ v : ℕ → K, (∀ c < b, ∑ r ∈ range a, v r * M r c = 0) → ∀ r < a, v r = 0
 
-/-- The minimum-norm solution `c₀ = Mᵀ G⁻¹ t`, computed by elimination without pivoting. -/
+/-- `c₀(c) = ∑_{r<a} M(r,c) y(r)` with `y = solve a (gram b M) t`, i.e. `c₀ = Mᵀ G⁻¹ t` when the
+pivots are nonzero. It solves `M c₀ = t` for independent rows over an ordered field
+(`gramSolve_spec`). -/
 def gramSolve (a b : ℕ) (M : ℕ → ℕ → K) (t : ℕ → K) : ℕ → K :=
   fun c => ∑ r ∈ range a, M r c * solve a (gram b M) t r
 
@@ -65,7 +71,7 @@ theorem gram_PD {a b : ℕ} {M : ℕ → ℕ → K} (h : RowsIndep a b M) : PD a
     have := (sum_eq_zero_iff_of_nonneg fun c _ => sq_nonneg _).mp h0.symm c (mem_range.mpr hc)
     exact pow_eq_zero_iff (two_ne_zero) |>.mp this
 
-/-- **`c₀ = Mᵀ G⁻¹ t` solves `M c₀ = t`.** -/
+/-- **`c₀ = Mᵀ G⁻¹ t` solves `M c₀ = t`** for independent rows over an ordered field. -/
 theorem gramSolve_spec {a b : ℕ} {M : ℕ → ℕ → K} (h : RowsIndep a b M) (t : ℕ → K) :
     ∀ r < a, ∑ c ∈ range b, M r c * gramSolve a b M t c = t r := by
   intro r hr

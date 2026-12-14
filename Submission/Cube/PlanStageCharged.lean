@@ -10,13 +10,15 @@ set_option linter.unusedVariables false
 
 /-! # Planner stage C3: the charged tables
 
-`stage_charged' : b9.Dry small TCharged charged` (work item C3 of `PlannerSpec`).
+`stage_charged' : b9.Dry small TCharged charged` (the field `charged` of `PlannerSpec.Stages`).
 
 * **Math** (`PlanStageChargedMath`): `charged k = chargedN k`. Charged sets are the masks
-  `n < 2^L` with `posK ≠ negK` (`CSi`), groups are the kept product indices `c·W + l`
-  (`GIL`, vanishing test `vanN`), members of a group are the label codes agreeing with its
-  anchor on its set (`memL`, `agrN`), the coefficient is `coefC`, the directory of a label is a
-  filter over group indices with its rank as a count (`dirL`).
+  `n < 2^L` in the band `2ω(n) ≤ labelBits + band` (`CSi`, an integer test; a set in the band
+  may have coefficient zero), groups are the kept product indices `c·W + l` (`GIL`, vanishing
+  test `vanN`), members of a group are the label codes agreeing with its anchor on its set
+  (`memL`, `agrN`), the directory of a label is a filter over group indices with its rank as a
+  count (`dirL`). The coefficient `coefC` is the weighted superset sum of the selector weights
+  `wlK` (`xsel` of the mask's block type), computed by a Walsh butterfly of the term tape.
 * **Words** (`PlanStageChargedKit`): every test is a word `Grain` on any bench above `b1`.
 * **Here.** The tapes of `CSi` and `GIL` are `Dry` on `b9` (`PlanCanList.filter_dry`, an
   append-copy loop) and are recomputed wherever they are read (`gq`, `gJ`, `gA`); the

@@ -5,11 +5,11 @@ import Submission.Selector.Characters
 /-!
 # The selector mask at the mass cutoff
 
-Specializes `selector_mask_of_allocationHyp` to the decreasing-mass order of entropy.md
-(`massOrd`) and the lower set `{k : ∑_i e_{k_i} ≤ c d ln 2}` where `e_k = orderEntropy n k`
-is computed from the sorted masses (`massSorted`). The conclusion is stated directly in terms of
-difference types: the mask vanishes at every odd type `h` with `∑_i -ln(π(h_i))/n ≤ c d ln 2`,
-i.e. `π(h) = ∏_i π(h_i) ≥ 2^{-c L}`, where `π(h_i) = 2^{h_i} C(n,h_i) / 3^n`.
+Specializes `selector_mask_of_allocationHyp` to the decreasing-mass order (`massOrd`) and the lower
+set `{k : ∑_i e_{k_i} ≤ c d ln 2}` where `e_k = orderEntropy n k` is computed from the sorted masses
+(`massSorted`). The conclusion is stated directly in terms of difference types: the mask vanishes at
+every odd type `h` with `∑_i -ln(π(h_i))/n ≤ c d ln 2`, i.e. `π(h) = ∏_i π(h_i) ≥ 2^{-c d n}`, where
+`π(h_i) = 2^{h_i} C(n,h_i) / 3^n`.
 -/
 
 namespace Selector
@@ -86,10 +86,10 @@ theorem orderEntropy_mono (hn : 1 ≤ n) {a b : ℕ} (hab : a ≤ b) (hb : b ≤
 
 /-- **The selector mask at the mass cutoff** (block length `n = 2^j - 1`, `j ≥ 1`). Suppose the
 fractional allocation (`AllocationHyp`, on the first `d'` sites) exists for every order vector
-`k ∈ [0,n]^d` with `∑_i e_{k_i} ≤ c d ln 2` — this is the conclusion of entropy.md's statement
-(`EntropyStatement`) — and the band half-width `β` covers the rounding budget. Then every weight
-function `x₀` on count types can be modified inside the band `|∑ w_i (u_i - n/2)| ≤ β` so that
-complementary sums are preserved, the mask is unchanged at every even difference type, and the
+`k ∈ [0,n]^d` with `∑_i e_{k_i} ≤ c d ln 2` (as supplied by `EntropyStatement`, see
+`halloc_of_entropyStatement`), and the band half-width `β` covers the rounding budget. Then every
+weight function `x₀` on count types can be modified inside the band `|∑ w_i (u_i - n/2)| ≤ β` so
+that complementary sums are preserved, the mask is unchanged at every even difference type, and the
 mask vanishes at every odd difference type `h` of mass `∏_i π(h_i) ≥ 2^{-c d n}`. -/
 theorem selector_mask_at_cutoff {d d' : ℕ} (hd : d' ≤ d) (j : ℕ) (hj : 1 ≤ j) (c : ℝ)
     (layer : Fin d' → ℕ) (t : Fin d' → ℝ) (w : Fin d → ℝ) (E W η β : ℝ) (maxLen : ℕ)
@@ -173,7 +173,7 @@ theorem selector_charMask_at_cutoff {d d' : ℕ} (hd : d' ≤ d) (j : ℕ) (hj :
   · rw [charMask_eq, charMask_eq, h3 _ (hbox D) hD]
   · rw [charMask_eq, h4 _ (hbox D) hD hm, mul_zero]
 
-/-- The conclusion of entropy.md's statement supplies the allocation hypothesis of
+/-- `EntropyStatement` supplies the allocation hypothesis of
 `selector_mask_at_cutoff` / `selector_charMask_at_cutoff` for `d' = KN` retained sites, layers
 `i % K + 1`, reference weights `a + ⌊i/K⌋/N`, error budget `δ d` and `maxLen = 8N`. -/
 theorem halloc_of_entropyStatement {K D : ℕ} {aStar cutoff δ : ℝ}

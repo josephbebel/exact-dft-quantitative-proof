@@ -1,9 +1,15 @@
 import Submission.AdaptiveEnvelopeCompiler
 import Submission.AdaptiveEnvelopeWalsh
 
-/-! The monotone-rate compiler supplies an actual order and solver in the
-verifier's RAM from one width-uniform Walsh program. The outer beat count
-costs two units in the coefficient of the subpower exponential. -/
+/-! The monotone-rate compiler supplies an order and a solver in the verifier's
+RAM from one width-uniform Walsh program with rate coefficient `C`.
+
+* Coarse estimate (`dft_of_walsh`, `dft_of_cover_walsh`): the axis width at
+  most doubles the coefficient and the outer beat count adds 2, giving the
+  all-length coefficient `2*C+2`.
+* Strict-margin transfer (`dft_of_cover_walsh_margins`): for the weighted-cover
+  rate `coverRate C`, the same programs and work bound satisfy `coverTime D`
+  for every `D > C`. -/
 namespace OAI.PowerSaving.AdaptiveEnvelope
 open RAM RAM.Bench Modulus ReelKit Filter Asymptotics Real Timing
 noncomputable section
@@ -271,9 +277,7 @@ private lemma slack_eventually {δ : ℝ} (hδ : 0 < δ) :
          _ = _ := by ring
   nlinarith [mul_le_mul_of_nonneg_left hlog (show 0 ≤ t by linarith)]
 
-/-- The explicit all-length envelope is subpower even after taking the outer
-beat count into account. The comparison can be applied to a single program's
-work bound for every positive slack. -/
+/-- `dftTime D` is `O(n * (log n)^(1/2 + ε))` for every `D ≥ 0` and `ε > 0`. -/
 theorem subpower {D ε : ℝ} (hD : 0 ≤ D) (hε : 0 < ε) :
     dftTime D =O[atTop] (fun n : ℕ => (n:ℝ) * (logN n)^(1/2 + ε)) := by
   let δ := ε/(D+1)
@@ -312,8 +316,7 @@ theorem coverTime_subpower {D ε : ℝ} (hD : 0 ≤ D) (hε : 0 < ε) :
   rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity), one_mul]
   exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr (mul_le_mul_of_nonneg_left hs hD)) (by positivity)
 
-/-- The covered bound is strictly smaller for every positive baseline
-coefficient, even if the coefficient in the covered bound is large. -/
+/-- `coverTime D = o(dftTime C)` for every `D` and every `C > 0`. -/
 theorem coverTime_littleO {C D : ℝ} (hC : 0 < C) :
     coverTime D =o[atTop] dftTime C := by
   apply isLittleO_iff.mpr

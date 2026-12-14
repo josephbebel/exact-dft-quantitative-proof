@@ -6,9 +6,6 @@ import Mathlib.Order.Interval.Finset.Fin
 /-!
 # Prefix-height edge order on the Boolean lattice
 
-Source: `research/adaptive_dft/grouped_edge_rise.md`, section
-"Prefix heights give a unique rising path".
-
 Symbols are `Fin m`, vertices are `Finset (Fin m)`.  An *upward edge* is a pair
 `(Y, i)` with `i ∉ Y`; it goes from `Y` to `insert i Y`.  Its key is the
 lexicographic tuple
@@ -28,7 +25,7 @@ symbols `[i₁, …, i_r]` (`IsUpPath Y l`, `upEnd Y l = X`); its edge keys are
   `upKey (X.erase j) j` read in the order dual.  For `Y ⊆ X` there is exactly one
   saturated chain from `X` down to `Y` with strictly increasing downward keys.
 
-The proof follows the note: with `K_i(Y) = |Y ∩ [0,i)| - ⌊i/2⌋`, consecutive edges
+Proof: with `K_i(Y) = |Y ∩ [0,i)| - ⌊i/2⌋`, consecutive edges
 of a path rise iff the integer `K` strictly increases (`upKey_lt_iff_kKey_lt`); the
 greedy choice "smallest index among the minimisers of `K`" gives existence, and a
 skipped smaller (or equal, earlier) key blocks every rising completion.
@@ -61,7 +58,7 @@ abbrev Key : Type := ℤ ×ₗ ℕ ×ₗ ℕ ×ₗ ℕ
 def upKey (Y : Finset (Fin m)) (i : Fin m) : Key :=
   toLex (hKey Y i, toLex (pKey i, toLex ((i : ℕ), mask Y)))
 
-/-- The integer `K_i(Y) = |Y ∩ [0,i)| - ⌊i/2⌋` of the note. -/
+/-- The integer `K_i(Y) = |Y ∩ [0,i)| - ⌊i/2⌋`. -/
 def kKey (Y : Finset (Fin m)) (i : Fin m) : ℤ := (below Y i : ℤ) - ((i : ℕ) / 2 : ℕ)
 
 lemma mask_injective : Function.Injective (mask : Finset (Fin m) → ℕ) := by

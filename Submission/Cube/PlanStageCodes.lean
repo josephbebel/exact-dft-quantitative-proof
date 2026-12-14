@@ -5,14 +5,14 @@ set_option linter.unusedSectionVars false
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! # Work item A1: the `codes` stage of the planner
+/-! # Planner stage A1: the `codes` stage of the planner
 
 Cube port of `Multiscale/PlanStageCodes.lean` (credit to its authors). The generic layers
 `Multiscale/PlanStageCodesPure.lean` and `Multiscale/PlanStageCodesRAM.lean` are imported
 unchanged; `Enc`, `Lists`, `Kit`, `Tapes` and the `Keys` files are ported.
 
-`PlanStageCodes.stage_codes : b1.Dry small TCodes codes`, the statement of
-`PlannerSpec.stage_codes`.
+`PlanStageCodes.stage_codes : b1.Dry small TCodes codes`, the field `codes` of
+`PlannerSpec.Stages`.
 
 Route (helper files `PlanStageCodes*.lean`):
 * `codes_eq` (Lists): the stage value on numbers. Offsets and out offsets are prefix sums

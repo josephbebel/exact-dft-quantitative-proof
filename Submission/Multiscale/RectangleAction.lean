@@ -30,9 +30,9 @@ abbrev Local (ell : ℕ) := AdaptiveLinearCover.Bits (Fin ell)
 destination rectangle label `t`. It sums, over destination endpoint addresses
 `z`, the destination bundle-and-gather entry with its route sign, times the
 source scatter-and-bundle entry at the matched source address with its route
-sign. Define it from `E` and `RC` only, with the exact sign conventions
-of `FreeQueryMixingRAM`/`FreeBundleSemantics` (see `FreeFrameQueryAction.collect`
-and `positive` for the old instance). -/
+sign. It depends on `E` and `RC` only and uses the sign conventions of
+`FreeQueryMixingRAM`/`FreeBundleSemantics`, as `FreeFrameQueryAction.positive` does for the
+Gram-space charts. -/
 def coeff {H m f ell : ℕ} (hs hd : ℕ) (E : Bool → Local ell → Chart (f*(2*H)))
     (RC : Bool → Fin m → Local ell → Chart (f*(2*H))) (j : Fin m) (b t : Local ell)
     (y x : Bits (f*(2*H))) : ℂ :=

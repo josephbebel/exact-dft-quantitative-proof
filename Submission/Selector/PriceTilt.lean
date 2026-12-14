@@ -3,15 +3,14 @@ import Submission.Selector.PriceAssembly
 /-!
 # The binomial tilt bound for `e_k`
 
-entropy.md, "Reading the finite certificate" ("the entire mass estimate at a knot"): for any
-rational `r > 0` and any count `h` in the first `k + 1` positions of the decreasing-mass order,
+For any rational `r > 0` and any count `h` in the first `k + 1` positions of the decreasing-mass
+order,
 \[ π_k r^h ≤ π(h) r^h ≤ ((1+2r)/3)^n,\qquad e_k ≥ (h/n)\ln r - A(r),\quad A(r) = \ln((1+2r)/3). \]
 Applied at the two ends `l, l + k` of the prefix interval with `r_-`, `r_+` and weights
 `b, 1 - b`, and `ln r_- ≥ -2u/b`, `ln r_+ ≥ 2u/(1-b)`, it gives
 \[ e_k + (1 - 2k/n) u ≥ u - b A(r_-) - (1-b) A(r_+). \]
-This is the only place where the row certificate touches `orderEntropy` (item E5 of
-`notes/selector-price-plan.md`); the rational log enclosures for given `r_±` remain to be
-checked per row.
+This is the only place where the row certificate touches `orderEntropy`; the rational log
+enclosures for the tilts `r_±` are in `PriceLog` (`tariff_sound`).
 -/
 
 namespace Selector
@@ -63,8 +62,8 @@ theorem orderEntropy_ge_tilt (hn : 1 ≤ n) {k : ℕ} (hk : k ≤ n) {h : ℕ}
   rw [this]
   linarith
 
-/-- **Two-point tilt bound** (entropy.md: "Apply the bound to the endpoints `l, l+k` of that
-prefix with `r_-, r_+`, respectively, and take weights `b, 1-b`"). -/
+/-- **Two-point tilt bound**: the tilt bound at the endpoints `l, l+k` of the prefix interval
+with `r_-, r_+`, respectively, and weights `b, 1-b`. -/
 theorem orderEntropy_tilt_pair (hn : 1 ≤ n) {k : ℕ} (hk : k ≤ n) {u b rm rp : ℝ}
     (hb0 : 0 < b) (hb1 : b < 1) (hrm : 0 < rm) (hrp : 0 < rp)
     (hlm : -2 * u / b ≤ Real.log rm) (hlp : 2 * u / (1 - b) ≤ Real.log rp) :

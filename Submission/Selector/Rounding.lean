@@ -3,7 +3,7 @@ import Submission.Selector.Allocation
 /-!
 # Rounding a fractional allocation to an integral one
 
-entropy.md, "Band and capacity": scale the fractional allocation by `n`, floor every list
+Scale the fractional allocation by `n`, floor every list
 multiplicity, give the unused demand bare primary steps, and give the set-aside sites bare
 steps. This file proves `RoundingStatement`.
 -/
@@ -248,7 +248,7 @@ theorem sum_Idx {d d' n : ℕ} {layer : Fin d' → ℕ} {t x : Fin d' → ℝ} {
   refine sum_congr rfl fun i _ => ?_
   exact sum_coe_sort (F.θ i).support (fun ℓ => F.fl n i ℓ • f i ℓ)
 
-/-- **Rounding (fractional → integral)**, entropy.md "Band and capacity". -/
+/-- **Rounding (fractional → integral).** -/
 theorem roundingStatement : RoundingStatement := by
   intro d d' n hd layer t w k E W η maxLen hk hW hw1 hη hA
   classical

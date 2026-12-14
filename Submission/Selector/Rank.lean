@@ -4,7 +4,6 @@ import Submission.Selector.Extract
 /-!
 # Rational row rank of the selected Krawtchouk rows
 
-interpolation.md, "One binomial identity" and "A certificate for each extreme coefficient".
 Block length `n = 2^j - 1`, `d` blocks. Count vectors and order vectors are `Fin d → ℕ`.
 
 * `ord : ℕ → ℕ` lists the counts of one block in the selected order (decreasing mass), and
@@ -201,10 +200,10 @@ theorem redRows_linearIndependent (j : ℕ) (start : ℕ → ℕ) (I B : Finset 
   rw [this, Int.cast_zero] at h2
   exact (mul_eq_zero.mp h2.symm).resolve_right hDpos
 
-/-- **Rational independence of the selected type rows** (interpolation.md, "The necessary
-rank statement"): for `n = 2^j - 1`, a lower set `I` of order vectors, prefix intervals for the
-per-block order `ord`, and a difference cube in `B` for every `k ∈ I`, the rows
-`u ↦ A_{ord ∘ k, u}` (`k ∈ I`) restricted to `B` are linearly independent over `ℚ`. -/
+/-- **Rational independence of the selected type rows**: for `n = 2^j - 1`, a lower set `I` of order
+vectors, prefix intervals for the per-block order `ord`, and a difference cube in `B` for every
+`k ∈ I`, the rows `u ↦ A_{ord ∘ k, u}` (`k ∈ I`) restricted to `B` are linearly independent over
+`ℚ`. -/
 theorem typeRows_linearIndependent (j : ℕ) (ord start : ℕ → ℕ)
     (hstart : ∀ k ≤ 2 ^ j - 1, start k + k ≤ 2 ^ j - 1)
     (hprefix : ∀ k ≤ 2 ^ j - 1, ∀ h, start k ≤ h → h ≤ start k + k → ∃ k' ≤ k, ord k' = h)

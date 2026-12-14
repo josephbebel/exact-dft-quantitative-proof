@@ -1,20 +1,20 @@
 import Submission.Selector.PriceLog
 
 /-!
-# Certificate rows and the per-site knot check (E6/E7)
+# Certificate rows and the per-site knot check
 
-boost.md, "How to verify a row". Prices are measured in knot units `x = 144 p`. A row is a list
+Prices are measured in knot units `x = 144 p`. A row is a list
 of weighted terms (`RT`); each term expands into a constant and a list of *indicators*
 `(c, A, B)`, standing for `c · F(((1-v) A + v B)/144)` averaged over `v ∈ [0, 1]`. Substituting
 `1[p < ·]` for `F` and averaging gives the function `ind A B x` (a step for `A = B`, a linear
 ramp otherwise), and the row function
 \[ S(x) = c_0 + \sum c\, \mathrm{ind}(A, B, x). \]
 
-`checkRow` is the Bool check of `check_boost.verify_row` written as direct substitution (as in
-`check_knots.py`): at every knot `κ ∈ [lo, hi]` it tests `tariff(κ) - S(κ) ≥ R`, and for
-`κ > lo` also the left limit `tariff(κ) - S(κ⁻) ≥ R`. `checkRow_sound`: if the tariff table is
-certified, then `e_k + (1 - 2k/n) (x/144)/γ - S(x) ≥ R` for every real `x ∈ [lo, hi]`, because
-both sides are affine between consecutive knots.
+`checkRow` is the Bool row check by direct substitution: at every knot `κ ∈ [lo, hi]` it tests
+`tariff(κ) - S(κ) ≥ R`, and for `κ > lo` also the left limit `tariff(κ) - S(κ⁻) ≥ R`.
+`checkRow_sound`: if the tariff table is certified (`TariffTable`) and `hi ≤ 144`, then
+`e_k + (1 - 2k/n) (x/144)/γ - S(x) ≥ R` for every real `x ∈ [lo, hi]`, `1 ≤ n`, `k ≤ n`,
+because the tariff bound is affine in `x` and `S` is affine between consecutive knots.
 -/
 
 namespace Selector
@@ -58,7 +58,7 @@ def w : RT → ℕ
 /-- The weight `w / 10^10`. -/
 def wt (t : RT) : ℚ := (t.w : ℚ) / 10 ^ 10
 
-/-- The term per unit weight: constant and indicators (`check_boost.verify_row`). -/
+/-- The term per unit weight: constant and indicators. -/
 def expand (k : CaseConsts) : RT → ℚ × Inds
   | g i j l _ => (0, [(1, 2 * i + j, 2 * i + j + l - 2), (-1, i, (i : ℤ) - 1), (-1, j, j + l)])
   | n i _ => (1, [(-1 / 2, i, (i : ℤ) - 1), (-1, 72 - (i : ℤ), 73 - (i : ℤ))])

@@ -6,10 +6,10 @@ set_option autoImplicit false
 
 /-! # The solved selector weight
 
-Phase B, step B5 (`notes/dft-phaseB-design.md`, decision (a)). `Selector.selector_mask` gets
+`Selector.selector_mask` gets
 its correction coefficients `c₀` from `exists_coeffs_of_linearIndependent`, an existence
 statement. Here `c₀` is computed: rows `I` and columns `B` are enumerated by lists `Il`, `Bl`
-(RAM tapes), the system is `M(r,c) = typeEntry n (ord ∘ Il[r]) Bl[c]`,
+(machine tapes), the system is `M(r,c) = typeEntry n (ord ∘ Il[r]) Bl[c]`,
 `t(r) = −typeMask n x₀ (ord ∘ Il[r])`, and
 
 * `c₀ = Mᵀ G⁻¹ t` (`gramSolve`: Gram table, elimination without pivoting, `Mᵀ y`);

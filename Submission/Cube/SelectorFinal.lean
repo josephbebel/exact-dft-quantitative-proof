@@ -29,7 +29,8 @@ theorem race_bound_above (C : ℝ) (hC : C_lim < C) :
           Real.exp (C * Real.sqrt (Real.log (Real.log n)))) :=
   race_bound_of_gt priceCertData C hC
 
-/-- The bound at the closest 39-digit rational above `C_lim`. -/
+/-- The bound at `qLim`, the closest rational above `C_lim` with numerator and denominator below
+`10^40` (both have 39 digits). -/
 theorem race_bound_final :
     ∃ order solve W, OAI.PowerSaving.DFTProgram order solve W ∧
       (fun n : ℕ => (W n : ℝ)) =O[Filter.atTop]

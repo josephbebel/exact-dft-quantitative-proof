@@ -2,7 +2,7 @@ import Submission.Multiscale.PlanStageSpectraValue
 
 set_option autoImplicit false
 
-/-! # `Dry`-layer derivations of the spectra formulas (work item C2, helper)
+/-! # `Dry`-layer derivations of the spectra formulas (stage C2)
 
 Generic derivations, on any bench, of the word formulas of `PlanStageSpectraKernel` and
 `PlanStageSpectraValue` (`nzN`, `dotN`, `supBad`, `sepBad`, `hitN`, `blkBad`, `omN`,

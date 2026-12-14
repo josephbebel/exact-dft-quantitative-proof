@@ -94,7 +94,7 @@ def ordinaryOf (prepareWork : ℕ → ℕ) (k : ℕ) : ℕ :=
 /-- The polynomial base of the policy margins. -/
 def poly (k : ℕ) : ℝ := ((Policy.L k + 2 * Policy.beta k + 4 : ℕ) : ℝ)
 
-/-! ## The unproved inputs -/
+/-! ## Inputs -/
 
 /-- Everything the assembly takes as given. -/
 structure Inputs where

@@ -1,21 +1,21 @@
 import Submission.Selector.PriceRow
 
 /-!
-# The 150-row certificate: constants, admissibility, links (E7/E8 definitions)
+# The 150-row certificate: constants, admissibility, links
 
-research/dft_path_review/shared.md (sections 1–3) and boost.md ("A chain of multipliers", "How
-to verify a row"), with the shared constants of `check_shared.py`:
+The constants of the certificate:
 
-* `aPlus = 0.341787` replaces `.343` in tags `b`, `c`, `p`;
-* the shift cases `0..7` cut at `0, 1/4, .2878, .294, 1/3, .3518, .43489, 1/2, (1+a_+)/2`;
-* the `z` constants `B, C` and losses `L₀` (`check_shared.losses`, exact), and the `p2`
-  matching losses `J`.
+* `aPlus = 0.341787`, the upper end of the grid start, used in tags `b`, `c`, `p`;
+* the shift cases `0..7` cut at `0, 1/4, .2878, .294, 1/3, .3518, .43489, 1/2, (1+a_+)/2`
+  (`cutL`, `cutR` in `PriceTerms`);
+* the `z` constants `B, C` and losses `L₀` (exact rationals), and the `p2` matching losses
+  `J`.
 
 `checkCase` is the Bool check of one shift case (initial rows, links with threshold
 elimination), and `checkCommon` the check of the three common rows. A row is checked against a
 lower bound with `checkRow` (knots and left limits) and `rowOK` (admissibility of every term at
 both ends of its `v`-range, total weight at most one). Multipliers are stored as integers in
-units of `10⁻³` and link ratios in units of `10⁻²`, as in the export.
+units of `10⁻³` and link ratios in units of `10⁻²`.
 -/
 
 namespace Selector
@@ -44,7 +44,7 @@ def zCc (c : ℕ) : ℚ :=
   | 7 => 3
   | _ => 0
 
-/-- The `z` loss `L₀` of case `c`, sector `s` (`check_shared.losses`). -/
+/-- The `z` loss `L₀` of case `c`, sector `s`. -/
 def zLc (c s : ℕ) : ℚ :=
   match c with
   | 1 => 91787 / 1000000
@@ -100,7 +100,7 @@ def isG : RT → Bool
   | g _ _ _ _ => true
   | _ => false
 
-/-- The layer-`K` charges of a link term (boost.md (1)): `b` at `i` costs `F_K(i/72)`, `c` at `i`
+/-- The layer-`K` charges of a link term: `b` at `i` costs `F_K(i/72)`, `c` at `i`
 costs `F_K(i/144) + F_K(i/72)`. Pairs `(j, u)` stand for `u F_K(j/72)`. -/
 def charge : RT → List (ℕ × ℚ)
   | b i w => [(i, (w : ℚ) / 10 ^ 10)]
@@ -120,8 +120,8 @@ def highExtra (pairs : List (ℕ × ℕ)) : Inds :=
 /-- Total weight at index `j` of a list of pairs. -/
 def weightAt (l : List (ℕ × ℚ)) (j : ℕ) : ℚ := ((l.filter fun e => e.1 == j).map Prod.snd).sum
 
-/-- The excess `∑_j (u_j - ρ w_j)_+` of a low row (boost.md, "The checker proves
-`∑_j (u_j - ρ w_j)_+ < 10⁻⁹`"); here it is computed exactly and paid in full. -/
+/-- The excess `∑_j (u_j - ρ w_j)_+` of a low row, computed exactly; `linkOK` pays it in
+full. -/
 def excess (row : List RT) (pairs : List (ℕ × ℕ)) (rho : ℚ) : ℚ :=
   let u := row.flatMap RT.charge
   let w := pairs.map fun e => (e.1, (e.2 : ℚ) / 10 ^ 10)
@@ -205,7 +205,8 @@ theorem checkCase_of {tarOf : ℕ → List ℚ} {c : ℕ} {d : CaseD} {R : ℚ}
   simp [checkCase, h1, h2]
 
 /-- **The common rows**: sectors `5, 6` at both endpoints, sector `7` at `1.764` (only `g`
-terms, so the case constants do not matter; case `5` and `0` as in `check_shared.py`). -/
+terms, so the case constants do not matter; the rows are checked with those of cases `5`
+and `0`). -/
 def checkCommon (tarOf : ℕ → List ℚ) (r5 r6 r7 : List RT) (R : ℚ) : Bool :=
   r5.all RT.isG && r6.all RT.isG && r7.all RT.isG &&
   checkAt tarOf 5 5 1653 false r5 [] R && checkAt tarOf 5 5 1764 false r5 [] R &&

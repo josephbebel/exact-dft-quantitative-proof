@@ -3,37 +3,36 @@ import Submission.Multiscale.Numerics
 
 set_option autoImplicit false
 
-/-! # The width policy of the full-cube step: the exact-mass planner at a configured setup
+/-! # The width policy of the full-cube step at a configured setup
 
-**Phase B7.** The setup is no longer fixed: it is the field `S` of the configuration class
-`Cfg`, which also carries the two numeric hypotheses of the policy margins (`hAx`, `hShape`) and
-the selector hypotheses (`hSel`: either length shift `0`, or `SelectorPolicy.SelHyp`). Every
-file of the cube tree from here on has `variable [Cfg]`. The former fixed setup (`D = 10^90+1`,
-`σ = 0`, `δ = 0`) is `Cube.PolicyZero.cfgZero`. The description below is that of the former
-fixed setup.
+The setup is the field `S` of the configuration class `Cfg`, which also carries the two numeric
+hypotheses of the policy margins (`hAx`, `hShape`) and the selector hypotheses (`hSel`: either
+length shift `0`, or `SelectorPolicy.SelHyp`). The files of the cube tree that depend on the
+policy have `variable [Cfg]`. The zero-shift configuration (`D = 10^90+1`, `σ = 0`, `δ = 0`) is
+`Cube.PolicyZero.cfgZero`.
 
-All parameters are natural-number functions of the Walsh width `k`.
+All parameters are natural-number functions of the Walsh width `k`, those of
+`Cube.SelectorPolicy` at `S₀ = Cfg.S`.
 
 * `u = ⌊log₂(k+1)⌋`, `z = ⌊u/2⌋ - D0·⌊√u⌋` with the fixed `D0 = 16`, and
-  `m = 2^z + 1` real queries (odd once `z ≥ 1`), as in the previous (accepted) policy.
-* The label alphabet is the one of the shared exact-mass planner `Selector.Planner`, through
-  `Cube.SelectorPolicy` at the setup `S₀`: odd block floor `D = Dz = 10^90 + 1`, length shift
-  `σ = 0` (`θn = 0`, `θd = 1`, so the length test `Fits` is `3^L ≤ 2^β`) and band width
-  `δ = 0`. `β` is the least budget with `L ≥ 1`, nonempty alphabets and
-  `log₂ W ≥ 2L + ⌈log₂ 2m⌉`; `L = d·n₀` with `d` blocks of the equal size `n₀ = 2^j - 1`.
+  `m = 2^z + 1` real queries (odd once `z ≥ 1`).
+* The label alphabet is the one of the exact-mass planner `Selector.Planner` at `S₀`: odd block
+  floor `D`, length shift `σ = θn/θd` and band width `δ = δn/δd`. `β` is the least feasible
+  budget (`Feasible`: `L ≥ 1`, nonempty alphabets and the planner's budget test
+  `log₂ W ≥ 2L + ⌈log₂ 2m⌉ + 8δβL`); `L = d·n₀` with `d` blocks of the equal size
+  `n₀ = 2^j - 1`.
 * In the multiscale block notation (`Multiscale.Policy.blockSize`, `prefixSize`) of the
   consumers, `blockSize L d i = n₀` and `prefixSize L d i = n₀(i+1)` (`blockSize_eq`,
   `prefixSize_eq`), so the label shape is unchanged in form.
 
-The planner limit is `Flim = F_∞ - 3/Dz` (`Flim_eq`, `F_∞ = 1/log 3 - log(17/8)/(2 (log 3)^2)`)
-and the axis coefficient is `axisLimit = √(1/(4 Flim))`. The margins are those of
-`Cube.SelectorPolicy` at `S₀`: `weight_margin`, `width_margin`, `ordinary_margin(_env)`
-(`axisLimit < log 3`), `eight_pow_le` (`8^β ≤ C·64^L` for a fixed `C`), plus
-`three_pow_L_le : 3^L ≤ 2^β` (the length test at `σ = 0`).
+The planner limit is `Flim = SelectorPolicy.Flim S₀` and the axis coefficient is
+`axisLimit = √(1/(4 Flim))`. The margins are those of `Cube.SelectorPolicy` at `S₀`:
+`weight_margin`, `width_margin`, `ordinary_margin(_env)` (from `axisLimit < N'`),
+`eight_pow_le` (`8^β ≤ C·64^L` for a fixed `C`), and the capacity tests `capacity_ge`,
+`capacity_band_ge`, `capacity_test`.
 
-The previous version of this file (the accepted policy with `L` the largest odd number with
-`3^L ≤ 2^β` and `max 1 ⌊√L⌋` blocks) is in the git history; its helper lemmas were copies of
-`Multiscale/Policy.lean`, and the asymptotic lemmas of `Cube.SelectorPolicy` are copies of them
+The asymptotic lemmas of `Cube.SelectorPolicy` are copies of the helper lemmas of
+`Multiscale/Policy.lean`
 (credit to their authors). -/
 
 namespace Cube.Policy
@@ -216,7 +215,7 @@ theorem beta_le_two_L : ∀ᶠ k : ℕ in atTop, beta k ≤ 2 * L k := by
 /-- The constant of `eight_pow_le`. -/
 noncomputable def eightC : ℕ := (SelectorPolicy.eight_pow_le S₀ shape_cond).choose
 
-/-- `8^β ≤ eightC · 64^L` at every width (the accepted policy had the constant `729`). -/
+/-- `8^β ≤ eightC · 64^L` at every width. -/
 theorem eight_pow_le (k : ℕ) : 8 ^ beta k ≤ eightC * 64 ^ L k :=
   (SelectorPolicy.eight_pow_le S₀ shape_cond).choose_spec k
 

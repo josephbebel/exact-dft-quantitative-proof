@@ -3,14 +3,15 @@ import Submission.Cube.Numerics
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
 
-/-! # The former fixed setup of the cube policy (length shift `0`)
+/-! # The zero-shift configuration of the cube policy
 
-Phase B7. Until B7 the cube policy was the exact-mass planner at the fixed setup
-`D = 10^90 + 1`, `σ = 0`, `δ = 0` (formerly `Cube.Policy.S₀`). It is now one configuration,
-`cfgZero : Cube.Policy.Cfg`, of the parametric policy. At this setup the limit is
-`Flim = F_∞ − 3/(10^90+1)` (`Flim_eq`) and the coefficient `cubeC` is below `cubeUpper`, the
-closest 40-digit rational above `C_∞` (`cubeC_lt_cubeUpper`); this is the accepted `Race.bound`.
-The selector hypothesis holds trivially (`θn = 0`: nothing is heavy). -/
+`cfgZero : Cube.Policy.Cfg` is the setup `D = 10^90 + 1`, `σ = 0`, `δ = 0`. Its limit is
+`Flim = F_∞ − 3/(10^90+1)` (`Flim_eq`), with `F_∞ = 1/log 3 - log(17/8)/(2 (log 3)^2)`, and
+its coefficient `cubeC` is below `cubeUpper` (`cubeC_lt_cubeUpper`), a rational with
+40-digit numerator and denominator above `C_∞ = 1 / (2 (1 - 1/√2) √F_∞) ≈ 2.20759218529742`.
+The proof uses the 100-digit bounds on `log 3` and `log (17/8)` from `Multiscale.Numerics` and
+a 100-digit upper bound on `√2`. The selector hypothesis holds trivially (`θn = 0`: nothing is
+heavy). -/
 
 namespace Cube.PolicyZero
 open Selector.Planner (Params N')
@@ -41,7 +42,7 @@ private lemma one_lt_log3 : 1 < Real.log 3 := by
 private lemma log3_le_two : Real.log 3 ≤ 2 := by
   have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 3 by norm_num); linarith
 
-/-- The limit at `S₀` is `F_∞ - 3/Dz`. -/
+/-- The limit at `zeroParams` is `F_∞ - 3/Dz`. -/
 theorem limit_eq :
     SelectorPolicy.limit zeroParams 0 1 = Multiscale.Policy.Finf - 3 / (10 ^ 90 + 1 : ℝ) := by
   unfold SelectorPolicy.limit Multiscale.Policy.Finf
@@ -109,7 +110,7 @@ theorem zero_shape : 1 / 2 ≤ (1 / N' zeroSetup.P - 2 / zeroSetup.P.D) * Real.l
   have hl2 := Real.log_two_gt_d9
   nlinarith
 
-/-- **The former fixed configuration** (`D = 10^90 + 1`, `σ = 0`, `δ = 0`). -/
+/-- **The zero-shift configuration** (`D = 10^90 + 1`, `σ = 0`, `δ = 0`). -/
 noncomputable def cfgZero : Policy.Cfg where
   S := zeroSetup
   hAx := zero_axis
@@ -120,7 +121,7 @@ attribute [local instance] cfgZero
 
 theorem Flim_eq : Policy.Flim = Multiscale.Policy.Finf - 3 / (10 ^ 90 + 1 : ℝ) := limit_eq
 
-/-- The closest rational above `cubeC` with numerator and denominator of at most 40 digits. -/
+/-- A rational above `cubeC` with 40-digit numerator and denominator (`cubeC_lt_cubeUpper`). -/
 def cubeUpper : ℚ :=
   9409002501120211902568056984452382989669 / 4262110802794192620739628339405243827532
 

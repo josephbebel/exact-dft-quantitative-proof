@@ -4,7 +4,7 @@ set_option autoImplicit false
 
 /-! # The solved weight: explicit entries, valid divisions, operation count
 
-Phase B, step B5. Facts about `cutWeight` that the RAM stage (B6) needs:
+Facts about `cutWeight` used by its machine implementation:
 
 * `kraw_coeff_eq`, `typeEntry_eq`: the system entries as word arithmetic,
   `[z^u](1−z)^h(1+z)^{n−h} = pos − neg` with `pos`/`neg` the even/odd halves of
@@ -13,12 +13,14 @@ Phase B, step B5. Facts about `cutWeight` that the RAM stage (B6) needs:
   `selector_mask_at_cutoff`, every pivot of the Gram elimination is a positive rational, so its
   image in the complex scalar registers is nonzero (every `inv` of the RAM run is valid).
 * `weightOps`, `weightOps_le`, `cutWeight_ops_le`: the operation count of the explicit
-  pipeline is `≤ 8·d·(n+1)^(3d+2)` for `n, d ≥ 1` (the design note's bound).
+  pipeline is `≤ 8·d·(n+1)^(3d+2)` for `n, d ≥ 1`.
 
-The count is a structural count: `weightOps` adds, stage by stage, the number of arithmetic
-operations the definitions `krawPos`/`krawNeg`, `sysM`, `sysRhs`, `gram`, `solve`, `gramSolve`
-and `solvedWeight` perform on tables of the given sizes (see each summand). It is not (yet)
-tied to a RAM `Bill`; B6 has to match it.
+The count is structural: `weightOps` adds, stage by stage, the number of arithmetic operations
+the definitions `krawPos`/`krawNeg`, `sysM`, `sysRhs`, `gram`, `solve`, `gramSolve` and
+`solvedWeight` perform on tables of the given sizes (see each summand). It is a separate result
+from the machine realization (`Cube/WeightElimRAM.lean`, `Cube/WeightStageRAM.lean`,
+`Cube/PlanStageWeightSel.lean`), whose cost is bounded by a polynomial in the size, not by
+`weightOps`.
 -/
 
 namespace Selector

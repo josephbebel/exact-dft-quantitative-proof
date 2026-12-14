@@ -10,15 +10,16 @@ set_option maxHeartbeats 4000000
 
 Port of the concrete sections of `Multiscale/CountingLabels.lean` and `Multiscale/FreeVolume.lean`
 (credit to the authors of those files) to the cube shape `Cube.WidthPlan.shape k`, whose alphabet
-is the one of the cube policy (`Cube.Policy.bits`, the exact-mass planner at `σ = 0`). The generic lemmas (`sum_cnt`,
+is the one of the configured selector policy (`Cube.Policy.bits`). The generic lemmas (`sum_cnt`,
 `prod_indep`, `cnt_local`, `level_length_eq`, `chargedGroups_length_sharp`, `freeVol_le`) are
 used unchanged. Results, with `P = poly k = L + 2β + 4` and `W = 2^labelBits`:
 * `level_sq_le`: `|level (i+1)|² · (Ab_i + 1) ≤ (W · P^(7(i+1)+1) · 2^β)²` (the weight form);
 * `level_le`: `|level ok j| ≤ W · P^(7d) · 17^L` for `j ≤ d` (the work form);
-* `NG_sq_m_le`: `|chargedGroups|² · m ≤ W²` (from the capacity test `W ≥ 2·4^L·m`);
-* `FV_le_nat`: `FV ≤ W · P^(2d) · 3^L`;
-* `FV_le_nat_on`, `FV_le_of_surv`, `surv_sum_le_of_mass`: the survivor (σ > 0) forms, and
-  `NG_sq_m_le_band`: the charged-group count with the selector band. -/
+* `NG_sq_m_le`: `|chargedGroups|² · m ≤ W²` (from the band form `NG_sq_m_le_band` and the band
+  capacity test `Policy.capacity_band_ge`);
+* `FV_le_nat`: `FV ≤ W · P^(2d) · 3^L` (all difference sets);
+* `FV_le_surv`: `FV ≤ W · P^(3d) · 2^β` from the selector threshold `k₀` on (surviving types
+  only), via `FV_le_nat_on`, `FV_le_of_surv`, `surv_sum_le_of_mass` and `surv_sum_le`. -/
 
 namespace Cube.CountingLabels
 variable [Cube.Policy.Cfg]
@@ -381,7 +382,7 @@ theorem forms_le (k i s : ℕ) :
     _ ≤ 2 ^ s * (∑ p ∈ (shape k).block i, (shape k).r p + 2) := by nlinarith
     _ ≤ 2 ^ s * Pn k ^ 2 := Nat.mul_le_mul_left _ hP
 
-/-- The free volume of the cube plan: `Σ_σ 2^(ell σ) ≤ W · P^(2d) · 3^L`. -/
+/-- The free volume of the cube plan, `Σ_σ 2^(ell σ)` over the realized keys. -/
 noncomputable def FV (k : ℕ) : ℕ := Multiscale.InputsWeight.freeVol (banks k)
 
 /-- **Free volume over a filter.** If every realized key's difference set satisfies `G` (with

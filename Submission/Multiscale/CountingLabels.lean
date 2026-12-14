@@ -6,7 +6,11 @@ set_option maxHeartbeats 4000000
 /-! # Label-layer counting for the multiscale weight bound
 
 * `tree_axes_le`: a block-`i` tree node flags only the out-slots of block `i`, in both
-  halves, so its axes number at most `2 Σ_{p ∈ block i} (2^{r p} - 1)`. -/
+  halves, so its axes number at most `2 Σ_{p ∈ block i} (2^{r p} - 1)`.
+* `chargedGroups_length_ok`, `chargedGroups_length_band`, `chargedGroups_length_sharp`: the
+  number of charged groups under a band bound and for the lighter-half weight; at width `k`,
+  `NGm_le`: `|chargedGroups| · m ≤ W`.
+* `level_mul_le`, `level_sq_le`: the level sizes of the concrete trees. -/
 
 namespace Multiscale.CountingLabels
 open OAI.PowerSaving OAI.PowerSaving.Binary Finset

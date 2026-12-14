@@ -2,18 +2,18 @@ import Mathlib
 import Submission.Selector.PriceTilt
 
 /-!
-# Rational log enclosures and the knot tariff (E5/E7)
+# Rational log enclosures and the knot tariff
 
 The finite certificate bounds `e_k + (1 - 2k/n) p/γ` from below at every price knot
-`p = κ/144` by the *tariff* of `check_entropy.py` (`research/integer_path_review`):
+`p = κ/144` by the *tariff*
 \[ u - b\,A(r_-) - (1-b)\,A(r_+),\qquad u = p/γ,\ b = 1/2 + 0.128p + 0.043p^3, \]
 with rational tilts `r_±` satisfying `ln r_- ≥ -2u/b`, `ln r_+ ≥ 2u/(1-b)` and rational upper
-bounds for `A(r) = ln((1+2r)/3)` (entropy.md, "Reading the finite certificate").
+bounds for `A(r) = ln((1+2r)/3)`.
 
-This file is an exact Lean replica of the Python routines `log_bounds`, `log_moment_hi` and
-`tariff` (same reductions, same 20-term atanh series, same tail `2u^41/(41(1-u^2))`, same
-rounding to `10^-18` and same repeated squaring with `10^-22` rounding), so that the computed
-tariffs coincide with the Python ones. Soundness:
+The computation is exact rational arithmetic: `logBounds` reduces to `[1, 2]` (inversion below
+`1`, halving above `2`) and uses the 20-term atanh series with tail `2u^41/(41(1-u^2))`, rounded
+outward to `10^-18`; `tilt` computes `r ≈ exp t` by 32 squarings, each rounded up to `10^-22`.
+Soundness:
 
 * `log_le_series_add_tail`: the sharp tail
   `ln((1+x)/(1-x)) ≤ 2∑_{i<n} x^{2i+1}/(2i+1) + 2x^{2n+1}/((2n+1)(1-x^2))` from the power
@@ -73,20 +73,20 @@ theorem log_le_series_add_tail {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) (n : ℕ) :
     field_simp
   linarith
 
-/-! ### The Python replica -/
+/-! ### The tariff computation -/
 
 /-- `2 ∑_{j<20} u^{2j+1}/(2j+1)`. -/
 def atanhSum (u : ℚ) : ℚ :=
   2 * ((List.range 20).foldl (fun (acc : ℚ) (j : ℕ) => acc + u ^ (2 * j + 1) / ((2 * j + 1 : ℕ) : ℚ)) 0)
 
-/-- `log_bounds` on `[1, 2]` (no reduction), rounded to `10^-18`. -/
+/-- Log bounds on `[1, 2]` (no reduction), rounded outward to `10^-18`. -/
 def logCore (x : ℚ) : ℚ × ℚ :=
   let u := (x - 1) / (x + 1)
   let lo := atanhSum u
   let hi := lo + 2 * u ^ 41 / (41 * (1 - u ^ 2))
   (((lo * 10 ^ 18).floor : ℚ) / 10 ^ 18, ((hi * 10 ^ 18).floor + 1 : ℚ) / 10 ^ 18)
 
-/-- `log_bounds`: invert below `1`, halve above `2`. -/
+/-- Log bounds: invert below `1`, halve above `2`. -/
 def logBounds : ℕ → ℚ → Option (ℚ × ℚ)
   | 0, _ => none
   | fuel + 1, x =>
@@ -96,7 +96,7 @@ def logBounds : ℕ → ℚ → Option (ℚ × ℚ)
       (logBounds fuel (x / 2)).map fun p => (p.1 + (logCore 2).1, p.2 + (logCore 2).2)
     else some (logCore x)
 
-/-- One rounded squaring of `log_moment_hi`. -/
+/-- One squaring, rounded up to `10^-22`. -/
 def sqUp (r : ℚ) : ℚ := ((r * r * 10 ^ 22).floor + 1 : ℚ) / 10 ^ 22
 
 def iterSq : ℕ → ℚ → ℚ
@@ -106,7 +106,7 @@ def iterSq : ℕ → ℚ → ℚ
 /-- The rational tilt for target `t`: `r ≈ exp t` by `32` squarings. -/
 def tilt (t : ℚ) : ℚ := iterSq 32 (1 / (1 - t / 2 ^ 32))
 
-/-- `log_moment_hi`: an upper bound for `ln((1+2r)/3)` at a tilt `r` with `ln r ≥ t`. -/
+/-- An upper bound for `ln((1+2r)/3)` at the tilt `r = tilt t`, if `ln r ≥ t` is certified. -/
 def lmh (t : ℚ) : Option ℚ :=
   let r := tilt t
   match logBounds 64 r, logBounds 64 ((1 + 2 * r) / 3) with
@@ -116,7 +116,8 @@ def lmh (t : ℚ) : Option ℚ :=
 /-- The tilt weight `b = 1/2 + 0.128 p + 0.043 p^3`. -/
 def tiltWeight (p : ℚ) : ℚ := 1 / 2 + 128 / 1000 * p + 43 / 1000 * p ^ 3
 
-/-- The knot tariff of `check_entropy.py`. -/
+/-- The knot tariff `u - b A(r₋) - (1-b) A(r₊)`, `u = p/γ`, `b = tiltWeight p` (`none` if a
+bound fails or `b ∉ (0, 1)`). -/
 def tariff (p γ : ℚ) : Option ℚ :=
   let u := p / γ
   let b := tiltWeight p

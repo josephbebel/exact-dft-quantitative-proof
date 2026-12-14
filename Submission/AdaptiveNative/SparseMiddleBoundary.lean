@@ -35,8 +35,8 @@ private theorem toggle_mask {k : ℕ} (s : Finset (Fin k)) (j : Fin k) :
   · rw [ite_eq_right h, ite_eq_right (mt hj.mp h), Finset.map_insert]
     rfl
 
-/-- On neighboring grades this is the subset predicate `RoutedMiddle.descendEdge`
-of the PR 223 rectangular pencil, including the final identity query. -/
+/-- On neighboring grades, toggling bit `j` of `mask low` gives `mask high` exactly when
+`j ∉ low` and `insert j low = high`: the descending edge of the PR 223 rectangular pencil. -/
 theorem neighbor_descendEdge {k r : ℕ} (j : Fin k) (low high : Finset (Fin k))
     (hl : low.card = r) (hh : high.card = r+1) :
     neighbor (mask low) (2^j.val) = mask high ↔ (j ∉ low ∧ insert j low = high) := by

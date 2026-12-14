@@ -4,13 +4,13 @@ set_option autoImplicit false
 
 /-! # Cached sources and delayed destinations simulate the sequential schedule
 
-Design skeleton. Abstract over the row type: `prep` is the query-independent
+Abstract over the row type: `prep` is the query-independent
 source side (root chirp, ingress tree, free source endpoints, charged source rows),
 `contrib e` the query-specific part of one event (free query mixing, charged
 bundle, pass sign), `finish` the query-independent destination side (free
 destination endpoints, accumulation, egress tree, fold, final chirp), additive.
 The per-event identity `finish (contrib e (prep r)) = apply e r` is what one
-single-edge boundary proves (`Cube.Design.edge_rows`).
+single-edge boundary proves (`Cube.Edge.edge_rows`).
 
 The cached machine keeps per vertex a row, a cache and a pending accumulator.
 At `srcStart` it refreshes the cache from the current row; at `dstStart` it
@@ -74,16 +74,14 @@ def FlagsOK (evs : List (Ev V E)) : Prop :=
     (ev.dstStart = decide (((evs.take n).filterMap (o ev.dst)).getLast? ≠ some false)) ∧
     (ev.dstEnd = decide (((evs.drop (n + 1)).filterMap (o ev.dst)).head? ≠ some false))
 
-/-! Statement removed (the simulation theorem `delayed_eq`); proved as `delayed_eq'` in
-`Submission/Cube/DelayedProofs.lean`. -/
+/-! The simulation theorem is `delayed_eq'` in `Submission/Cube/DelayedProofs.lean`. -/
 
 /-- The cube events of one pass, at the level of subsets. -/
 def ofEvents {m : ℕ} {E : Type*} (op : Fin m → E) (es : List (Event (Fin m))) :
     List (Ev (Finset (Fin m)) E) :=
   es.map fun x => ⟨x.edge.src, x.edge.dst, op x.edge.sym, x.srcStart, x.dstStart, x.dstEnd⟩
 
-/-! Statements removed: `events_flagsOK` and `delayed_pass` (one delayed pass is the
-edge-ordered pass `runRows`) are proved as `events_flagsOK'` and `delayed_pass'` in
-`Submission/Cube/DelayedProofs.lean`. -/
+/-! The cube events satisfy `FlagsOK` (`events_flagsOK'`), and one delayed pass is the
+edge-ordered pass `runRows` (`delayed_pass'`); both are in `Submission/Cube/DelayedProofs.lean`. -/
 
 end Cube.Delayed

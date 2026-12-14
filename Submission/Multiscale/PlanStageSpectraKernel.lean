@@ -2,7 +2,7 @@ import Submission.Multiscale.PlanStageSpectraBits
 
 set_option autoImplicit false
 
-/-! # Numeric decision of the difference kernel (work item C2, helper)
+/-! # Numeric decision of the difference kernel (stage C2)
 
 `kernel_iff`: for a key `σ` and a local word `x < 2^ell`, the kernel test
 `B.Kernel σ (diffLabel B σ (unpackLocal ell x))` (support exactly `D`, and in every block the

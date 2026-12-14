@@ -9,8 +9,8 @@ set_option maxHeartbeats 1000000
 
 Pure mathematics for `PlanStageEnds.stage_ends'`:
 
-* bits of digit sums (`wbit_digits`, `digits_lt`) and of masks (`mask_wbit`, a local proof
-  that avoids the open `PlannerSpec.maskCode_wbit`);
+* bits of digit sums (`wbit_digits`, `digits_lt`) and of masks (`mask_wbit`, the same fact
+  as `Cube.PlanStageKeys.maskCode_wbit`);
 * **the fits decision**: a fitting source (destination) endpoint exists iff the label is red
   (blue) on `D` (`src_exists_iff`, `dst_exists_iff`), using `KeyFacts.keyList_letters` for
   the blue (red) letters at every position of `D`;

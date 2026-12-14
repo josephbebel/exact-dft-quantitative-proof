@@ -3,8 +3,8 @@ import Mathlib
 /-!
 # Pascal parity for block lengths `n = 2^j - 1`
 
-For `n = 2^j - 1` and `k, u ≤ n`, `C(n - k, n - u) ≡ C(u, k) (mod 2)`
-(interpolation.md, "One binomial identity": digitwise inclusion on complements).
+For `n = 2^j - 1` and `k, u ≤ n`, `C(n - k, n - u) ≡ C(u, k) (mod 2)` (by Lucas' theorem,
+digitwise inclusion on complements).
 Consequently, in `(ZMod 2)[X]`, the coefficient of `X^u` in `X^k (1+X)^(n-k)` is `C(u,k)`.
 -/
 

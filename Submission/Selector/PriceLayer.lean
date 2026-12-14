@@ -9,11 +9,11 @@ Absolute lattice coordinates: the grid point `a + j/N` (`0 ≤ j < N`) is `X / N
 `absLevel N α Q s = {X ∈ [α, α+N) : Q(X/N) < s}` (so `F(s) = |absLevel s| / N`) and
 `absUpper N α Q s = {X ∈ [α, α+N) : s ≤ Q(X/N)}`.
 
-* `shiftGeom_of_price` (E3, price side): for an even subadditive `Q` with `Q(T) ≥ 1/2` and
+* `shiftGeom_of_price`: for an even subadditive `Q` with `Q(T) ≥ 1/2` and
   `s ≥ 0`, the sets `L = {Q < s}`, `H1 = {Q ≥ 1/2-s}`, `H2 = {Q ≥ 1/2-2s}` satisfy
   `ShiftGeom`, so all bounds of `PriceGeometry.lean` apply to
   `f = F(s)`, `h = 1 - F(1/2-s)`, `g = 1 - F(1/2-2s)`.
-* `lastLayer_one`, `lastLayer_two` (E4, boost.md (1)): with `b = 1 + a`,
+* `lastLayer_one`, `lastLayer_two`: with `b = 1 + a`,
   `2F_r(s) ≤ (1+a) + F_K(2s)` and `2F_r(s) ≤ a + F_K(2s) + F_K(4s)`, in counts.
 -/
 
@@ -109,7 +109,7 @@ theorem modPrice_mono (hax : PriceAxioms K lam q) (hε1 : ε ≤ 1) {r r' : ℕ}
   have := mul_le_mul_of_nonneg_left (hax.mono r r' h y) (show 0 ≤ 1 - ε by linarith)
   linarith
 
-/-- **The doubling comparison** (boost.md, "Two comparisons"): for `v ∈ {0, 1}`,
+/-- **The doubling comparison**: for `v ∈ {0, 1}`,
 `Q_K(2u + v/N) ≤ 2Q_r(u) - ε + (1-ε)λ/N ≤ 2 Q_r(u)`. -/
 theorem modPrice_double (hax : PriceAxioms K lam q) (hε1 : ε ≤ 1) {N : ℕ}
     (hN : 0 < N) (hlip : (1 - ε) * lam / N ≤ ε) (r : ℕ) (u : ℝ) {v : ℝ} (hv0 : 0 ≤ v)
@@ -138,7 +138,7 @@ theorem modPrice_double (hax : PriceAxioms K lam q) (hε1 : ε ≤ 1) {N : ℕ}
 
 end Modified
 
-/-! ### E3, price side: the shift geometry of one layer -/
+/-! ### The shift geometry of one layer -/
 
 /-- For an even subadditive price `Q` with `Q(τ/N) ≥ 1/2` and a level `s ≥ 0`, the low set and
 the two high sets satisfy `ShiftGeom`. -/
@@ -190,7 +190,7 @@ theorem shiftGeom_of_price {N : ℕ} {α τ : ℤ} {Q : ℝ → ℝ} (heven : �
     rw [← e, heven] at k1
     linarith [hx.2, hy.2]
 
-/-! ### E4: the two comparisons with the last layer (boost.md (1)) -/
+/-! ### The two comparisons with the last layer -/
 
 section LastLayer
 
@@ -239,7 +239,7 @@ theorem card_left_le (hα0 : 0 ≤ α) (hβ : ∃ β : ℤ, 2 * β = N + α)
   rw [card_union_of_disjoint hd, c1, c2] at this
   omega
 
-/-- **boost.md (1), first comparison**: `2 F_r(s) ≤ (1 + a) + F_K(2s)`, in counts. -/
+/-- **First comparison**: `2 F_r(s) ≤ (1 + a) + F_K(2s)`, in counts. -/
 theorem lastLayer_one (hα0 : 0 ≤ α) (hαN : α ≤ N) (B : ℤ) (hB : 2 * B = N + α)
     (hdouble : ∀ u : ℝ, ∀ v : ℝ, 0 ≤ v → v ≤ 1 → QK (2 * u + v / N) ≤ 2 * Qr u) (s : ℝ) :
     2 * ((absLevel N α Qr s).card : ℤ) ≤ N + α + (absLevel N α QK (2 * s)).card := by
@@ -252,7 +252,7 @@ theorem lastLayer_one (hα0 : 0 ≤ α) (hαN : α ≤ N) (B : ℤ) (hB : 2 * B 
   have e : max 0 (α + N - B) = α + N - B := max_eq_right (by omega)
   omega
 
-/-- **boost.md (1), second comparison**: `2 F_r(s) ≤ a + F_K(2s) + F_K(4s)`, in counts. In the
+/-- **Second comparison**: `2 F_r(s) ≤ a + F_K(2s) + F_K(4s)`, in counts. In the
 right part `[b/2, b)` let `y` be the largest low site. Every other low site `x` with
 `y - x ≥ a/2` gives the two layer-`K` sites `2(y-x), 2(y-x)+1` below `4s`, since
 `Q_r(y - x) ≤ Q_r(y) + Q_r(x) < 2s`; at most `aN/2` sites have `y - x < a/2`. -/

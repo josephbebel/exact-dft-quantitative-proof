@@ -19,8 +19,8 @@ Two instances feed the multiscale cover of one block of `n` positions with
   on `D` and has exactly `⌊(n-|D|)/2⌋` zeros off `D`. Each item is covered by at
   least a `2^-|D| / (n+1)` fraction.
 
-The counting lemmas bound the eligible block states and leaf branchings, the
-numbers `6·(17/8)^n` and `3^n` of the multiscale balanced-cover note. -/
+The counting lemmas bound the eligible block states by `6·17^n/4^n` and the leaf
+branchings by `2^n·3^n`. -/
 
 namespace Multiscale.Cover
 open Finset

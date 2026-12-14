@@ -3,7 +3,7 @@ import Submission.Selector.PriceDual
 /-!
 # Layer price functions on the real line
 
-For site prices `c ≥ 0` and error price `λ ≥ 0`, entropy.md ("Dual problem and lattice") puts
+For site prices `c ≥ 0` and error price `λ ≥ 0`, the layer prices are
 \[ q_r(y) = \inf_{\text{lists allowed at layer } r} \Big(\sum m\,c_j + λ\,|y - \mathrm{value}|\Big),
    \qquad 0 \le r \le K, \]
 where a list is allowed at layer `r` if each of its terms is double or sits at a site of layer
@@ -15,7 +15,7 @@ here. This file proves the identities used by the price proof:
 * `q_r ≤ q_{r'}` for `r ≤ r'`;
 * `q_{r'}(2y) ≤ 2 q_0(y)` for every `r'` (in particular `q_K(2y) ≤ 2 q_0(y)`, the direction of
   `q_K(2t) = 2q_0(t)` that the proof uses);
-* `q_r(t_i) ≤ c_i` when site `i` lies in layer `r + 1` (entropy.md, eq. (2)).
+* `q_r(t_i) ≤ c_i` when site `i` lies in layer `r + 1`.
 -/
 
 namespace Selector

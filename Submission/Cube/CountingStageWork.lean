@@ -12,8 +12,8 @@ counts and the key count, and `Σ_σ 2^ell (ell+1) ≤ N·E` with `d + 1 ≤ E`,
     prepWork + mixWork + addWork + finWork ≤ 10^6 · E · N · (V + 1)      (`stageWork_le`).
 
 There is no `m` factor: every stage uses the one-row plan (`R = C(2t,0) = 1`) and the
-one-query tapes. The small bounds (`rowWork_le`, `twoH_le`, `chirpWork_le`, `treeWork_le`)
-follow the untracked `Multiscale/InputsWorkBdry.lean` (credit to its author). -/
+one-query tapes. The per-stage bounds are `rowWork_le`, `twoH_le`, `chirpWork_le` and
+`treeWork_le`. -/
 
 namespace Cube.CountingWork
 open Finset

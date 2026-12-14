@@ -2,7 +2,7 @@ import Submission.Multiscale.PlanStageSpectraKernel
 
 set_option autoImplicit false
 
-/-! # The spectrum values as Walsh transforms of numeric tapes (work item C2, helper)
+/-! # The spectrum values as Walsh transforms of numeric tapes (stage C2)
 
 * `P_eq`: the charged mask value `P D` is `2^{-(L-1)}` times the entry `idxN (maskCode D)` of
   the Walsh transform `chosenSpec` of the chosen-set indicator tape `chosenTape` (one global

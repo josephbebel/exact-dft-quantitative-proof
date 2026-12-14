@@ -136,7 +136,8 @@ theorem total_bound (t : State s b) (U : Finset (Difference s b)) : total t U �
           · exact Nat.zero_le _
        _ = _ := by simp
 
-/-- The two integer candidate sums use the reference implementation's strict tie break. -/
+/-- Assign an unassigned coefficient the bit with the strictly larger integer candidate sum;
+a tie assigns 0. -/
 def choose (t : State s b) (U : Finset (Difference s b)) (p : Fin s × Fin b) :=
   if (t p.1 p.2).isSome then t else put t p (if total (put t p 0) U < total (put t p 1) U then 1 else 0)
 

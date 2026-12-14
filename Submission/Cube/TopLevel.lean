@@ -28,7 +28,8 @@ work: ordinary plus the price of its callback list; cap: polynomial), and four e
 counting bounds in the forms of `WidthPlan.width_margin_f`, `Policy.weight_margin` and
 `WidthPlan.ordinary_scale`. Everything else (the step, its semantics and resources, the
 descent, the margins, the closure and the coefficient) is proved for every `I : Inputs`.
-The intended bank call list is `Cube.Design.bankCalls nOut nEv nIn srcCalls edgeCalls dstCalls`. -/
+The bank call list used is `Cube.Design.bankCalls nOut nEv nIn srcCalls edgeCalls dstCalls`
+followed by the sentinels (`Cube.BankBill.bankCalls`). -/
 
 namespace Cube.TopLevel
 variable [Cube.Policy.Cfg]
@@ -72,7 +73,7 @@ def ordinaryForm (K c k : ℕ) : ℝ :=
   (K : ℝ) * ((2 ^ k : ℕ) : ℝ) * m k * (2 : ℝ) ^ (Policy.D0 * Policy.L k) *
     ((Policy.poly k : ℕ) : ℝ) ^ (c * (Policy.d k + 1))
 
-/-! ## The unproved inputs -/
+/-! ## The inputs -/
 
 /-- Everything the cube assembly takes as given. -/
 structure Inputs where
@@ -332,7 +333,8 @@ theorem tail_le (k : ℕ) : tail k ≤ reserve k + labelBits k + 2 * (m k + a k)
   generalize 2 * (m k + a k) * ((k - (reserve k + labelBits k)) / (2 * (m k + a k))) = Z at hq ⊢
   omega
 
-/-- The constant of `sched_toll_le` (`860000` with the accepted `eight_pow_le` constant `729`). -/
+/-- The constant of `sched_toll_le`: `860000 · (eightC + 1)`, with `eightC` the constant of
+`Policy.eight_pow_le`. -/
 def tollC : ℕ := 860000 * (Policy.eightC + 1)
 
 /-- The scheduler's work, the cutoff guard and the entry toll: `≤ tollC · 2^k · m · 2^(D0·L)`. -/

@@ -19,11 +19,14 @@ parameter of `Multiscale.Policy` and `Multiscale.WidthPlan`:
   closed program with work `C·((k+2)^D+1)` and words below `(2^k+2)^D`.
 
 How it is computed:
-* every logarithm (`Nat.log 3 (2^β)`, `bitsAt`, `u = log₂(k+1)`), the ceiling logarithm
-  `reserve` and `Nat.sqrt` are *counts* of `j < n` with `c^(j+1) ≤ x` (`logG`, `clogG`,
-  `sqrtG`, from `PlanCanList.count_grain`), so their cost is polynomial in the exponent, not
-  in the value; constant-base powers are product loops (`powG`); `C(2t,t)` uses exact
-  multiplicative updates (`chooseG`); sums are accumulation loops (`sumG`);
+* every floor logarithm (`Nat.log 3 (2^β)`, `bitsAt`, `u = log₂(k+1)`) is the count of
+  `j < n` with `c^(j+1) ≤ x`, for a bound `n` with `x < c^(n+1)` (`logG`), and the ceiling
+  logarithm `reserve` is the count of `j < n` with `2^j < x`, for `x ≤ 2^n` (`clogG`); their
+  cost is polynomial in the exponent bound `n`, not in the value;
+* the square root `Nat.sqrt x` (applied to `L`) is the count of `j < x` with `(j+1)^2 ≤ x`
+  (`sqrtG`), so it needs `x` itself small (`Small S x`);
+* these counts use `PlanCanList.count_grain`; constant-base powers are product loops (`powG`);
+  `C(2t,t)` uses exact multiplicative updates (`chooseG`); sums are accumulation loops (`sumG`);
 * `prefixSize` has the closed form `(i+1)·⌊L/d⌋ + min(i+1, L mod d)` (`prefix_eq`);
 * `beta k = Nat.find` is a bounded search (`PlanCanList.findD_grain`) over
   `β < C₀·(k+1)` of the feasibility word of `feasG`; the block of a position is the

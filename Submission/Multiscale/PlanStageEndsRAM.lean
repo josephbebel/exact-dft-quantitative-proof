@@ -4,7 +4,7 @@ import Submission.Multiscale.PlannerPoC
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! # B1 helper: `Dry` derivations of the endpoint column tables
+/-! # Stage B1: `Dry` derivations of the endpoint column tables
 
 Generic `Grain`/`Dry` derivations, on any bench, of the numeric objects of
 `PlanStageEndsMath`: the endpoint column table `endTab` from two matrix tapes

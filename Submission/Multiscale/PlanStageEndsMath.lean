@@ -3,12 +3,12 @@ import Submission.Multiscale.PlannerSpec
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-/-! # B1 helper: the endpoint charts as numeric column tables
+/-! # Stage B1: the endpoint charts as numeric column tables
 
-Pure mathematics for `PlanStageEnds.stage_ends'`:
+Pure mathematics for the endpoint stage `PlannerSpec.freeEnds`:
 
-* bits of digit sums (`wbit_digits`, `digits_lt`) and of masks (`mask_wbit`, a local proof
-  that avoids the open `PlannerSpec.maskCode_wbit`);
+* bits of digit sums (`wbit_digits`, `digits_lt`) and of masks (`mask_wbit`, a local version
+  of `Cube.PlanStageKeys.maskCode_wbit`);
 * **the fits decision**: a fitting source (destination) endpoint exists iff the label is red
   (blue) on `D` (`src_exists_iff`, `dst_exists_iff`), using `KeyFacts.keyList_letters` for
   the blue (red) letters at every position of `D`;

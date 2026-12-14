@@ -4,10 +4,9 @@ set_option autoImplicit false
 
 /-! # Gaussian elimination without pivoting
 
-Phase B, step B5 (`notes/dft-phaseB-design.md`, decision (a)). The weights of the exact-mass
-selector come from a linear solve `G y = t` with a positive definite Gram matrix `G`. The RAM
-has no tests on scalars, so the solve is elimination **without pivoting**: every division is by
-a pivot, and the pivots of a positive definite matrix are positive.
+The weights of the exact-mass selector come from a linear solve `G y = t` with a positive definite
+Gram matrix `G`. The RAM has no tests on scalars, so the solve is elimination **without pivoting**:
+every division is by a pivot, and the pivots of a positive definite matrix are positive.
 
 Representation (RAM-shaped): a square table of size `m` is a function `A : ℕ → ℕ → K` read at
 indices `< m` (a `Tape` of `m²` scalars read at `i·m + j`), a vector is `b : ℕ → K` read at

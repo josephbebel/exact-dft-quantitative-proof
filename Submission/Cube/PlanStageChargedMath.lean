@@ -11,9 +11,16 @@ set_option maxHeartbeats 1000000
 Every object of `PlannerSpec.charged` as a function of the width `k` and of words only:
 
 * position sets are low-bit-first masks `n < 2^L` (`setL`, `maskCode_setL`, `sum_setL`);
-* the charged coefficient (`coeff_setL`): `coeff J = 2^{-(L-1)} · 2^{|J|} · (pos - neg)`, where
-  `pos`/`neg` count the chosen supersets `U ⊇ J` with `|U| - |J|` even/odd (`posN`, `negN`;
-  the chosen test `chN` is the weight comparison of `ChargedMask.Chosen`);
+* the charged coefficient is the weighted superset sum of the selector weights:
+  `coeffw x J = 2^{-(L-1)} · 2^{|J|} · Σ_{U ⊇ J} (-1)^{|U|-|J|} x(U)` with `x(U)` the rational
+  weight `xsel` of the block type of `U` (`wlK`), computed as entry `0` of the Walsh butterfly of
+  the term tape `termTape` (`coeffw_eq_tape`, `coeff_k`, `coefC`);
+* special case: for the indicator weight of the chosen sets, `coeff J = 2^{-(L-1)} · 2^{|J|} ·
+  (pos - neg)`, where `pos`/`neg` count the chosen supersets `U ⊇ J` with `|U| - |J|` even/odd
+  (`coeff_setL`, `posN`, `negN`; the chosen test `chN` is the weight comparison of
+  `ChargedMask.Chosen`);
+* the charged sets are the masks in the band `2ω(n) ≤ labelBits + band` (`CSi`,
+  `chargedOK_k`); this integer test may keep sets whose coefficient is zero;
 * `chargedSets = CSi.map setOf` (`chargedSets_eq`), `chargedGroups = GIL.map …` (a filter of
   the product range `nCS · W`, `chargedGroups_eq`), `members = memL.map labelOf`
   (`members_eq`), the directory as a filter over group indices with the rank of the label as

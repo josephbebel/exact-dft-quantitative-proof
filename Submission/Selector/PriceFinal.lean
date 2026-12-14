@@ -3,8 +3,9 @@ import Submission.Selector.PriceFacts
 /-!
 # `LayerBound` from a checked certificate (final assembly, parametric)
 
-`layerBound_of_cert`: for any layer count `K`, any grid lower bound `Nmin`, any Lipschitz
-bound `λmax`, any `ε` with `λmax / Nmin ≤ ε ≤ 1`, any `γmin ≤ 1.653`, and any rate `ρ` with
+`layerBound_of_cert`: for any layer count `K`, any grid lower bound `Nmin ≥ 6`, any Lipschitz
+bound `λmax`, any `ε` with `0 < ε ≤ 1` and `λmax / Nmin ≤ ε`, any `γmin ≤ 1.653`, and any rate
+`ρ` with
 \[ \rho + \varepsilon/1.653 + 2/N_{\min} < R, \]
 a certificate with rate `R` (every shift case checked by `checkCase`, the common rows by
 `checkCommon`, tariffs certified) proves `LayerBound K Nmin a₋ a₊ λmax γmin ρ`.

@@ -6,13 +6,13 @@ import Submission.Selector.Lucas
 
 Single block of length `n`. The Krawtchouk polynomial of a difference count `h` is
 `(1 - X)^h (1 + X)^(n - h)`; its coefficient at `X^u` is the sum of the characters of the
-count-`u` subsets at a difference of count `h` (interpolation.md, "The necessary rank
-statement").
+count-`u` subsets at a difference of count `h`.
 
 * `kraw_coeff_complement`: the complementary column `n - u` differs by `(-1)^h`.
-* `box_sum`: the signed sum `∑_j (-1)^j C(k,j) K_{l+j}` equals `2^k X^k (1-X)^l (1+X)^(n-l-k)`.
-* `boxPoly_coeff_mod_two`: modulo two the coefficient of the latter at `u` is `C(u,k)` when
-  `n = 2^j - 1`.
+* `box_sum`: for `l + k ≤ n`, the signed sum `∑_{j ≤ k} (-1)^j C(k,j) K_{l+j}` equals
+  `2^k · boxPoly n l k`, where `boxPoly n l k = X^k (1-X)^l (1+X)^(n-l-k)`.
+* `boxPoly_coeff_mod_two`: after factoring out `2^k`, the coefficient of `boxPoly n l k` at `u` is
+  congruent to `C(u,k)` mod 2, for `n = 2^j - 1`, `l + k ≤ n` and `u ≤ n`.
 -/
 
 namespace Selector
