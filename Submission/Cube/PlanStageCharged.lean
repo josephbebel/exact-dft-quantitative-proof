@@ -1,5 +1,8 @@
 import Submission.Cube.PlanStageChargedKit
 import Submission.Cube.PlanStageEnds
+import Submission.Cube.PlanStageSpectra
+import Submission.Cube.PlanStageWeightSel
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -23,6 +26,7 @@ set_option linter.unusedVariables false
 Cube port of `Multiscale/PlanStageCharged.lean` (credit to its authors). The cube `b9`, the cube math and word layers `Cube/PlanStageCharged{Math,Kit}.lean`, and the cube size facts of `Cube/PlanStageEnds.lean` (`ma_le`, `lt_pow`, `small_size`, `pow_smallExp_le`, `f_le_k`). -/
 
 namespace Cube.PlanStageCharged
+variable [Cube.Policy.Cfg]
 open Multiscale
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Cube.PlannerSpec
@@ -81,27 +85,38 @@ theorem BU {κ : Type} {q : Bench false κ} {φ : κ → ℕ} (g : q.Instant b1 
 
 abbrev nL : ℕ → ℕ := fun k => 2 ^ Lk k
 
+/-- The band word of the charged test: `1` iff `2ω(n) ≤ labelBits + band`. -/
+theorem band_word : (b9.scan nL).Grain (fun d => small d.i) fun d =>
+    1 - (if WidthPlan.labelBits d.i + Policy.band d.i < 2 * omN (Lk d.i) (rL d.i) d.j
+      then 1 else 0) := by
+  have sc := scanI inst91 nL
+  have hj := chopG (twoLG inst91)
+  exact PlanCanParams.grain_sub (Grain.wc 1)
+    (((lbG sc).add (Cube.WeightSel.bandG sc)).cmp ((Grain.wc 2).mul (omG sc hj)))
+
+theorem band_pv (k n : ℕ) :
+    decide (2 * omN (Lk k) (rL k) n ≤ WidthPlan.labelBits k + Policy.band k) = true ↔
+      1 - (if WidthPlan.labelBits k + Policy.band k < 2 * omN (Lk k) (rL k) n then 1 else 0) ≠ 0 := by
+  by_cases h : WidthPlan.labelBits k + Policy.band k < 2 * omN (Lk k) (rL k) n
+  · simp [h]
+  · simp [h, not_lt.1 h]
+
 theorem CS_dry : b9.Dry small (a w) fun k => ofList 0 (CSi k) := by
   have hn := twoLG inst91
-  have sc := scanI inst91 nL
   have hj := chopG hn
-  have pv := PlanCanParams.grain_sub (Grain.wc 1) (PlanStageCodes.eqG (posG sc hj) (negG sc hj))
-  refine (PlanCanList.filter_dry hn (SU twoL_U) (fun k n => decide (posK k n ≠ negK k n))
-    (fun d => 1 - eqN (posK d.i d.j) (negK d.i d.j)) (fun _ j => j) pv.dry (fun d => ?_)
+  refine (PlanCanList.filter_dry hn (SU twoL_U)
+    (fun k n => decide (2 * omN (Lk k) (rL k) n ≤ WidthPlan.labelBits k + Policy.band k))
+    _ (fun _ j => j) band_word.dry (fun d => band_pv d.i d.j)
     hj.dry).congr fun k => ?_
-  · rw [eqN_eq]; by_cases h : posK d.i d.j = negK d.i d.j <;> simp [h]
-  · show ofList 0 _ = _
-    rw [List.map_id']; rfl
+  show ofList 0 _ = _
+  rw [List.map_id']; rfl
 
 theorem nCS_grain : b9.Grain small nCS := by
   have hn := twoLG inst91
-  have sc := scanI inst91 nL
-  have hj := chopG hn
-  have pv := PlanCanParams.grain_sub (Grain.wc 1) (PlanStageCodes.eqG (posG sc hj) (negG sc hj))
-  refine (PlanCanList.count_grain hn (SU twoL_U) (fun k n => decide (posK k n ≠ negK k n))
-    (fun d => 1 - eqN (posK d.i d.j) (negK d.i d.j)) pv.dry (fun d => ?_)).congr fun k => ?_
-  · rw [eqN_eq]; by_cases h : posK d.i d.j = negK d.i d.j <;> simp [h]
-  · rw [List.countP_eq_length_filter]; rfl
+  refine (PlanCanList.count_grain hn (SU twoL_U)
+    (fun k n => decide (2 * omN (Lk k) (rL k) n ≤ WidthPlan.labelBits k + Policy.band k))
+    _ band_word.dry (fun d => band_pv d.i d.j)).congr fun k => ?_
+  rw [List.countP_eq_length_filter]; rfl
 
 section Reads
 variable {κ : Type} {q : Bench false κ} {φ : κ → ℕ}
@@ -251,16 +266,49 @@ theorem memLenG (g : q.Instant b9 φ) {x : κ → ℕ} (hx : q.Grain (fun e => s
     (memWord g' (upG hx) hj).dry (fun d => mem_pv _ _ _)).congr fun e => by
       rw [List.countP_eq_length_filter]; rfl
 
+theorem h2K_le (k u : ℕ) : h2K k u ≤ 2 := by
+  unfold h2K; rw [eqN_eq]; split_ifs <;> omega
+
+/-- The weight table entry `wlK`: the selector weight table (`WeightSel.xselG`) read at the box
+position `selIdx` of the mask's type. -/
+theorem wlG (g : q.Instant b1 φ) {u : κ → ℕ} (hu : q.Grain (fun e => small (φ e)) u) :
+    q.Dry (fun e => small (φ e)) sc fun e => wlK (φ e) (u e) :=
+  Dry.congr (Cube.WeightElim.lookD (Cube.WeightSel.xselG SelectorCore.k₀ SelectorCore.k₀_pivot g)
+    (Cube.WeightSel.selIdxG g hu)) fun e => Cube.WeightSel.look_selIdx _ _ _
+
+/-- The sign word of the coefficient sum. -/
+theorem sgnD (g : q.Instant b1 φ) {n u : κ → ℕ} (hn : q.Grain (fun e => small (φ e)) n)
+    (hu : q.Grain (fun e => small (φ e)) u) :
+    q.Dry (fun e => small (φ e)) sc fun e => sgn (Lk (φ e)) (n e) (u e) := by
+  have par := (PlanCanParams.grain_sub (pcG g hu) (pcG g hn)).residue (Grain.wc 2)
+  have inner := Dry.branch par.dry Dry.one (Cube.PlanStageSpectra.negD Dry.one)
+  exact Dry.congr (Dry.branch (subG g hn hu).dry inner (PolyCan.zero (cl := .scalar)))
+    fun e => by unfold sgn; split_ifs <;> simp_all
+
+/-- The term tape of the coefficient of mask `n`. -/
+theorem termG (g : q.Instant b1 φ) {n : κ → ℕ} (hn : q.Grain (fun e => small (φ e)) n) :
+    q.Dry (fun e => small (φ e)) (a sc) fun e => termTape (Lk (φ e)) (n e) (wlK (φ e)) := by
+  have hL := twoLG g
+  have g' := scanI g fun e => 2 ^ Lk (φ e)
+  have hj := chopG hL
+  exact arrayG (t := sc) hL (SU fun e => twoL_U _)
+    (fun e u => wlK (φ e) u * sgn (Lk (φ e)) (n e) u)
+    (Dry.mul (wlG g' hj) (sgnD g' (upG hn) hj))
+
 theorem coefG (g : q.Instant b9 φ) {n : κ → ℕ} (hn : q.Grain (fun e => small (φ e)) n) :
     q.Dry (fun e => small (φ e)) sc fun e => coefC (φ e) (n e) := by
   have g1 := up1 g
   have L1 := PlanCanParams.grain_sub (LG g1) (Grain.wc 1)
   have A := cpowInvG L1 ((LS (f := φ)).mono fun e => Nat.sub_le _ _)
   have B := cpowG (pcG g1 hn) (SU fun e => (pcN_le _ _).trans (PlanStageCodes.L_le_U _))
-  have P := PlanStageSpectra.numeralG (posG g1 hn) (SU fun e => (posN_le _ _ _ _ _).trans (twoL_U _))
-  have N := PlanStageSpectra.numeralG (negG g1 hn) (SU fun e => (negN_le _ _ _ _ _).trans (twoL_U _))
+  have hlen : ∀ e, (termTape (Lk (φ e)) (n e) (wlK (φ e))).len = 2 ^ Lk (φ e) := fun e => by
+    rw [termTape_len, mul_one]
+  have T := Cube.PlanStageSpectra.butterflyG (termG g1 hn) (LG g1)
+    (SU fun e => (hlen e).le.trans (twoL_U _)) LS
+    (BU g1 fun e => (hlen e).le.trans (twoL_U _)) (BU g1 fun e => twoL_U _)
+  have H := Dry.look T (Grain.wc 0).dry
   have C := cpowInvG (afG g1) afS
-  exact Dry.mul (Dry.mul A (Dry.mul B (PolyCan.sub P N))) C
+  exact Dry.mul (Dry.mul A (Dry.mul B H)) C
 
 end Reads2
 

@@ -1,5 +1,6 @@
 import Submission.Cube.PlanPortFacts
 import Submission.Cube.PlanStageCodesTapes
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -21,6 +22,7 @@ Cube port of `Multiscale/PlanStageKeysPure.lean` (credit to its authors).
   and `keyTab_eq : keyTab k = keyTabN k`. -/
 
 namespace Cube.PlanStageKeys
+variable [Cube.Policy.Cfg]
 open Multiscale Multiscale.PlanStageCodes
 open OAI.PowerSaving OAI.PowerSaving.Binary Finset
 open Multiscale.PlanCanList (ofList)
@@ -375,10 +377,57 @@ theorem keyEqN_iff (k c₁ c₂ c₁' c₂' : ℕ) :
 
 /-! ## The realized keys as a filter of the odd pair codes -/
 
-/-- The pair codes `c = c₁·W + c₂` at odd distance. -/
+/-- The survivor word of a pair: `1` iff the block type of its difference set survives, i.e.
+below the threshold `k₀` always, and from `k₀` on iff it is not heavy
+(`Cube.SurvivorWord.heavyW` on the local difference sizes `locN`). -/
+def survN (k c₁ c₂ : ℕ) : ℕ :=
+  if k < SelectorCore.k₀ then 1 else
+    1 - Cube.SurvivorWord.heavyW Policy.S₀.P.θn Policy.S₀.P.θd (Policy.n0 k) (Policy.d k)
+      (locN k c₁ c₂)
+
+theorem locN_filter (k c₁ c₂ i : ℕ) :
+    locN k c₁ c₂ i = (((Sh k).diff (V k c₁) (V k c₂)).filter fun p => (Sh k).blk p = i).card := by
+  rw [locN_eq]
+  congr 1
+  ext p
+  simp only [Shape.localDiff, Shape.block, mem_inter, mem_filter, mem_univ, true_and]
+
+theorem survN_le (k c₁ c₂ : ℕ) : survN k c₁ c₂ ≤ 1 := by
+  unfold survN; split_ifs <;> omega
+
+theorem survN_eq (k c₁ c₂ : ℕ) :
+    survN k c₁ c₂ = 1 ↔ (Sh k).surv ((Sh k).diff (V k c₁) (V k c₂)) = true := by
+  have hs : (Sh k).surv ((Sh k).diff (V k c₁) (V k c₂)) = if SelectorCore.k₀ ≤ k then
+      !decide (Selector.SurvivorTest.Heavy Policy.S₀.P.θn Policy.S₀.P.θd (Policy.n0 k)
+        fun i : Fin (Policy.d k) => locN k c₁ c₂ i) else true := by
+    rw [WidthPlan.surv_eq_filter]
+    simp only [locN_filter]
+    rfl
+  rw [hs]
+  unfold survN
+  by_cases hk : SelectorCore.k₀ ≤ k
+  · rw [if_pos hk, if_neg (by omega)]
+    have hw := Cube.SurvivorWord.heavyW_iff Policy.S₀.P.θn Policy.S₀.P.θd (Policy.n0 k) (Policy.d k)
+      (locN k c₁ c₂)
+    have hle := Cube.SurvivorWord.heavyW_le Policy.S₀.P.θn Policy.S₀.P.θd (Policy.n0 k) (Policy.d k)
+      (locN k c₁ c₂)
+    by_cases hH : Selector.SurvivorTest.Heavy Policy.S₀.P.θn Policy.S₀.P.θd (Policy.n0 k)
+        fun i : Fin (Policy.d k) => locN k c₁ c₂ i
+    · have := hw.2 hH
+      simp only [hH, decide_true, Bool.not_true]
+      constructor <;> intro h <;> simp_all <;> omega
+    · have : Cube.SurvivorWord.heavyW Policy.S₀.P.θn Policy.S₀.P.θd (Policy.n0 k) (Policy.d k)
+          (locN k c₁ c₂) = 0 := by
+        by_contra h0; exact hH (hw.1 h0)
+      simp [hH, this]
+  · rw [if_neg hk, if_pos (by omega)]
+    simp
+
+/-- The pair codes `c = c₁·W + c₂` at odd distance whose difference type survives. -/
 def PL (k : ℕ) : List ℕ :=
   (List.range (WidthPlan.W k * WidthPlan.W k)).filter fun j =>
-    decide (cardN k (j / WidthPlan.W k) (j % WidthPlan.W k) % 2 = 1)
+    decide (cardN k (j / WidthPlan.W k) (j % WidthPlan.W k) % 2 = 1 ∧
+      survN k (j / WidthPlan.W k) (j % WidthPlan.W k) = 1)
 
 /-- The key of a pair code. -/
 abbrev sigOf (k j : ℕ) : (Sh k).Key := sigN k (j / WidthPlan.W k) (j % WidthPlan.W k)
@@ -417,7 +466,7 @@ theorem freePairs_eq (k : ℕ) : (Sh k).freePairs (Bk k) =
   congr 1
   refine List.filter_congr fun j _ => ?_
   simp only [Function.comp_apply]
-  rw [decide_eq_decide, cardN_eq, ← Nat.odd_iff]
+  rw [decide_eq_decide, cardN_eq, ← Nat.odd_iff, survN_eq]
   exact ⟨fun h => h.1, fun h => ⟨h, covered_all k _ _⟩⟩
 
 /-- `lastN = 0` iff no later odd pair has the same key. -/

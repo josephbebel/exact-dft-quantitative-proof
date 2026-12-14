@@ -1,5 +1,6 @@
 import Submission.Cube.PlanPortFacts
 import Submission.Cube.PlanStageKeysRAM
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -16,7 +17,8 @@ Cube port of `Multiscale/PlanStageKeys.lean` (credit to its authors).
 Route (helper files `PlanStageKeys*.lean`):
 * `keyTab_eq` (Pure): the stage value on numbers. A pair of labels is the pair code
   `c = c₁·W + c₂` (`v = labelOf c₁`, `w = labelOf c₂`), `freePairs` is the filter `PL` of
-  `range (W·W)` by odd distance (every pair is `Covered` by the greedy banks,
+  `range (W·W)` by odd distance and the survivor word `survN` (the integer heavy test on the
+  local difference sizes, `survN_eq`, `survNG`) (every pair is `Covered` by the greedy banks,
   `greedyBanks_covered_all`), and `keyList = dedup` is the filter of the index range of `PL`
   by "no later index with an equal key" (`dedup_eq_filter_range`, `lastN`). Keys are compared
   through `keyEqN` (mask, common code, form and flip indices per block; `keyEqN_iff`). Every
@@ -28,6 +30,7 @@ Route (helper files `PlanStageKeys*.lean`):
   `PlanStageKeysRAM`. -/
 
 namespace Cube.PlanStageKeys
+variable [Cube.Policy.Cfg]
 open Multiscale Multiscale.PlanStageCodes
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Multiscale.PlanCanList (ofList filter_dry count_grain)
@@ -62,10 +65,19 @@ theorem PLT (g : q.Instant b1 f) : q.Dry (fun e => small (f e)) (a w) fun e => o
   have sc := scanI g fun e => WidthPlan.W (f e) * WidthPlan.W (f e)
   have j := chopG nG
   have Wt := trG (fun e => WidthPlan.W (f e) * WidthPlan.W (f e)) hW
-  have pv := (cardNG sc (j.div Wt) (j.residue Wt)).residue (Grain.wc 2)
+  have pv := ((cardNG sc (j.div Wt) (j.residue Wt)).residue (Grain.wc 2)).mul
+    (survNG sc (j.div Wt) (j.residue Wt))
   refine (filter_dry (t := w) nG nS (fun e j => decide (cardN (f e) (j / WidthPlan.W (f e))
-    (j % WidthPlan.W (f e)) % 2 = 1)) _ (fun _ j => j) pv.dry (fun d => ?_) j.dry).congr fun e => ?_
-  · rw [decide_eq_true_iff]; omega
+    (j % WidthPlan.W (f e)) % 2 = 1 ∧ survN (f e) (j / WidthPlan.W (f e))
+    (j % WidthPlan.W (f e)) = 1)) _ (fun _ j => j) pv.dry (fun d => ?_) j.dry).congr fun e => ?_
+  · have h1 : survN (f d.i) (d.j / WidthPlan.W (f d.i)) (d.j % WidthPlan.W (f d.i)) ≤ 1 :=
+      survN_le _ _ _
+    have h2 := Nat.mod_lt (cardN (f d.i) (d.j / WidthPlan.W (f d.i)) (d.j % WidthPlan.W (f d.i)))
+      (show 0 < 2 by norm_num)
+    rw [decide_eq_true_iff]
+    generalize survN (f d.i) (d.j / WidthPlan.W (f d.i)) (d.j % WidthPlan.W (f d.i)) = s at h1 ⊢
+    generalize cardN (f d.i) (d.j / WidthPlan.W (f d.i)) (d.j % WidthPlan.W (f d.i)) % 2 = a at h2 ⊢
+    interval_cases a <;> interval_cases s <;> simp
   · rw [List.map_id']; rfl
 
 theorem PLlenG (g : q.Instant b1 f) : q.Grain (fun e => small (f e)) fun e => (PL (f e)).length :=

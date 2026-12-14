@@ -2,6 +2,7 @@ import Submission.Multiscale.PlanStageRoutesDry
 import Submission.Cube.PlanStageRoutesMath
 import Submission.Cube.PlanStageEnds
 import Submission.Cube.PlanPortFacts2
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -32,6 +33,7 @@ evaluation layers `Multiscale/PlanStageRoutes{Ev,Tab,Gen,Dry}.lean` unchanged (`
 place of `PlanStageVTapes.vol_eq/V_le` and `PlanStageCodes.W_le_small`. -/
 
 namespace Cube.PlanStageRoutes
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Multiscale.ChartDigits Cube.PlannerSpec Cube.WidthPlan
 open Multiscale (Shape)

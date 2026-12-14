@@ -3,6 +3,7 @@ import Submission.Cube.PlanPortFacts2
 import Submission.Cube.PlanStageSpectraBounds
 import Submission.Multiscale.PlanStageChargedKit
 import Submission.Multiscale.CountingLabels
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -27,6 +28,7 @@ All generic lemmas are stated for an arbitrary bench `q` above `b13`, so the nes
 (`mixR` under `m × nK`, `rowMR` under `m × nG × members`) reuse them on scans of scans. -/
 
 namespace Cube.PlanAssemble
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Bench
 open Cube.WidthPlan Cube.PlannerSpec
 open Multiscale (Shape)
@@ -73,11 +75,17 @@ theorem d_sm (k : ℕ) : (Sh k).d ≤ small k := by
 theorem nK_sm (k : ℕ) : nK k ≤ small k := (Cube.PlanStageSpectra.nK_le k).trans (pow2lb_sm k)
 
 theorem nG_sm (k : ℕ) : nG k ≤ small k := by
-  have h := Multiscale.CountingLabels.chargedGroups_length_sharp (Sh k)
+  have h : (Sh k).chargedGroups.length ≤
+      2 ^ (Sh k).L * 2 ^ (((Sh k).labelBits + Policy.band k) / 2) :=
+    Multiscale.CountingLabels.chargedGroups_length_ok (Sh k) (Policy.band k)
+      (fun _ h => of_decide_eq_true h)
   have h1 : 2 ^ (Sh k).L ≤ 2 ^ labelBits k :=
     Nat.pow_le_pow_right (by norm_num) (Cube.PlanStageSpectra.L_le_lb k)
-  have h2 : 2 ^ ((Sh k).labelBits / 2) ≤ 2 ^ labelBits k :=
-    Nat.pow_le_pow_right (by norm_num) (Nat.div_le_self _ _)
+  have hb : Policy.band k ≤ labelBits k := by
+    have := Policy.capacity_band_ge k; rw [Cube.WidthPlan.labelBits_eq]; omega
+  have h2 : 2 ^ (((Sh k).labelBits + Policy.band k) / 2) ≤ 2 ^ labelBits k :=
+    Nat.pow_le_pow_right (by norm_num) (by
+      change (labelBits k + Policy.band k) / 2 ≤ labelBits k; omega)
   have h3 : 2 ^ (2 * labelBits k) = 2 ^ labelBits k * 2 ^ labelBits k := by rw [two_mul, pow_add]
   have h4 := Nat.mul_le_mul h1 h2
   have h5 := pow2lb_sm k

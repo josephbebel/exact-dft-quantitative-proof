@@ -1,4 +1,5 @@
 import Submission.Cube.PlannerSpec
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -26,6 +27,7 @@ The reference forms, piece by piece (all at `src = dst = 0`, so `(2t).choose 0 =
 * `boundaryR`, `edgeR`, `QR`, `targetR`. -/
 
 namespace Cube.PlanAssemble
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty
 open Cube.WidthPlan Cube.PlannerSpec
 open Multiscale (Shape)
@@ -197,7 +199,7 @@ theorem ranks_look (k j : ℕ) (hj : j ≤ m k) :
 
 theorem grp_look (k g : ℕ) (hg : g < nG k) :
     grpR k g = ((members k g).length,
-      ((Multiscale.ChargedMask.coeff (Sh k).r (Sh k).p₀ (group k g).1 : ℚ) : ℂ) /
+      ((Multiscale.ChargedMask.coeffw (Sh k).x (group k g).1 : ℚ) : ℂ) /
         (2 : ℂ) ^ ((a k + 1) * f k),
       ofList 0 ((members k g).map (Sh k).labelCode)) :=
   look_tab' _ _ _ _ hg

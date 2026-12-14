@@ -4,6 +4,7 @@ import Submission.Cube.Numerics
 import Submission.Cube.Design
 import Submission.Multiscale.Closure
 import Submission.AdaptiveEnvelopeLocalKernel
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -30,6 +31,7 @@ descent, the margins, the closure and the coefficient) is proved for every `I : 
 The intended bank call list is `Cube.Design.bankCalls nOut nEv nIn srcCalls edgeCalls dstCalls`. -/
 
 namespace Cube.TopLevel
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Filter
 open AdaptiveDFT
 open AdaptiveDFT.AdaptiveAxisPassRAM (ChildPort)
@@ -330,9 +332,12 @@ theorem tail_le (k : ℕ) : tail k ≤ reserve k + labelBits k + 2 * (m k + a k)
   generalize 2 * (m k + a k) * ((k - (reserve k + labelBits k)) / (2 * (m k + a k))) = Z at hq ⊢
   omega
 
-/-- The scheduler's work, the cutoff guard and the entry toll: `≤ 860000 · 2^k · m · 2^(D0·L)`. -/
+/-- The constant of `sched_toll_le` (`860000` with the accepted `eight_pow_le` constant `729`). -/
+def tollC : ℕ := 860000 * (Policy.eightC + 1)
+
+/-- The scheduler's work, the cutoff guard and the entry toll: `≤ tollC · 2^k · m · 2^(D0·L)`. -/
 theorem sched_toll_le (k : ℕ) :
-    schedWork k + 6 + entryToll k ≤ 860000 * 2 ^ k * m k * 2 ^ (Policy.D0 * Policy.L k) := by
+    schedWork k + 6 + entryToll k ≤ tollC * 2 ^ k * m k * 2 ^ (Policy.D0 * Policy.L k) := by
   have hT := (tail_le k).trans (demand_le k)
   have h8 := Policy.eight_pow_le k
   have h64 : 64 ^ Policy.L k ≤ 2 ^ (Policy.D0 * Policy.L k) := by
@@ -341,17 +346,23 @@ theorem sched_toll_le (k : ℕ) :
   set N := 2 ^ k with hN
   set M := m k
   set E := 2 ^ (Policy.D0 * Policy.L k)
+  have hC8 : Policy.eightC ≤ Policy.eightC + 1 := Nat.le_succ _
+  have h8' : 8 ^ Policy.beta k ≤ (Policy.eightC + 1) * E := h8.trans (Nat.mul_le_mul hC8 h64)
   have hN1 : 1 ≤ N := Nat.one_le_two_pow
   have hM1 : 1 ≤ M := m_pos k
   have hE1 : 1 ≤ E := Nat.one_le_two_pow
+  set X := (Policy.eightC + 1) * (M * E) with hX
   have hME : M ≤ M * E := Nat.le_mul_of_pos_right _ hE1
   have hEM : E ≤ M * E := Nat.le_mul_of_pos_left _ hM1
-  have ht1 : tail k + 1 ≤ 4378 * (M * E) := by omega
-  have hNt : (N + 1) * (tail k + 1) ≤ (2 * N) * (4378 * (M * E)) :=
+  have hMX : M * E ≤ X := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+  have hCX : (Policy.eightC + 1) * E ≤ X := Nat.mul_le_mul_left _ hEM
+  have ht1 : tail k + 1 ≤ 4378 * X := by omega
+  have hNt : (N + 1) * (tail k + 1) ≤ (2 * N) * (4378 * X) :=
     Nat.mul_le_mul (by omega) ht1
-  have hNP : N ≤ N * (M * E) := Nat.le_mul_of_pos_right _ (by positivity)
-  have e1 : 860000 * N * M * E = 860000 * (N * (M * E)) := by ring
-  have e2 : 2 * N * (4378 * (M * E)) = 8756 * (N * (M * E)) := by ring
+  have hNP : N ≤ N * X := Nat.le_mul_of_pos_right _ (by omega)
+  have e1 : tollC * N * M * E = 860000 * (N * X) := by
+    unfold tollC; clear_value N M E X; subst hX; ring
+  have e2 : 2 * N * (4378 * X) = 8756 * (N * X) := by ring
   have e3 : 96 * (N + 1) * (tail k + 1) = 96 * ((N + 1) * (tail k + 1)) := by ring
   unfold schedWork entryToll
   rw [← hN, e1, e3]
@@ -385,14 +396,14 @@ private theorem ordinaryForm_add (K K' c k : ℕ) :
     ordinaryForm K c k + ordinaryForm K' c k = ordinaryForm (K + K') c k := by
   unfold ordinaryForm; push_cast; ring
 
-def ordinaryK (I : Inputs) : ℕ := I.prepareK + I.bankK + 860000
+def ordinaryK (I : Inputs) : ℕ := I.prepareK + I.bankK + tollC
 def ordinaryC (I : Inputs) : ℕ := I.prepareC + I.bankC
 
 /-- The whole ordinary bill (with the guard and the entry toll) is in `ordinary_scale` form. -/
 theorem ordinary_le (I : Inputs) : ∀ᶠ k : ℕ in atTop,
     ((ordinaryOf I k + 6 + entryToll k : ℕ) : ℝ) ≤ ordinaryForm (ordinaryK I) (ordinaryC I) k := by
   filter_upwards [I.prepare_work_le, I.bank_work_le] with k h1 h2
-  have h3 : ((schedWork k + 6 + entryToll k : ℕ) : ℝ) ≤ ordinaryForm 860000 0 k := by
+  have h3 : ((schedWork k + 6 + entryToll k : ℕ) : ℝ) ≤ ordinaryForm tollC 0 k := by
     have := sched_toll_le k
     unfold ordinaryForm
     simp only [zero_mul, pow_zero, mul_one]
@@ -409,7 +420,7 @@ theorem ordinary_le (I : Inputs) : ∀ᶠ k : ℕ in atTop,
 /-- The three eventual margins of `Multiscale.Closure.normalized_bound_gen`, with setup
 coefficient `0`, contraction `ρ > 1/2` and axis coefficient `a > axisLimit`. -/
 theorem margins (I : Inputs) {ρ a' : ℝ} (hρ : 1 / 2 < ρ)
-    (ha : Real.sqrt (1 / (4 * Multiscale.Policy.Finf)) < a') :
+    (ha : Real.sqrt (1 / (4 * Policy.Flim)) < a') :
     ∀ᶠ k : ℕ in atTop,
       (((chargedLedger I).ordinary k + entryToll k : ℕ) : ℝ) ≤
           scale k * squareRootEnvelope 0 k ∧
@@ -446,7 +457,7 @@ theorem margins (I : Inputs) {ρ a' : ℝ} (hρ : 1 / 2 < ρ)
 
 theorem pos_of_gt {C : ℝ} (hC : Cube.Numerics.cubeC < C) : 0 < C := by
   obtain ⟨a', ρ, ha, _, hρ1, hm⟩ := Cube.Numerics.cube_margins_of_gt hC
-  have hs0 : 0 ≤ Real.sqrt (1 / (4 * Multiscale.Policy.Finf)) := Real.sqrt_nonneg _
+  have hs0 : 0 ≤ Real.sqrt (1 / (4 * Policy.Flim)) := Real.sqrt_nonneg _
   have hr : Real.sqrt ρ < 1 := by
     rw [Real.sqrt_lt' (by norm_num)]; linarith
   have hr0 : 0 ≤ Real.sqrt ρ := Real.sqrt_nonneg _
@@ -497,20 +508,13 @@ theorem rootFreeKernel_cube (C : ℝ) (hC : Cube.Numerics.cubeC < C) (I : Inputs
     AdaptiveEnvelope.RootFreeKernel (AdaptiveEnvelope.coverRate C (pos_of_gt hC).le) :=
   fun cl mode _ k v => can_for I C hC cl mode k v
 
-/-- The race statement at `cubeUpper`, the closest 40-digit rational above `cubeC`. -/
-theorem race_bound_cube (I : Inputs) :
+/-- The race statement at every coefficient `q` above `cubeC`. -/
+theorem race_bound_cube_of (I : Inputs) (q : ℝ) (hq : Cube.Numerics.cubeC < q) :
     ∃ order solve W, DFTProgram order solve W ∧
       (fun n : ℕ => (W n : ℝ)) =O[atTop]
         (fun n : ℕ => (n : ℝ) * Real.sqrt (Real.log (n : ℝ)) *
-          Real.exp (((9409002501120211902568056984452382989669 : ℝ) /
-            4262110802794192620739628339405243827532) *
-              Real.sqrt (Real.log (Real.log (n : ℝ))))) := by
-  have hq : ((Cube.Numerics.cubeUpper : ℚ) : ℝ) = (9409002501120211902568056984452382989669 : ℝ) /
-      4262110802794192620739628339405243827532 := by
-    unfold Cube.Numerics.cubeUpper; push_cast; ring
-  have hlt := Cube.Numerics.cubeC_lt_cubeUpper
-  rw [hq] at hlt
-  obtain ⟨C, hC, hCq⟩ := exists_between hlt
+          Real.exp (q * Real.sqrt (Real.log (Real.log (n : ℝ))))) := by
+  obtain ⟨C, hC, hCq⟩ := exists_between hq
   obtain ⟨planner, solve, W, hprogram, hwork, _⟩ :=
     AdaptiveEnvelope.dft_of_root_free_walsh_margins (pos_of_gt hC).le (rootFreeKernel_cube C hC I)
   exact ⟨planner, solve, W, hprogram, hwork _ hCq⟩

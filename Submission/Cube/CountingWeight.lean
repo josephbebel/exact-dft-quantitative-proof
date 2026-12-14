@@ -1,5 +1,6 @@
 import Submission.Cube.CountingWidth
 import Submission.Cube.CountingLabels
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -36,6 +37,7 @@ The chain mirrors `Multiscale/InputsWeight.lean` (credit to its authors); the ge
 block lemmas are used from there unchanged. -/
 
 namespace Cube.Counting
+variable [Cube.Policy.Cfg]
 open Finset Filter Multiscale Multiscale.Shape
 open AdaptiveDFT.AdaptiveRootFreeDriver (scale)
 open Multiscale.InputsWeight (wsum gam gam_nonneg block_le wsum_append wsum_flatMap
@@ -487,12 +489,12 @@ theorem tree_sum_le (k : ℕ) (lv : ℕ → ℕ)
         gcongr
     _ = _ := by ring
 
-theorem FV_real (k : ℕ) :
-    (CountingLabels.FV k : ℝ) ≤ WidthPlan.W k * Policy.poly k ^ (2 * Policy.d k) * 2 ^ Policy.beta k := by
-  have h := CountingLabels.FV_le_nat k
-  have h3 := CountingLabels.three_pow_L_le k
-  have : CountingLabels.FV k ≤ WidthPlan.W k * Policy.poly k ^ (2 * Policy.d k) * 2 ^ Policy.beta k :=
-    h.trans (Nat.mul_le_mul_left _ h3)
+/-- `FV ≤ W · P^(3d) · 2^β` (from the survivor form `CountingLabels.FV_le_surv`; the factor
+`P^d` pays for the `(n₀+1)^d` types of the selector's survivor count). -/
+theorem FV_real (k : ℕ) (hk : SelectorCore.k₀ ≤ k) :
+    (CountingLabels.FV k : ℝ) ≤ WidthPlan.W k * Policy.poly k ^ (3 * Policy.d k) * 2 ^ Policy.beta k := by
+  have : CountingLabels.FV k ≤ WidthPlan.W k * Policy.poly k ^ (3 * Policy.d k) * 2 ^ Policy.beta k :=
+    CountingLabels.FV_le_surv k hk
   exact_mod_cast this
 
 /-- **`Inputs.weight_le`**, parametric in the counts: for any run and event counts with
@@ -506,7 +508,8 @@ theorem weight_le_gen (nO nE nI : ℕ → ℕ)
     (WidthPlan.groups k : ℝ) * ((Design.bankCalls (nO k) (nE k) (nI k) (srcC k) (edgeC k) (dstC k)).map
       fun u => scale u / scale k).sum ≤
       ((Policy.poly k : ℕ) : ℝ) ^ (9 * (Policy.d k + 1)) * (2 : ℝ) ^ Policy.beta k := by
-  filter_upwards [WidthPlan.eventually_f_pos, hRuns, hEv] with k hf hR hE
+  filter_upwards [WidthPlan.eventually_f_pos, hRuns, hEv,
+    Filter.eventually_ge_atTop SelectorCore.k₀] with k hf hR hE hk₀
   have hred := weight_norm_gen k _ _ _ hf hR hE
   change (WidthPlan.groups k : ℝ) * wsum k (Design.bankCalls (nO k) (nE k) (nI k) (srcC k) (edgeC k) (dstC k)) ≤ _
   set P : ℝ := ((Policy.poly k : ℕ) : ℝ)
@@ -520,15 +523,15 @@ theorem weight_le_gen (nO nE nI : ℕ → ℕ)
   have hTO : TO' k ≤ WidthPlan.W k * P ^ E * B2 := tree_sum_le k (lvlD k) (fun i hi => lvlD_le k i hi)
   have hFS : FS' k ≤ WidthPlan.W k * P ^ E * B2 := by
     unfold FS'
-    have h1 := FV_real k
+    have h1 := FV_real k hk₀
     have h2 := L_sqrt_le k
     have h0 : (0 : ℝ) ≤ CountingLabels.FV k := Nat.cast_nonneg _
     calc (CountingLabels.FV k : ℝ) * Real.sqrt (((2 * Policy.L k : ℕ) : ℝ) + 1)
-        ≤ (WidthPlan.W k * P ^ (2 * Policy.d k) * B2) * P :=
+        ≤ (WidthPlan.W k * P ^ (3 * Policy.d k) * B2) * P :=
           mul_le_mul h1 h2 (Real.sqrt_nonneg _) (by positivity)
-      _ = WidthPlan.W k * P ^ (2 * Policy.d k + 1) * B2 := by ring
+      _ = WidthPlan.W k * P ^ (3 * Policy.d k + 1) * B2 := by ring
       _ ≤ _ := by
-          have : P ^ (2 * Policy.d k + 1) ≤ P ^ E := pow_le_pow_right₀ hP1 (by omega)
+          have : P ^ (3 * Policy.d k + 1) ≤ P ^ E := pow_le_pow_right₀ hP1 (by omega)
           gcongr
   have hCH := aux_sqrt_le k
   have hsum : 60 / (WidthPlan.W k : ℝ) * (TI' k + TO' k + FS' k) ≤ 180 * P ^ E * B2 := by

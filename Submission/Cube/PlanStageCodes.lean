@@ -1,5 +1,6 @@
 import Submission.Cube.PlanPortFacts
 import Submission.Cube.PlanStageCodesTapes
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -28,6 +29,7 @@ Route (helper files `PlanStageCodes*.lean`):
 * Every size is below `U k = 12·W k ^ 3`, polynomial in `2^k` and in `small k` (Kit). -/
 
 namespace Cube.PlanStageCodes
+variable [Cube.Policy.Cfg]
 open Multiscale Multiscale.PlanStageCodes
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Multiscale.PlanCanList (ofList)

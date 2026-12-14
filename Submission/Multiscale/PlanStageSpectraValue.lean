@@ -172,7 +172,7 @@ include hr ho hb hd hF hf hk
 
 theorem maskTape_pack (u : Bits (Fin (S.ell σ))) :
     (maskTape S.L S.d (PlannerSpec.maskCode σ.D) (S.ell σ) rr oo bb dd kk ff F
-        (-((ChargedMask.P S.r S.p₀ σ.D : ℚ) : ℂ))).look (FlatLabelConvolutionRAM.pack _ u * 1 + 0) 0 =
+        (-((ChargedMask.Pw S.x σ.D : ℚ) : ℂ))).look (FlatLabelConvolutionRAM.pack _ u * 1 + 0) 0 =
       S.maskOf B σ u := by
   have hx := FlatLabelConvolutionRAM.pack_lt _ u
   simp only [Nat.mul_one, Nat.add_zero, maskTape, Tape.look_tab, hx, if_true, Shape.maskOf]
@@ -184,10 +184,10 @@ theorem maskTape_pack (u : Bits (Fin (S.ell σ))) :
 
 theorem spectrum_eq (l : ℕ) (hl : l < 2 ^ S.ell σ) :
     (iterLayers 1 (maskTape S.L S.d (PlannerSpec.maskCode σ.D) (S.ell σ) rr oo bb dd kk ff F
-        (-((ChargedMask.P S.r S.p₀ σ.D : ℚ) : ℂ))) (S.ell σ)).look l 0 =
+        (-((ChargedMask.Pw S.x σ.D : ℚ) : ℂ))) (S.ell σ)).look l 0 =
       walsh (S.maskOf B σ) (Shape.unpackLocal (S.ell σ) l) := by
   have hlen : (maskTape S.L S.d (PlannerSpec.maskCode σ.D) (S.ell σ) rr oo bb dd kk ff F
-      (-((ChargedMask.P S.r S.p₀ σ.D : ℚ) : ℂ))).len = 2 ^ S.ell σ * 1 := by rw [mul_one]; rfl
+      (-((ChargedMask.Pw S.x σ.D : ℚ) : ℂ))).len = 2 ^ S.ell σ * 1 := by rw [mul_one]; rfl
   have h := FlatLabelConvolutionRAM.flat_walsh (S.ell σ) 1 _ hlen 0 (by norm_num)
     (Shape.unpackLocal (S.ell σ) l)
   rw [pack_unpack _ _ hl, Nat.mul_one, Nat.add_zero] at h

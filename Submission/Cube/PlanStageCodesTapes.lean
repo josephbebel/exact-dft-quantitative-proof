@@ -1,4 +1,5 @@
 import Submission.Cube.PlanStageCodesKit
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -8,6 +9,7 @@ set_option maxHeartbeats 1000000
 Cube port of `Multiscale/PlanStageCodesTapes.lean` (credit to its authors). -/
 
 namespace Cube.PlanStageCodes
+variable [Cube.Policy.Cfg]
 open Multiscale Multiscale.PlanStageCodes
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Multiscale.PlanCanList (ofList ofList_look filter_dry)

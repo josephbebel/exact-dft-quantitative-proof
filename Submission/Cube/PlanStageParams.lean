@@ -1,4 +1,6 @@
 import Submission.Cube.PlannerSpec
+import Submission.Cube.PlannerGrain
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -9,57 +11,60 @@ set_option maxHeartbeats 1000000
 `Cube.PlannerSpec.stage_params`.
 
 Port of `Multiscale.PlanCanParams.dry` (credit to its authors; the generic combinators
-`logG`, `sqrtG`, `sumG`, `Budget`, `oddLG`, `blocksG`, `blockSizeG`, `prefixG`, `blockBitsG`,
-`capacityG`, `lin_of_eventually` are imported from there unchanged). Cube changes:
+`logG`, `sqrtG`, `sumG`, `Budget`, `prefix_eq`, `lin_of_eventually` are imported from there
+unchanged). Cube changes:
 * `z = ⌊u/2⌋ - 16⌊√u⌋` (`sqrtG`, as in `PlanEvents.policy_m_grain`);
-* the feasibility word tests `2L + z + 2 ≤ capacity` (`feasG`, the multiscale one has `2z`);
+* the policy is the exact-mass planner at `σ = 0` (`Cube.Policy`): the feasibility word and the
+  words `L`, `d`, `bits` come from `Cube.PlannerGrain` (bounded searches for `j` and `d`); the
+  ceiling logarithm `⌈log₂ 2m⌉` of the budget test is `z + 2` (`Policy.clog_two_m`);
+* the block tapes `blockSize L d`, `prefixSize L d` are computed from the words `L`, `d`
+  (`blockSizeW`, `prefixW`; all blocks have size `n₀`);
 * `R = slots = 2^m` and `reserve = m` (no binomial, no ceiling logarithm);
-* the linear budget bounds `beta_lin`, `labelBits_lin` from `Cube.WidthPlan.eventually_f_pos`. -/
+* the linear budget bounds `beta_lin` (from `Policy.beta_le_two_L`), `labelBits_lin` from
+  `Cube.WidthPlan.eventually_f_pos`. -/
 
 namespace Cube.PlanStageParams
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Filter Bench
 open Multiscale.PlanCanList (count_grain findD_grain)
-open Multiscale.PlanCanParams (grain_sub grain_lift logG sqrtG sumG pow_lin Budget oddLG
-  oddL_small blocksG blocks_small blockSizeG prefixG blockBitsG capacityG find?_getD_eq
-  lin_of_eventually beta_lt oddL_le bitsAt_le Out env)
-open Multiscale.Policy (oddL blocks blockBits capacity)
+open Multiscale.PlanCanParams (grain_sub grain_min grain_lift logG sqrtG sumG pow_lin Budget
+  find?_getD_eq lin_of_eventually Out env)
 open Cube.Policy (beta L d)
 open Cube.PlannerSpec (params blkN rN)
 noncomputable section
 
-/-! ## The cube feasibility word -/
+/-! ## The block words -/
 
-section Feas
+section Blocks
 universe U
-variable {ι : Type U} {b : Bench false ι} {S : ι → ℕ} {β : ι → ℕ}
+variable {ι : Type U} {b : Bench false ι} {S : ι → ℕ} {Lw dw j : ι → ℕ}
 
-/-- **Feasibility test** of the cube policy (copy of `PlanCanParams.feasG` with `z` for `2z`). -/
-theorem feasG {z : ι → ℕ} (hB : Budget b S β) (hz : b.Grain S z) :
-    ∃ pv : ι → ℕ, b.Grain S pv ∧ ∀ i, (1 ≤ oddL (β i) ∧
-      (∀ j < blocks (oddL (β i)), 1 ≤ blockBits (β i) j) ∧
-      2 * oddL (β i) + z i + 2 ≤ capacity (β i)) ↔ pv i ≠ 0 := by
-  have hL := oddLG hB
-  have hD := blocksG hB
-  have f1 := (Grain.wc 0).cmp hL
-  have hB' := hB.lift (fun i => blocks (oddL (β i)))
-  have j := chopG hD
-  have zb := (blockBitsG hB' j fun d => d.hj).cmp (Grain.wc 1)
-  have cnt := count_grain hD (blocks_small hB) (fun i j => decide (blockBits (β i) j = 0)) _ zb.dry
-    (fun d => by simp only [decide_eq_true_eq]; split_ifs <;> omega)
-  have f2 := cnt.cmp (Grain.wc 1)
-  have thr := (((Grain.wc 2).mul hL).add hz).add (Grain.wc 2)
-  have f3 := grain_sub (Grain.wc 1) ((capacityG hB).cmp thr)
-  refine ⟨_, (f1.mul f2).mul f3, fun i => ?_⟩
-  have e2 : (∀ j < blocks (oddL (β i)), 1 ≤ blockBits (β i) j) ↔
-      (List.range (blocks (oddL (β i)))).countP (fun j => decide (blockBits (β i) j = 0)) = 0 := by
-    rw [List.countP_eq_zero]
-    simp only [List.mem_range, decide_eq_true_eq]
-    exact ⟨fun h j hj => by have := h j hj; omega, fun h j hj => by have := h j hj; omega⟩
-  rw [e2]
-  simp only [mul_ne_zero_iff]
-  split_ifs <;> omega
+/-- `blockSize L d j` from the words `L`, `d`, `j`. -/
+theorem blockSizeW (hL : b.Grain S Lw) (hd : b.Grain S dw) (hj : b.Grain S j) :
+    b.Grain S fun i => Multiscale.Policy.blockSize (Lw i) (dw i) (j i) :=
+  (hL.div hd).add (hj.cmp (hL.residue hd))
 
-end Feas
+/-- `prefixSize L d j` from the words `L`, `d`, `j` (closed form `prefix_eq`). -/
+theorem prefixW (hL : b.Grain S Lw) (hd : b.Grain S dw) (hj : b.Grain S j) :
+    b.Grain S fun i => Multiscale.Policy.prefixSize (Lw i) (dw i) (j i) := by
+  have j1 := hj.add (Grain.wc 1)
+  exact ((j1.mul (hL.div hd)).add (grain_min j1 (hL.residue hd))).congr fun i =>
+    (Multiscale.PlanCanParams.prefix_eq _ _ _).symm
+
+end Blocks
+
+/-- The feasibility test of the policy with `⌈log₂ 2m⌉ = z + 2`. -/
+theorem feasible_iff (k β : ℕ) : Cube.Policy.Feasible k β ↔
+    (1 ≤ Selector.Planner.L Cube.Policy.S₀.P β ∧
+      (∀ j < Selector.Planner.d Cube.Policy.S₀.P β,
+        1 ≤ Selector.Planner.bits Cube.Policy.S₀.P β j) ∧
+      Cube.Policy.S₀.δd * (2 * Selector.Planner.L Cube.Policy.S₀.P β + (Cube.Policy.z k + 2)) +
+          8 * Cube.Policy.S₀.δn * β * Selector.Planner.L Cube.Policy.S₀.P β ≤
+        Cube.Policy.S₀.δd * Selector.Planner.logW Cube.Policy.S₀.P β) := by
+  have hc : Nat.clog 2 (2 * Cube.SelectorPolicy.m k) = Cube.Policy.z k + 2 :=
+    Cube.Policy.clog_two_m k
+  unfold Cube.Policy.Feasible Cube.SelectorPolicy.Feasible Selector.Planner.BudgetOK
+  rw [hc]
 
 /-! ## Linear bounds -/
 
@@ -78,11 +83,9 @@ theorem L_le_a (k : ℕ) : L k ≤ Cube.WidthPlan.a k + 1 := by
 
 theorem beta_lin : ∃ C, ∀ k, beta k < C * (k + 1) := by
   obtain ⟨C, hC⟩ := lin_of_eventually (fun k => beta k + 1) 7 (by
-    filter_upwards [Cube.WidthPlan.eventually_f_pos] with k hf
+    filter_upwards [Cube.WidthPlan.eventually_f_pos, Cube.Policy.beta_le_two_L] with k hf h3
     have h1 := (fold_bounds k hf).2
     have h2 := L_le_a k
-    have h3 := beta_lt (beta k)
-    change beta k < 2 * L k + 4 at h3
     omega)
   exact ⟨C, fun k => by have := hC k; omega⟩
 
@@ -115,7 +118,7 @@ theorem a_eq (k : ℕ) :
   congr 1
   exact Finset.sum_congr rfl fun p _ => by rw [rN_eq k p]
 
-theorem rN_le (k p : ℕ) : rN k p ≤ 2 * beta k := bitsAt_le _ _
+theorem rN_le (k p : ℕ) : rN k p ≤ 2 * beta k := Cube.Policy.bits_le _ _
 
 /-! ## The stage -/
 
@@ -150,39 +153,46 @@ theorem stage_params : env.Dry id Out params := by
   have hBs : Budget (env.scan fun k => C0 * (k + 1)) (fun e => id e.i) During.j :=
     ⟨chopG hnb, (hnbS.reindex During.i).mono fun e => e.hj.le,
       (hnbP.reindex During.i).mono fun e => Nat.pow_le_pow_right (by norm_num) e.hj.le⟩
-  obtain ⟨pv, hpv, hiff⟩ := feasG hBs (grain_lift (n := fun k => C0 * (k + 1)) hz)
+  obtain ⟨pv, hpv, hiff⟩ := Cube.PlannerGrain.feasG Cube.Policy.S₀ hBs
+    (grain_lift (n := fun k => C0 * (k + 1)) (hz.add (Grain.wc 2)))
   have hbeta : env.Grain id beta :=
     (findD_grain hnb hnbS (fun k j => decide (Cube.Policy.Feasible k j)) pv hpv.dry
-      (fun e => by rw [decide_eq_true_iff]; exact hiff e)).congr fun k =>
-      find?_getD_eq (Cube.Policy.feasible_exists k) _ (hC0 k)
+      (fun e => by rw [decide_eq_true_iff, feasible_iff]; exact hiff e)).congr fun k =>
+      (find?_getD_eq (Cube.Policy.feasible_exists k) _ (hC0 k)).trans (Cube.Policy.beta_eq_find k).symm
   have hB : Budget env id beta :=
     ⟨hbeta, hnbS.mono fun k => (hC0 k).le,
       hnbP.mono fun k => Nat.pow_le_pow_right (by norm_num) (hC0 k).le⟩
-  have hL : env.Grain id L := oddLG hB
-  have hLS : Small id L := oddL_small hB
-  have hd : env.Grain id d := blocksG hB
-  have hdS : Small id d := blocks_small hB
+  have hL : env.Grain id L := (Cube.PlannerGrain.LG Cube.Policy.S₀ hB).congr fun _ => rfl
+  have hLS : Small id L := Cube.PlannerGrain.L_small Cube.Policy.S₀ hB
+  have hd : env.Grain id d := (Cube.PlannerGrain.dG Cube.Policy.S₀ hB).congr fun _ => rfl
+  have hdS : Small id d := Cube.PlannerGrain.d_small Cube.Policy.S₀
   -- tapes over blocks
   have hBd := hB.lift d
   have jd := chopG hd
+  have hLd : (env.scan d).Grain (fun e => id e.i) fun e => L e.i := grain_lift hL
+  have hdd : (env.scan d).Grain (fun e => id e.i) fun e => d e.i := grain_lift hd
   have T1 := arrayG (t := w) hd hdS (fun k i => Multiscale.Policy.blockSize (L k) (d k) i)
-    (blockSizeG hBd jd).dry
+    (blockSizeW hLd hdd jd).dry
   have T2 := arrayG (t := w) hd hdS (fun k i => Multiscale.Policy.prefixSize (L k) (d k) i)
-    (prefixG hBd jd).dry
-  have T3 := arrayG (t := w) hd hdS (fun k i => Cube.Policy.bits k i) (blockBitsG hBd jd fun e => e.hj).dry
+    (prefixW hLd hdd jd).dry
+  have T3 := arrayG (t := w) hd hdS (fun k i => Cube.Policy.bits k i)
+    ((Cube.PlannerGrain.bitsG Cube.Policy.S₀ hBd jd fun e => e.hj).congr fun _ => rfl).dry
   -- tapes over positions
   have hBL := hB.lift L
   have jL := chopG hL
   have hdL : (env.scan L).Grain (fun e => id e.i) fun e => d e.i := grain_lift hd
+  have hLL : (env.scan L).Grain (fun e => id e.i) fun e => L e.i := grain_lift hL
   have hdLS : Small (fun e : During L => id e.i) fun e => d e.i := hdS.reindex During.i
-  have hBLd := hBL.lift fun e => d e.i
-  have pv' := (grain_lift (n := fun e : During L => d e.i) jL).cmp (prefixG hBLd (chopG hdL))
+  have pv' := (grain_lift (n := fun e : During L => d e.i) jL).cmp
+    (prefixW (grain_lift (n := fun e : During L => d e.i) hLL)
+      (grain_lift (n := fun e : During L => d e.i) hdL) (chopG hdL))
   have hblk : (env.scan L).Grain (fun e => id e.i) fun e => blkN e.i e.j :=
     findD_grain hdL hdLS (fun e i => decide (e.j < Multiscale.Policy.prefixSize (L e.i) (d e.i) i)) _
       pv'.dry (fun f => by simp only [Cube.Policy.L, Cube.Policy.d]; split_ifs with h <;> simp [h])
   have T4 := arrayG (t := w) hL hLS blkN hblk.dry
   have hr : (env.scan L).Grain (fun e => id e.i) fun e => rN e.i e.j :=
-    blockBitsG hBL hblk fun e => blkN_lt e.i e.j e.hj
+    (Cube.PlannerGrain.bitsG Cube.Policy.S₀ hBL hblk fun e => blkN_lt e.i e.j e.hj).congr
+      fun _ => rfl
   have T5 := arrayG (t := w) hL hLS rN hr.dry
   -- label width and auxiliary dimension
   have hlb : env.Grain id Cube.WidthPlan.labelBits :=
@@ -190,7 +200,7 @@ theorem stage_params : env.Dry id Out params := by
       fun k => by
         refine (sum_le_sum fun p _ => rN_le k p).trans ?_
         rw [sum_const, card_range, smul_eq_mul]
-        exact Nat.mul_le_mul_right _ (oddL_le _))).congr fun k => (labelBits_eq k).symm
+        exact Nat.mul_le_mul_right _ (Cube.Policy.L_le_beta k))).congr fun k => (labelBits_eq k).symm
   have hrS : Small (fun e : During L => id e.i) fun e => rN e.i e.j :=
     ((Small.const _ 2).mul (hB.small.reindex During.i)).mono fun e => rN_le _ _
   have h2r := Grain.twoPow hr hrS ((hBL.powc 2).mono fun e =>
@@ -201,7 +211,7 @@ theorem stage_params : env.Dry id Out params := by
         refine (sum_le_sum fun p _ => (Nat.sub_le _ _).trans
           (Nat.pow_le_pow_right (by norm_num) (rN_le k p))).trans ?_
         rw [sum_const, card_range, smul_eq_mul]
-        exact Nat.mul_le_mul_right _ (oddL_le _))).add (grain_sub hL (Grain.wc 1))).congr
+        exact Nat.mul_le_mul_right _ (Cube.Policy.L_le_beta k))).add (grain_sub hL (Grain.wc 1))).congr
       fun k => (a_eq k).symm
   obtain ⟨C1, hC1⟩ := labelBits_lin
   have hW : env.Grain id Cube.WidthPlan.W := Grain.twoPow hlb

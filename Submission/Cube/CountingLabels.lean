@@ -1,5 +1,7 @@
 import Submission.Cube.WidthPlan
 import Submission.Multiscale.FreeVolume
+import Submission.Multiscale.SurvivorCount
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -8,15 +10,18 @@ set_option maxHeartbeats 4000000
 
 Port of the concrete sections of `Multiscale/CountingLabels.lean` and `Multiscale/FreeVolume.lean`
 (credit to the authors of those files) to the cube shape `Cube.WidthPlan.shape k`, whose alphabet
-is the multiscale one at the cube `β` (`Cube.Policy.beta`). The generic lemmas (`sum_cnt`,
+is the one of the cube policy (`Cube.Policy.bits`, the exact-mass planner at `σ = 0`). The generic lemmas (`sum_cnt`,
 `prod_indep`, `cnt_local`, `level_length_eq`, `chargedGroups_length_sharp`, `freeVol_le`) are
 used unchanged. Results, with `P = poly k = L + 2β + 4` and `W = 2^labelBits`:
 * `level_sq_le`: `|level (i+1)|² · (Ab_i + 1) ≤ (W · P^(7(i+1)+1) · 2^β)²` (the weight form);
 * `level_le`: `|level ok j| ≤ W · P^(7d) · 17^L` for `j ≤ d` (the work form);
 * `NG_sq_m_le`: `|chargedGroups|² · m ≤ W²` (from the capacity test `W ≥ 2·4^L·m`);
-* `FV_le_nat`: `FV ≤ W · P^(2d) · 3^L` and `three_pow_L_le : 3^L ≤ 2^β`. -/
+* `FV_le_nat`: `FV ≤ W · P^(2d) · 3^L`;
+* `FV_le_nat_on`, `FV_le_of_surv`, `surv_sum_le_of_mass`: the survivor (σ > 0) forms, and
+  `NG_sq_m_le_band`: the charged-group count with the selector band. -/
 
 namespace Cube.CountingLabels
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.Binary Finset
 open Multiscale (Shape)
 open Multiscale.Shape (BState flags flag)
@@ -26,28 +31,40 @@ open Cube.Policy (beta L d)
 
 /-! ## Charged groups -/
 
-/-- `|chargedGroups|² · m ≤ W²`. -/
-theorem NG_sq_m_le (k : ℕ) : (shape k).chargedGroups.length ^ 2 * m k ≤ W k ^ 2 := by
-  have h1 := Multiscale.CountingLabels.chargedGroups_length_sharp (shape k)
-  have h2 := labelBits_ge k
+/-- **Band form.** If every set passing the charged test is in the band
+`2ω(J) ≤ labelBits + b` and the capacity covers the band (`2L + z + 1 + b ≤ labelBits`), then
+`|chargedGroups|² · m ≤ W²`. With the selector, `b` is the band `Policy.band`
+(`labelBits_band_ge`). -/
+theorem NG_sq_m_le_band (k b : ℕ)
+    (hok : ∀ J, (shape k).chargedOK J = true →
+      2 * Multiscale.ChargedMask.omega (shape k).r J ≤ (shape k).labelBits + b)
+    (hcap : 2 * L k + Policy.z k + 1 + b ≤ labelBits k) :
+    (shape k).chargedGroups.length ^ 2 * m k ≤ W k ^ 2 := by
+  have h1 := Multiscale.CountingLabels.chargedGroups_length_ok (shape k) b hok
   have hm : m k ≤ 2 ^ (Policy.z k + 1) := by
     unfold m Policy.m; rw [pow_succ]; have := Nat.one_le_two_pow (n := Policy.z k); omega
-  have h1 : (shape k).chargedGroups.length ≤ 2 ^ L k * 2 ^ ((shape k).labelBits / 2) := h1
+  have h1 : (shape k).chargedGroups.length ≤ 2 ^ L k * 2 ^ (((shape k).labelBits + b) / 2) := h1
   have hlb : labelBits k = (shape k).labelBits := rfl
-  have hhalf : 2 * ((shape k).labelBits / 2) ≤ (shape k).labelBits := Nat.mul_div_le _ _
+  have hhalf : 2 * (((shape k).labelBits + b) / 2) ≤ (shape k).labelBits + b := Nat.mul_div_le _ _
   unfold W
   calc (shape k).chargedGroups.length ^ 2 * m k
-      ≤ (2 ^ L k * 2 ^ ((shape k).labelBits / 2)) ^ 2 * 2 ^ (Policy.z k + 1) :=
+      ≤ (2 ^ L k * 2 ^ (((shape k).labelBits + b) / 2)) ^ 2 * 2 ^ (Policy.z k + 1) :=
         Nat.mul_le_mul (Nat.pow_le_pow_left h1 2) hm
-    _ = 2 ^ (2 * L k + Policy.z k + 1 + 2 * ((shape k).labelBits / 2)) := by
+    _ = 2 ^ (2 * L k + Policy.z k + 1 + 2 * (((shape k).labelBits + b) / 2)) := by
         rw [← pow_add, sq, ← pow_add, ← pow_add]; congr 1; ring
     _ ≤ 2 ^ (labelBits k + labelBits k) := Nat.pow_le_pow_right (by norm_num) (by omega)
     _ = (2 ^ labelBits k) ^ 2 := by rw [sq, ← pow_add]
 
+/-- `|chargedGroups|² · m ≤ W²` (charged test: the band word at `Policy.band`, paid by
+`Policy.capacity_band_ge`). -/
+theorem NG_sq_m_le (k : ℕ) : (shape k).chargedGroups.length ^ 2 * m k ≤ W k ^ 2 :=
+  NG_sq_m_le_band k (Policy.band k) (fun _ hJ => of_decide_eq_true hJ)
+    (by have := Policy.capacity_band_ge k; rw [labelBits_eq]; omega)
+
 /-! ## Concrete tree levels -/
 
 /-- Bank-size factor of block `j`: `|F_{j,s}| |Φ_{j,s}| ≤ 4^s · Bk j`. -/
-def Bk (k j : ℕ) : ℕ :=
+noncomputable def Bk (k j : ℕ) : ℕ :=
   (∑ p ∈ (shape k).block j, (shape k).r p + 2) * (((shape k).size j + 1) * (2 * (shape k).size j + 1) + 1)
 
 theorem bank_prod_le (k j s : ℕ) :
@@ -162,29 +179,21 @@ theorem prefix_eq (k i : ℕ) (hi : i < d k) :
 
 /-- The policy inequality `2^{r_i} 17^{2 S_i} ≤ 4^β 8^{2 S_i}`. -/
 theorem bitsAt_spec (k i : ℕ) (hi : i < d k) :
-    2 ^ Multiscale.Policy.blockBits (beta k) i * 17 ^ (2 * Multiscale.Policy.prefixSize (L k) (d k) i) ≤
+    2 ^ Policy.bits k i * 17 ^ (2 * Multiscale.Policy.prefixSize (L k) (d k) i) ≤
       2 ^ (2 * beta k) * 8 ^ (2 * Multiscale.Policy.prefixSize (L k) (d k) i) := by
-  have hr := (Policy.beta_feasible k).2.1 i hi
-  set S := Multiscale.Policy.prefixSize (L k) (d k) i
-  set x := 2 ^ (2 * beta k) * 8 ^ (2 * S) / 17 ^ (2 * S)
-  have hbb : Multiscale.Policy.blockBits (beta k) i = Nat.log 2 x := rfl
-  have hx : x ≠ 0 := by
-    intro h0; rw [hbb, h0, Nat.log_zero_right] at hr; omega
-  have h1 : 2 ^ Nat.log 2 x ≤ x := Nat.pow_log_le_self 2 hx
-  have h2 : x * 17 ^ (2 * S) ≤ 2 ^ (2 * beta k) * 8 ^ (2 * S) := Nat.div_mul_le_self _ _
-  rw [hbb]
-  exact (Nat.mul_le_mul_right _ h1).trans h2
+  rw [Policy.prefixSize_eq]
+  exact Policy.bits_spec k i hi
 
 theorem Ab_succ_le (k i : ℕ) :
     2 * (∑ p ∈ (shape k).block i, (2 ^ (shape k).r p - 1)) + 1 ≤
-      (2 * (shape k).size i + 1) * 2 ^ Multiscale.Policy.blockBits (beta k) i := by
+      (2 * (shape k).size i + 1) * 2 ^ Policy.bits k i := by
   rw [sum_congr rfl (fun p hp => by rw [r_of_block k i p hp]), sum_const, smul_eq_mul]
   change 2 * ((shape k).size i * _) + 1 ≤ _
-  have : 1 ≤ 2 ^ Multiscale.Policy.blockBits (beta k) i := Nat.one_le_two_pow
+  have : 1 ≤ 2 ^ Policy.bits k i := Nat.one_le_two_pow
   rw [Nat.mul_sub, mul_one,
-    show (2 * (shape k).size i + 1) * 2 ^ Multiscale.Policy.blockBits (beta k) i =
-      2 * ((shape k).size i * 2 ^ Multiscale.Policy.blockBits (beta k) i) +
-        2 ^ Multiscale.Policy.blockBits (beta k) i by ring]
+    show (2 * (shape k).size i + 1) * 2 ^ Policy.bits k i =
+      2 * ((shape k).size i * 2 ^ Policy.bits k i) +
+        2 ^ Policy.bits k i by ring]
   omega
 
 /-- `P = L + 2β + 4` (`Cube.Policy.poly`). -/
@@ -242,7 +251,7 @@ theorem level_sq_le (k i : ℕ) (hi : i < d k) (N : ℕ)
   have hn : 2 * (shape k).size i + 1 ≤ Pn k ^ 2 := by
     have := size_le_L k i; rw [Pn_eq, pow_two]; nlinarith
   set Ab1 := 2 * (∑ p ∈ (shape k).block i, (2 ^ (shape k).r p - 1)) + 1
-  set r := Multiscale.Policy.blockBits (beta k) i
+  set r := Policy.bits k i
   have hsq : (N * 8 ^ S) ^ 2 ≤ (W k * M * 17 ^ S) ^ 2 := Nat.pow_le_pow_left hN 2
   have key : N ^ 2 * Ab1 * 8 ^ (2 * S) ≤
       (W k * M) ^ 2 * (2 * (shape k).size i + 1) * 2 ^ (2 * beta k) * 8 ^ (2 * S) := by
@@ -372,18 +381,16 @@ theorem forms_le (k i s : ℕ) :
     _ ≤ 2 ^ s * (∑ p ∈ (shape k).block i, (shape k).r p + 2) := by nlinarith
     _ ≤ 2 ^ s * Pn k ^ 2 := Nat.mul_le_mul_left _ hP
 
-theorem three_pow_L_le (k : ℕ) : 3 ^ L k ≤ 2 ^ beta k := by
-  have h1 : L k ≤ Nat.log 3 (2 ^ beta k) := by
-    show Multiscale.Policy.oddL (beta k) ≤ _
-    unfold Multiscale.Policy.oddL; dsimp only; split_ifs <;> omega
-  exact (Nat.pow_le_pow_right (by norm_num) h1).trans
-    (Nat.pow_log_le_self 3 (by positivity))
-
 /-- The free volume of the cube plan: `Σ_σ 2^(ell σ) ≤ W · P^(2d) · 3^L`. -/
 noncomputable def FV (k : ℕ) : ℕ := Multiscale.InputsWeight.freeVol (banks k)
 
-theorem FV_le_nat (k : ℕ) : FV k ≤ W k * Pn k ^ (2 * d k) * 3 ^ L k := by
-  have h := Multiscale.FreeVolume.freeVol_le (banks k)
+/-- **Free volume over a filter.** If every realized key's difference set satisfies `G` (with
+the selector: the survivors), then `FV ≤ W · P^(2d) · Σ_{D ∈ G} 2^|D|`. -/
+theorem FV_le_nat_on (k : ℕ) (G : Finset (Fin (shape k).L) → Prop) [DecidablePred G]
+    (hG : ∀ σ ∈ (shape k).keyList (banks k), G σ.D) :
+    FV k ≤ W k * Pn k ^ (2 * d k) * ∑ D ∈ (univ : Finset (Finset (Fin (shape k).L))).filter G,
+      2 ^ D.card := by
+  have h := Multiscale.FreeVolume.freeVol_le_on (banks k) G hG
   have hD : ∀ D : Finset (Fin (shape k).L),
       ∏ i : Fin (shape k).d, ((banks k).forms i (D ∩ (shape k).block i).card).length ≤
         2 ^ D.card * Pn k ^ (2 * d k) := by
@@ -395,21 +402,126 @@ theorem FV_le_nat (k : ℕ) : FV k ≤ W k * Pn k ^ (2 * d k) * 3 ^ L k := by
           rw [prod_mul_distrib, prod_pow_eq_pow_sum, block_inter_sum, prod_const, card_univ,
             Fintype.card_fin, ← pow_mul]
           congr 2
-  have hsum : ∑ D : Finset (Fin (shape k).L), 2 ^ D.card = 3 ^ L k := by
-    have := Finset.sum_pow_mul_eq_add_pow (2 : ℕ) 1 (univ : Finset (Fin (shape k).L))
-    simp only [one_pow, mul_one, powerset_univ, card_univ, Fintype.card_fin] at this
-    rw [this]; rfl
   unfold FV
   calc Multiscale.InputsWeight.freeVol (banks k)
-      ≤ 2 ^ (shape k).labelBits * ∑ D : Finset (Fin (shape k).L),
+      ≤ 2 ^ (shape k).labelBits * ∑ D ∈ (univ : Finset (Finset (Fin (shape k).L))).filter G,
           ∏ i : Fin (shape k).d, ((banks k).forms i (D ∩ (shape k).block i).card).length := h
-    _ ≤ 2 ^ (shape k).labelBits * ∑ D : Finset (Fin (shape k).L), 2 ^ D.card * Pn k ^ (2 * d k) :=
+    _ ≤ 2 ^ (shape k).labelBits * ∑ D ∈ (univ : Finset (Finset (Fin (shape k).L))).filter G,
+          2 ^ D.card * Pn k ^ (2 * d k) :=
         Nat.mul_le_mul_left _ (sum_le_sum fun D _ => hD D)
-    _ = W k * Pn k ^ (2 * d k) * 3 ^ L k := by
-        rw [← sum_mul, hsum]; unfold W labelBits; ring
+    _ = W k * Pn k ^ (2 * d k) * ∑ D ∈ (univ : Finset (Finset (Fin (shape k).L))).filter G,
+          2 ^ D.card := by
+        rw [← sum_mul]; unfold W labelBits; ring
 
-theorem shape_d_le (k : ℕ) : (shape k).d ≤ (shape k).L := by
-  show max 1 (Nat.sqrt (L k)) ≤ L k
-  exact max_le (L_pos k) (Nat.sqrt_le_self _)
+theorem sum_two_pow_card (k : ℕ) : ∑ D : Finset (Fin (shape k).L), 2 ^ D.card = 3 ^ L k := by
+  have := Finset.sum_pow_mul_eq_add_pow (2 : ℕ) 1 (univ : Finset (Fin (shape k).L))
+  simp only [one_pow, mul_one, powerset_univ, card_univ, Fintype.card_fin] at this
+  rw [this]; rfl
+
+theorem FV_le_nat (k : ℕ) : FV k ≤ W k * Pn k ^ (2 * d k) * 3 ^ L k := by
+  have h := FV_le_nat_on k (fun _ => True) (fun _ _ => trivial)
+  rwa [filter_true_of_mem (fun _ _ => trivial), sum_two_pow_card] at h
+
+/-- **The σ-dependent free-volume step.** A survivor bound `Σ_{D ∈ G} 2^|D| ≤ P^d · 2^β` over a
+filter containing the realized keys gives `FV ≤ W · P^(3d) · 2^β`. -/
+theorem FV_le_of_surv (k : ℕ) (G : Finset (Fin (shape k).L) → Prop) [DecidablePred G]
+    (hG : ∀ σ ∈ (shape k).keyList (banks k), G σ.D)
+    (hS : ∑ D ∈ (univ : Finset (Finset (Fin (shape k).L))).filter G, 2 ^ D.card ≤
+      Pn k ^ d k * 2 ^ beta k) :
+    FV k ≤ W k * Pn k ^ (3 * d k) * 2 ^ beta k := by
+  refine (FV_le_nat_on k G hG).trans ?_
+  calc W k * Pn k ^ (2 * d k) * ∑ D ∈ (univ : Finset (Finset (Fin (shape k).L))).filter G,
+        2 ^ D.card
+      ≤ W k * Pn k ^ (2 * d k) * (Pn k ^ d k * 2 ^ beta k) := Nat.mul_le_mul_left _ hS
+    _ = W k * Pn k ^ (3 * d k) * 2 ^ beta k := by ring
+
+/-! ## Survivors by type (the `σ > 0` survivor bound) -/
+
+/-- The cube blocks all have `n₀` positions. -/
+theorem block_card_eq (k : ℕ) (i : Fin (shape k).d) : ((shape k).block i).card = Policy.n0 k := by
+  have h := size_eq k i i.isLt
+  rw [Policy.blockSize_eq] at h
+  exact h
+
+/-- **Survivor bound from the type masses.** If every type passing `G` has binomial mass
+`Π_i C(n₀,h_i) 2^(h_i) ≤ τ · 3^L` and the length test gives `3^L · τ ≤ 2^β`, then
+`Σ_{D : G(type D)} 2^|D| ≤ P^d · 2^β` (`(n₀+1)^d ≤ P^d`). With `τ = 2^(−σL)` the length
+test is `SelectorPolicy.three_pow_le_budget`. -/
+theorem surv_sum_le_of_mass (k : ℕ) (G : (Fin (shape k).d → ℕ) → Prop) [DecidablePred G]
+    {τ : ℝ} (hτ : 0 ≤ τ)
+    (hmass : ∀ h : Fin (shape k).d → ℕ, G h →
+      ((∏ i, ((Policy.n0 k).choose (h i) * 2 ^ (h i)) : ℕ) : ℝ) ≤ τ * 3 ^ L k)
+    (hlen : (3 : ℝ) ^ L k * τ ≤ 2 ^ beta k) :
+    ∑ D ∈ (univ : Finset (Finset (Fin (shape k).L))).filter (fun D => G ((shape k).dtype D)),
+      2 ^ D.card ≤ Pn k ^ d k * 2 ^ beta k := by
+  have hL : (shape k).d * Policy.n0 k = L k := by
+    have := Policy.sum_blockSize k
+    rw [Finset.sum_congr rfl fun j _ => Policy.blockSize_eq k j, sum_const, card_range,
+      smul_eq_mul] at this
+    exact this
+  have h := (shape k).survivor_count_le (block_card_eq k) G hτ (by rw [hL]; exact hmass)
+  rw [hL] at h
+  have hn : Policy.n0 k + 1 ≤ Pn k := by
+    have h1 : Policy.n0 k ≤ L k := by
+      have := Policy.sum_blockSize k
+      rw [Finset.sum_congr rfl fun j _ => Policy.blockSize_eq k j, sum_const, card_range,
+        smul_eq_mul] at this
+      have hd := d_pos k
+      nlinarith
+    rw [Pn_eq]; omega
+  have hP : (((Policy.n0 k + 1 : ℕ) : ℝ)) ^ (shape k).d ≤ (Pn k : ℝ) ^ d k := by
+    have : (((Policy.n0 k + 1 : ℕ) : ℝ)) ≤ (Pn k : ℝ) := by exact_mod_cast hn
+    exact pow_le_pow_left₀ (by positivity) this _
+  have hR : ((∑ D ∈ (univ : Finset (Finset (Fin (shape k).L))).filter
+      (fun D => G ((shape k).dtype D)), 2 ^ D.card : ℕ) : ℝ) ≤ (Pn k : ℝ) ^ d k * 2 ^ beta k :=
+    h.trans (mul_le_mul hP hlen (by positivity) (by positivity))
+  exact_mod_cast hR
+
+theorem shape_d_le (k : ℕ) : (shape k).d ≤ (shape k).L := Policy.d_le_L k
+
+/-! ## The survivor bound of the policy -/
+
+/-- From the threshold `k₀` on, the shape keeps exactly the sets whose block type is not heavy. -/
+theorem filter_surv_eq (k : ℕ) (hk : SelectorCore.k₀ ≤ k) :
+    (univ : Finset (Finset (Fin (shape k).L))).filter (fun D => (shape k).surv D = true) =
+      univ.filter fun D => ¬ Selector.SurvivorTest.Heavy Policy.S₀.P.θn Policy.S₀.P.θd
+        (Policy.n0 k) ((shape k).dtype D) := by
+  refine Finset.filter_congr fun D _ => ?_
+  rw [WidthPlan.surv_eq, if_pos hk]
+  simp
+
+/-- **The survivor bound at the policy's length shift** `σ = θn/θd` (from `k₀` on): a light type
+has mass `≤ 2^(−σL)·3^L` (`SurvivorTest.light_mass`), and the planner's length test gives
+`3^L·2^(−σL) ≤ 2^β` (`SelectorPolicy.three_pow_le_budget`). -/
+theorem surv_sum_le (k : ℕ) (hk : SelectorCore.k₀ ≤ k) :
+    ∑ D ∈ (univ : Finset (Finset (Fin (shape k).L))).filter (fun D => (shape k).surv D = true),
+      2 ^ D.card ≤ Pn k ^ d k * 2 ^ beta k := by
+  classical
+  rw [filter_surv_eq k hk]
+  set τ : ℝ := (2 : ℝ) ^ (-((Policy.S₀.P.θn : ℝ) / Policy.S₀.P.θd * L k)) with hτ
+  refine surv_sum_le_of_mass k (fun h => ¬ Selector.SurvivorTest.Heavy Policy.S₀.P.θn
+    Policy.S₀.P.θd (Policy.n0 k) h) (τ := τ) (by positivity) (fun h hG => ?_) ?_
+  · by_cases hh : ∀ i, h i ≤ Policy.n0 k
+    · have := Selector.SurvivorTest.light_mass Policy.S₀.P.θn Policy.S₀.P.θd (Policy.n0 k)
+        Policy.S₀.P.hθd h hh hG
+      have hL : ((shape k).d * Policy.n0 k : ℕ) = L k := (Policy.L_eq k).symm
+      rw [hL] at this
+      exact this
+    · push_neg at hh
+      obtain ⟨i, hi⟩ := hh
+      have h0 : (∏ i, ((Policy.n0 k).choose (h i) * 2 ^ (h i)) : ℕ) = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ i) (by rw [Nat.choose_eq_zero_of_lt hi, zero_mul])
+      rw [h0, Nat.cast_zero]
+      positivity
+  · have h := SelectorPolicy.three_pow_le_budget Policy.S₀ k
+    rw [Real.rpow_natCast] at h
+    exact h
+
+/-- `FV ≤ W · P^(3d) · 2^β` from the threshold `k₀` on (the realized keys survive,
+`Multiscale.Shape.mem_keyList_surv`). -/
+theorem FV_le_surv (k : ℕ) (hk : SelectorCore.k₀ ≤ k) :
+    FV k ≤ W k * Pn k ^ (3 * d k) * 2 ^ beta k :=
+  FV_le_of_surv k (fun D => (shape k).surv D = true)
+    (fun σ hσ => Multiscale.Shape.mem_keyList_surv (banks k) σ hσ) (surv_sum_le k hk)
 
 end Cube.CountingLabels

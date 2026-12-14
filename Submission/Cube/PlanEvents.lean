@@ -1,5 +1,6 @@
 import Submission.Cube.PlanEventsRAM
 import Submission.Cube.Policy
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -27,6 +28,7 @@ Statements (size measure `2^m`, so the cost is `2^{O(m)}`):
   `small_dom`-style domination needs. -/
 
 namespace Cube.PlanEvents
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset
 open Multiscale.PlanCanParams (grain_sub logG sqrtG pow_lin u_le)
 open Bench

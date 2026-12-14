@@ -135,22 +135,6 @@ theorem chosen_sum_even (r : Fin L → ℕ) (p₀ : Fin L) (D : Finset (Fin L)) 
     · intro U _; exact (chi_compl_even U D hD).symm
   rw [← hsplit, hbij, chosen, two_mul]
 
-/-- On even differing sets the charged mask is the label identity. -/
-theorem P_even (r : Fin L → ℕ) (p₀ : Fin L) (D : Finset (Fin L)) (hD : Even D.card) :
-    P r p₀ D = if D = ∅ then 1 else 0 := by
-  have hL : 0 < L := Fin.pos p₀
-  have h2 := chosen_sum_even r p₀ D hD
-  rw [chi_sum_univ] at h2
-  unfold P
-  have hpow : (2 : ℚ) ^ L = 2 * 2 ^ (L - 1) := by
-    rw [← pow_succ']; congr 1; omega
-  split_ifs at h2 ⊢ with hDe
-  · have hs : ∑ U ∈ chosen r p₀, chi U D = 2 ^ (L - 1) := by
-      rw [hpow] at h2; linarith
-    rw [hs, ← mul_pow]; norm_num
-  · have hs : ∑ U ∈ chosen r p₀, chi U D = 0 := by linarith
-    rw [hs, mul_zero]
-
 /-! ## Expansion into equality rectangles -/
 
 /-- `χ_U` at the differing set of a pair, as a product of `2[equal]-1`. -/
@@ -192,14 +176,159 @@ theorem P_expand (r : Fin L → ℕ) (p₀ : Fin L) (D : Finset (Fin L)) :
   · intro U J
     simp [mem_powerset]
 
+/-! ## Weighted masks
+
+A weight `x` on position sets gives the mask `Pw x D = 2^(1-L) ∑_U x(U) χ_U(D)`.
+When `x(U) + x(Uᶜ) = 1` it is the label identity on even sets, and its
+equality-monomial coefficients vanish off the sets below some `U` with
+`x U ≠ 0`. The lighter-half mask above is the instance `x = ind r p₀`. -/
+
+/-- Each complementary pair carries total weight one. -/
+def Complementary (x : Finset (Fin L) → ℚ) : Prop := ∀ U, x U + x Uᶜ = 1
+
+/-- The weighted mask. -/
+def Pw (x : Finset (Fin L) → ℚ) (D : Finset (Fin L)) : ℚ :=
+  (2 : ℚ)⁻¹ ^ (L - 1) * ∑ U : Finset (Fin L), x U * chi U D
+
+/-- The coefficient of the equality monomial on `J` in the weighted mask. -/
+def coeffw (x : Finset (Fin L) → ℚ) (J : Finset (Fin L)) : ℚ :=
+  (2 : ℚ)⁻¹ ^ (L - 1) * ∑ U ∈ (univ : Finset (Finset (Fin L))).filter (fun U => J ⊆ U),
+    x U * ((2 : ℚ) ^ J.card * (-1) ^ (U.card - J.card))
+
+/-- On even differing sets a complementary weighted mask is the label identity. -/
+theorem Pw_even (hL : 0 < L) {x : Finset (Fin L) → ℚ} (hx : Complementary x)
+    (D : Finset (Fin L)) (hD : Even D.card) :
+    Pw x D = if D = ∅ then 1 else 0 := by
+  have hc : ∑ U : Finset (Fin L), x Uᶜ * chi U D = ∑ U : Finset (Fin L), x U * chi U D :=
+    Fintype.sum_bijective compl compl_involutive.bijective _ _
+      fun U => by rw [chi_compl_even U D hD]
+  have h2 : 2 * ∑ U : Finset (Fin L), x U * chi U D = ∑ U : Finset (Fin L), chi U D := by
+    rw [two_mul]
+    nth_rewrite 2 [← hc]
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun U _ => ?_
+    rw [← add_mul, hx U, one_mul]
+  rw [chi_sum_univ] at h2
+  unfold Pw
+  have hpow : (2 : ℚ) ^ L = 2 * 2 ^ (L - 1) := by
+    rw [← pow_succ']; congr 1; omega
+  split_ifs at h2 ⊢ with hDe
+  · have hs : ∑ U : Finset (Fin L), x U * chi U D = 2 ^ (L - 1) := by
+      rw [hpow] at h2; linarith
+    rw [hs, ← mul_pow]; norm_num
+  · have hs : ∑ U : Finset (Fin L), x U * chi U D = 0 := by linarith
+    rw [hs, mul_zero]
+
+/-- The weighted mask is the weighted sum of equality indicators. -/
+theorem Pw_expand (x : Finset (Fin L) → ℚ) (D : Finset (Fin L)) :
+    Pw x D = ∑ J : Finset (Fin L), coeffw x J * (if Disjoint J D then 1 else 0) := by
+  unfold Pw coeffw
+  simp_rw [chi_expand, mul_sum, sum_mul]
+  rw [sum_comm' (t' := univ)
+    (s' := fun J => (univ : Finset (Finset (Fin L))).filter (fun U => J ⊆ U))]
+  · apply sum_congr rfl; intro J _; apply sum_congr rfl; intro U _; ring
+  · intro U J
+    simp [mem_powerset]
+
+/-- A nonzero coefficient on `J` needs a weighted set above `J`. -/
+theorem coeffw_ne_zero {x : Finset (Fin L) → ℚ} {J : Finset (Fin L)} (h : coeffw x J ≠ 0) :
+    ∃ U, J ⊆ U ∧ x U ≠ 0 := by
+  unfold coeffw at h
+  obtain ⟨U, hU, hne⟩ := exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul h)
+  simp only [mem_filter, mem_univ, true_and] at hU
+  exact ⟨U, hU, left_ne_zero_of_mul hne⟩
+
+/-- Band support: if every weighted set has `2ω(U) ≤ ω(univ) + b`, so does every
+set with a nonzero coefficient. -/
+theorem coeffw_band (r : Fin L → ℕ) (b : ℕ) {x : Finset (Fin L) → ℚ}
+    (hx : ∀ U, x U ≠ 0 → 2 * omega r U ≤ omega r univ + b) {J : Finset (Fin L)}
+    (h : coeffw x J ≠ 0) : 2 * omega r J ≤ omega r univ + b := by
+  obtain ⟨U, hJU, hU⟩ := coeffw_ne_zero h
+  have hmono : omega r J ≤ omega r U := sum_le_sum_of_subset hJU
+  have := hx U hU
+  omega
+
+/-! ## The lighter-half weight -/
+
+/-- The weight of the lighter-half mask: the indicator of the chosen sets. -/
+def ind (r : Fin L → ℕ) (p₀ : Fin L) (U : Finset (Fin L)) : ℚ :=
+  if Chosen r p₀ U then 1 else 0
+
+theorem ind_compl (r : Fin L → ℕ) (p₀ : Fin L) : Complementary (ind r p₀) := fun U => by
+  unfold ind
+  by_cases h : Chosen r p₀ U
+  · rw [if_pos h, if_neg ((chosen_compl r p₀ U).not.mpr (not_not.mpr h))]; norm_num
+  · rw [if_neg h, if_pos ((chosen_compl r p₀ U).mpr h)]; norm_num
+
+theorem ind_support (r : Fin L → ℕ) (p₀ : Fin L) (U : Finset (Fin L)) (h : ind r p₀ U ≠ 0) :
+    2 * omega r U ≤ omega r univ + 0 := by
+  unfold ind at h
+  split_ifs at h with hc
+  · unfold Chosen at hc; omega
+  · exact absurd rfl h
+
+theorem Pw_ind (r : Fin L → ℕ) (p₀ : Fin L) (D : Finset (Fin L)) :
+    Pw (ind r p₀) D = P r p₀ D := by
+  unfold Pw P chosen ind
+  rw [sum_filter]
+  refine congrArg _ (sum_congr rfl fun U _ => ?_)
+  split_ifs <;> simp
+
+theorem coeffw_ind (r : Fin L → ℕ) (p₀ : Fin L) (J : Finset (Fin L)) :
+    coeffw (ind r p₀) J = coeff r p₀ J := by
+  unfold coeffw coeff chosen ind
+  rw [filter_filter, sum_filter, sum_filter]
+  refine congrArg _ (sum_congr rfl fun U _ => ?_)
+  by_cases h1 : J ⊆ U <;> by_cases h2 : Chosen r p₀ U <;> simp [h1, h2]
+
+/-- On even differing sets the charged mask is the label identity. -/
+theorem P_even (r : Fin L → ℕ) (p₀ : Fin L) (D : Finset (Fin L)) (hD : Even D.card) :
+    P r p₀ D = if D = ∅ then 1 else 0 := by
+  rw [← Pw_ind]
+  exact Pw_even (Fin.pos p₀) (ind_compl r p₀) D hD
+
 /-- Only light position sets carry a nonzero coefficient. -/
 theorem coeff_support (r : Fin L → ℕ) (p₀ : Fin L) (J : Finset (Fin L))
     (h : coeff r p₀ J ≠ 0) : 2 * omega r J ≤ omega r univ := by
-  unfold coeff at h
-  obtain ⟨U, hU, _⟩ := exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul h)
-  simp only [chosen, mem_filter, mem_univ, true_and] at hU
-  obtain ⟨hc, hJU⟩ := hU
-  have hmono : omega r J ≤ omega r U := sum_le_sum_of_subset hJU
-  rcases hc with hc | ⟨hc, _⟩ <;> omega
+  rw [← coeffw_ind] at h
+  exact coeffw_band r 0 (ind_support r p₀) h
+
+/-! ## The lighter-half weight with split ties
+
+The base weight of the selector (`x₀`): `1` on the strictly lighter member of each complementary
+pair, `½` on both members of a tied pair, `0` on the heavier member. Unlike `ind`, it depends on
+`U` only through its weight `ω(U)`, hence only through its block type when `r` is constant on
+blocks. -/
+
+/-- Twice the split-tie weight, as a word: `2·[2ω < Ω] + [2ω = Ω]`. -/
+def half2 (r : Fin L → ℕ) (U : Finset (Fin L)) : ℕ :=
+  (if 2 * omega r U < omega r univ then 2 else 0) + (if 2 * omega r U = omega r univ then 1 else 0)
+
+/-- The split-tie lighter-half weight. -/
+def half (r : Fin L → ℕ) (U : Finset (Fin L)) : ℚ := (half2 r U : ℚ) / 2
+
+theorem half2_le (r : Fin L → ℕ) (U : Finset (Fin L)) : half2 r U ≤ 2 := by
+  unfold half2; split_ifs <;> omega
+
+theorem half_compl (r : Fin L → ℕ) : Complementary (half r) := fun U => by
+  have h := omega_compl r U
+  unfold half half2
+  by_cases h1 : 2 * omega r U < omega r univ
+  · rw [if_pos h1, if_neg (by omega), if_neg (by omega), if_neg (by omega)]; norm_num
+  · by_cases h2 : 2 * omega r U = omega r univ
+    · rw [if_neg h1, if_pos h2, if_neg (by omega), if_pos (by omega)]; norm_num
+    · rw [if_neg h1, if_neg h2, if_pos (by omega), if_neg (by omega)]; norm_num
+
+theorem half_support (r : Fin L → ℕ) (U : Finset (Fin L)) (h : half r U ≠ 0) :
+    2 * omega r U ≤ omega r univ + 0 := by
+  unfold half half2 at h
+  by_contra hc
+  rw [if_neg (by omega), if_neg (by omega)] at h
+  simp at h
+
+/-- Charged sets of the split-tie weight are light. -/
+theorem coeffw_half_support (r : Fin L → ℕ) (J : Finset (Fin L)) (h : coeffw (half r) J ≠ 0) :
+    2 * omega r J ≤ omega r univ + 0 :=
+  coeffw_band r 0 (half_support r) h
 
 end Multiscale.ChargedMask

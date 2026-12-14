@@ -1,5 +1,6 @@
 import Submission.Multiscale.PlanStageCodesRAM
 import Submission.Cube.PlanPortFacts
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -22,6 +23,7 @@ Every object of the `codes` stage as a function of the width `k` and of numbers 
 * size bounds, all below `W k ^ 2`. -/
 
 namespace Cube.PlanStageCodes
+variable [Cube.Policy.Cfg]
 open Multiscale Multiscale.PlanStageCodes
 open OAI.PowerSaving OAI.PowerSaving.Binary Finset
 open Multiscale.PlanCanList (ofList)

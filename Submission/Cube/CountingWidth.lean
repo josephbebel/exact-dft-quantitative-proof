@@ -2,6 +2,7 @@ import Submission.Cube.CountingRuns
 import Submission.Cube.EdgeRAMContracts
 import Submission.Cube.WidthPlan
 import Submission.Multiscale.InputsWidth
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -17,6 +18,7 @@ an appended copy of the sentinels. (The generic lemmas follow
 `Multiscale.InputsWidth.boundaryCallbacks_le`: credit to its authors.) -/
 
 namespace Cube.Counting
+variable [Cube.Policy.Cfg]
 open Finset Multiscale Multiscale.Shape
 noncomputable section
 

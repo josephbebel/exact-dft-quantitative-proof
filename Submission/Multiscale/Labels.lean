@@ -31,6 +31,24 @@ structure Shape where
   d : ℕ
   blk_lt : ∀ p, blk p < d
   p₀ : Fin L
+  /-- Weight of the charged mask `2^(1-L) ∑_U x(U) χ_U`; by default the lighter
+  half of each complementary pair (`ChargedMask.ind`). -/
+  x : Finset (Fin L) → ℚ := ChargedMask.ind r p₀
+  /-- Complementary pairs carry total weight one, so `charged + freeTarget = δ`. -/
+  x_compl : ChargedMask.Complementary x := by exact Multiscale.ChargedMask.ind_compl _ _
+  /-- Survivor test on difference sets: the free rectangles run only on odd sets that
+  survive (by default every set survives). -/
+  surv : Finset (Fin L) → Bool := fun _ => true
+  /-- The weight cancels every odd non-survivor, so dropping those pairs from the free
+  plan loses nothing. -/
+  surv_cancel : ∀ D : Finset (Fin L), Odd D.card → surv D = false → ChargedMask.Pw x D = 0 := by
+    intro _ _ h; exact absurd h (by decide)
+  /-- Word test for the charged position sets: it must keep every set with a nonzero
+  coefficient (by default exactly those). A weight computed on scalar registers cannot be
+  tested for zero, so the machine uses a band test instead. -/
+  chargedOK : Finset (Fin L) → Bool := fun J => decide (ChargedMask.coeffw x J ≠ 0)
+  chargedOK_spec : ∀ J : Finset (Fin L), ChargedMask.coeffw x J ≠ 0 → chargedOK J = true := by
+    intro _ h; exact decide_eq_true h
 
 namespace Shape
 variable (S : Shape)
@@ -40,6 +58,22 @@ abbrev Label := ∀ p : Fin S.L, S.Letter p
 
 def block (i : ℕ) : Finset (Fin S.L) := univ.filter fun p => S.blk p = i
 def size (i : ℕ) : ℕ := (S.block i).card
+
+/-- A difference set is live for the free plan: odd and surviving. -/
+def Live (D : Finset (Fin S.L)) : Prop := Odd D.card ∧ S.surv D = true
+
+theorem Live.odd {D : Finset (Fin S.L)} (h : S.Live D) : Odd D.card := h.1
+
+theorem Live.surv {D : Finset (Fin S.L)} (h : S.Live D) : S.surv D = true := h.2
+
+/-- With every set surviving (the default), live means odd. -/
+theorem live_iff_of_surv (h : ∀ D, S.surv D = true) (D : Finset (Fin S.L)) :
+    S.Live D ↔ Odd D.card := ⟨fun hl => hl.1, fun ho => ⟨ho, h D⟩⟩
+
+/-- An odd set that is not live carries zero charged weight. -/
+theorem Pw_of_not_live {D : Finset (Fin S.L)} (ho : Odd D.card) (hl : ¬ S.Live D) :
+    ChargedMask.Pw S.x D = 0 :=
+  S.surv_cancel D ho (by simpa [Live, ho] using hl)
 
 /-- Positions where two labels differ. -/
 def diff (v w : S.Label) : Finset (Fin S.L) := univ.filter fun p => v p ≠ w p
@@ -59,11 +93,11 @@ theorem diff_eq_empty {v w : S.Label} : S.diff v w = ∅ ↔ v = w := by
   · rintro rfl; exact S.diff_self v
 
 /-- The charged coefficient of an ordered pair. -/
-def charged (v w : S.Label) : ℚ := ChargedMask.P S.r S.p₀ (S.diff v w)
+def charged (v w : S.Label) : ℚ := ChargedMask.Pw S.x (S.diff v w)
 
 /-- The free correction that the free rectangles must realize. -/
 def freeTarget (v w : S.Label) : ℚ :=
-  if Odd (S.diff v w).card then -ChargedMask.P S.r S.p₀ (S.diff v w) else 0
+  if Odd (S.diff v w).card then -ChargedMask.Pw S.x (S.diff v w) else 0
 
 /-- Charged mask plus free correction is the label identity. -/
 theorem identity (v w : S.Label) :
@@ -74,7 +108,8 @@ theorem identity (v w : S.Label) :
     have hne : v ≠ w := by
       rintro rfl; rw [S.diff_self] at ho; simp at ho
     rw [if_neg hne]
-  · rw [if_neg ho, add_zero, ChargedMask.P_even _ _ _ (Nat.not_odd_iff_even.mp ho)]
+  · rw [if_neg ho, add_zero,
+      ChargedMask.Pw_even (Fin.pos S.p₀) S.x_compl _ (Nat.not_odd_iff_even.mp ho)]
     simp only [S.diff_eq_empty]
 
 /-! ## Equality rectangles of the charged mask -/
@@ -94,9 +129,9 @@ theorem agree_iff (J : Finset (Fin S.L)) (v w : S.Label) :
 /-- The charged coefficient is a weighted sum of equality indicators. -/
 theorem charged_expand (v w : S.Label) :
     S.charged v w = ∑ J : Finset (Fin S.L),
-      ChargedMask.coeff S.r S.p₀ J * (if S.Agree J v w then 1 else 0) := by
+      ChargedMask.coeffw S.x J * (if S.Agree J v w then 1 else 0) := by
   unfold charged
-  rw [ChargedMask.P_expand]
+  rw [ChargedMask.Pw_expand]
   apply sum_congr rfl
   intro J _
   simp only [S.agree_iff]

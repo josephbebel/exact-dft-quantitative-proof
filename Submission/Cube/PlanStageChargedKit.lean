@@ -1,5 +1,6 @@
 import Submission.Cube.PlanStageChargedMath
 import Submission.Multiscale.PlanStageSpectraGrain
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -16,6 +17,7 @@ so `2^((a+1)·f)` needs only `(a+1)·f ≤ k`.
 Cube port of `Multiscale/PlanStageChargedKit.lean` (credit to its authors). The generic `cpowG`/`cpowInvG` are copied with the rest; the words are derived with the cube codes kit `Cube.PlanStageCodes`. -/
 
 namespace Cube.PlanStageCharged
+variable [Cube.Policy.Cfg]
 open Multiscale
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Cube.PlannerSpec (b1 small smallExp)

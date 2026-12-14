@@ -10,6 +10,9 @@ import Submission.Cube.PlanStageLabels
 import Submission.Cube.BankInst
 import Submission.Cube.CountingBank
 import Submission.Cube.PlanAssemble
+import Submission.Cube.PolicyZero
+
+set_option linter.unusedSectionVars false
 
 /-!
 # The 2.2076 cube: final wiring
@@ -23,6 +26,7 @@ passed as a hypothesis until it is proved.
 open Filter OAI.PowerSaving OAI.PowerSaving.RAM
 
 namespace Cube.Final
+variable [Cube.Policy.Cfg]
 
 open Cube.PlannerSpec
 
@@ -63,6 +67,9 @@ end Cube.Final
 
 namespace Cube.Final
 
+section CfgSection
+variable [Cube.Policy.Cfg]
+
 open Cube.PlannerSpec
 
 /-- The bank fields: the concrete bank (`BankInst`) with the counting bounds (`Counting*`). -/
@@ -70,28 +77,42 @@ noncomputable def bankFields : BankFields :=
   Cube.BankInst.mkBankFields 2 Cube.Counting.bb_width_le 10 Cube.Counting.bb_weight_le
     (132 * 3000 + 124000000) 10 Cube.Counting.bb_bank_work_le
 
-/-- The race statement at `cubeUpper`, given the assembly stage. -/
-theorem race_bound_of (hA : b13.Dry small Prep target) :
+/-- The race statement at every coefficient above `cubeC`, given the assembly stage. -/
+theorem race_bound_of (hA : b13.Dry small Prep target) (q : ℝ) (hq : Cube.Numerics.cubeC < q) :
     ∃ order solve W, DFTProgram order solve W ∧
       (fun n : ℕ => (W n : ℝ)) =O[atTop]
         (fun n : ℕ => (n : ℝ) * Real.sqrt (Real.log (n : ℝ)) *
-          Real.exp (((9409002501120211902568056984452382989669 : ℝ) /
-            4262110802794192620739628339405243827532) *
-              Real.sqrt (Real.log (Real.log (n : ℝ))))) :=
-  Cube.TopLevel.race_bound_cube (toInputs (stages_of hA) bankFields)
+          Real.exp (q * Real.sqrt (Real.log (Real.log (n : ℝ))))) :=
+  Cube.TopLevel.race_bound_cube_of (toInputs (stages_of hA) bankFields) q hq
+
+/-- **The race statement of the configured policy** at every coefficient above its `cubeC`. -/
+theorem race_bound_cfg (q : ℝ) (hq : Cube.Numerics.cubeC < q) :
+    ∃ order solve W, DFTProgram order solve W ∧
+      (fun n : ℕ => (W n : ℝ)) =O[atTop]
+        (fun n : ℕ => (n : ℝ) * Real.sqrt (Real.log (n : ℝ)) *
+          Real.exp (q * Real.sqrt (Real.log (Real.log (n : ℝ))))) :=
+  race_bound_of Cube.PlanAssemble.stage_assemble' q hq
+
+end CfgSection
 
 end Cube.Final
 
 namespace Cube.Final
 
-/-- **The 2.2076 race statement**, unconditional. -/
+/-- **The 2.2076 race statement**, unconditional (the configuration `cfgZero`, length shift `0`,
+at `cubeUpper`). -/
 theorem race_bound :
     ∃ order solve W, DFTProgram order solve W ∧
       (fun n : ℕ => (W n : ℝ)) =O[atTop]
         (fun n : ℕ => (n : ℝ) * Real.sqrt (Real.log (n : ℝ)) *
           Real.exp (((9409002501120211902568056984452382989669 : ℝ) /
             4262110802794192620739628339405243827532) *
-              Real.sqrt (Real.log (Real.log (n : ℝ))))) :=
-  race_bound_of Cube.PlanAssemble.stage_assemble'
+              Real.sqrt (Real.log (Real.log (n : ℝ))))) := by
+  have hq : ((Cube.PolicyZero.cubeUpper : ℚ) : ℝ) = (9409002501120211902568056984452382989669 : ℝ) /
+      4262110802794192620739628339405243827532 := by
+    unfold Cube.PolicyZero.cubeUpper; push_cast; ring
+  have hlt := Cube.PolicyZero.cubeC_lt_cubeUpper
+  rw [hq] at hlt
+  exact @race_bound_cfg Cube.PolicyZero.cfgZero _ hlt
 
 end Cube.Final

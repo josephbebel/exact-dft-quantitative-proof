@@ -1,4 +1,5 @@
 import Submission.Cube.PlanStageCodesLists
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -12,6 +13,7 @@ Every word of the stage (`rL`, `blkL`, `offL`, `dig`, `pdot`, `eqN`, `formF`, `f
 `U k = 12·W k ^ 3`, which is polynomial both in `2^k` (`U_size`) and in `small k` (`U_small`). -/
 
 namespace Cube.PlanStageCodes
+variable [Cube.Policy.Cfg]
 open Multiscale Multiscale.PlanStageCodes
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Multiscale.PlanCanList (ofList)
@@ -46,7 +48,7 @@ theorem L1_le_W (k : ℕ) : Policy.L k + 1 ≤ WidthPlan.W k :=
   (Nat.lt_two_pow_self).trans_le (two_pow_L_le_W k)
 
 theorem d_le_U (k : ℕ) : Policy.d k ≤ U k :=
-  (Multiscale.PlanCanParams.blocks_le _).trans ((L1_le_W k).trans (W_le_U k))
+  ((Policy.d_le_L k).trans (Nat.le_succ _)).trans ((L1_le_W k).trans (W_le_U k))
 
 theorem U_le_pow : ∃ C : ℕ, ∀ k : ℕ, U k ≤ 2 ^ (C * (k + 1)) := by
   obtain ⟨C1, hC1⟩ := Cube.PlanStageParams.labelBits_lin

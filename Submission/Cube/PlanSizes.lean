@@ -1,5 +1,6 @@
 import Submission.Cube.TopLevel
 import Submission.Multiscale.InputsWidth
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -30,6 +31,7 @@ proved here:
   multiscale `plan_le_bank`). -/
 
 namespace Cube.PlannerSpec
+variable [Cube.Policy.Cfg]
 open Finset Filter
 open Cube.WidthPlan
 open Cube.Policy (beta L d)
@@ -40,6 +42,7 @@ noncomputable section
 /-! ## Sizes -/
 
 abbrev Sh (k : ℕ) : Shape := shape k
+
 abbrev Bk (k : ℕ) : (Sh k).Banks := banks k
 
 /-- The chart volume `2^{f·2(m+a)}` (length of every chart tape; `= 2^low`). -/

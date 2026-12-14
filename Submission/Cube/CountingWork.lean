@@ -3,6 +3,7 @@ import Submission.Cube.CountingLabels
 import Submission.Cube.CountingWeight
 import Submission.Cube.TopLevel
 import Submission.Multiscale.InputsWorkCount
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -24,6 +25,7 @@ Target (`Inputs.bank_work_le`): eventually `groups · bankOrd ≤ ordinaryForm K
   the label counts). -/
 
 namespace Cube.Counting
+variable [Cube.Policy.Cfg]
 open Finset Filter Multiscale Multiscale.Shape
 open AdaptiveDFT.RectangleBankAccumulationRAM (incidenceCount)
 open Cube.WidthPlan (shape banks)

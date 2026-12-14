@@ -1,5 +1,6 @@
 import Submission.Multiscale.PlanStageSpectraGrain
 import Submission.Cube.PlanStageParams
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -19,6 +20,7 @@ of width `k`, with `Λ = labelBits k`:
 * read-backs of the key encoding, the block states and the bank (`Fsel`, `fsel`). -/
 
 namespace Cube.PlanStageSpectra
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset
 open Cube.WidthPlan Cube.PlannerSpec
 open Multiscale (Shape)
@@ -92,7 +94,7 @@ theorem L_le_lb (k : ℕ) : (Sh k).L ≤ lb k := by
     _ ≤ _ := sum_le_sum fun p _ => r_pos k p
 
 theorem d_le_lb (k : ℕ) : (Sh k).d ≤ lb k + 1 :=
-  (Multiscale.PlanCanParams.blocks_le _).trans (Nat.add_le_add_right (L_le_lb k) 1)
+  ((Policy.d_le_L k).trans (Nat.le_succ _)).trans (Nat.add_le_add_right (L_le_lb k) 1)
 
 theorem nK_le (k : ℕ) : nK k ≤ 2 ^ (2 * lb k) := by
   rw [two_mul, pow_add]; exact keyList_len _ _

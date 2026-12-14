@@ -1,6 +1,7 @@
 import Submission.Multiscale.PlanStageEndsRAM
 import Submission.Cube.PlanStageEndsMath
 import Submission.Cube.PlanPortFacts2
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -30,6 +31,7 @@ unchanged, and the cube numeric facts of `Cube/PlanPortFacts2.lean` in place of
 `PlanStageVTapes.ma_lin/vol_eq/V_le` and `PlanStageCodes.L_le_labelBits/W_le_small`. -/
 
 namespace Cube.PlanStageEnds
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Multiscale.ChartDigits Cube.PlannerSpec Cube.WidthPlan
 open Multiscale (Shape)

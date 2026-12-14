@@ -62,7 +62,7 @@ def Banks.sig (v w : S.Label) : S.Key where
 noncomputable def Banks.freeMask (σ : S.Key) (v w : S.Label) : ℚ :=
   open Classical in
   if Odd (S.diff v w).card ∧ B.Covered v w ∧ B.sig v w = σ then
-    -ChargedMask.P S.r S.p₀ (S.diff v w) else 0
+    -ChargedMask.Pw S.x (S.diff v w) else 0
 
 /-- All keys of the shape. -/
 noncomputable def Banks.keys : Finset S.Key :=
@@ -161,7 +161,7 @@ theorem Banks.freeMask_rect (σ : S.Key) (v w : S.Label) :
     open Classical in
     B.freeMask σ v w =
       if σ.Valid ∧ B.Src σ v ∧ B.Dst σ w ∧ B.Kernel σ (fun p => v p + w p) then
-        -ChargedMask.P S.r S.p₀ σ.D else 0 := by
+        -ChargedMask.Pw S.x σ.D else 0 := by
   classical
   unfold Banks.freeMask
   by_cases h : Odd (S.diff v w).card ∧ B.Covered v w ∧ B.sig v w = σ

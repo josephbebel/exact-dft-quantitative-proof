@@ -3,6 +3,7 @@ import Submission.Cube.EdgeRAMContracts
 import Submission.Cube.WidthPlan
 import Submission.Cube.EventsProofs
 import Submission.Cube.RunsProofs
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -30,6 +31,7 @@ Unfolding lemmas: `passBill_eq` (a pass bill in closed form over the run counts)
 `bankOrd_eq`, `price_bankCalls`, `mem_bankCalls`, `nOut_add_nIn` (runs over the cube). -/
 
 namespace Cube.BankBill
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM Finset
 open AdaptiveDFT.PreparedRectangleInvoice (price)
 open Cube.WidthPlan

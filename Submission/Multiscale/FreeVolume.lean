@@ -41,6 +41,20 @@ theorem card_formBox : (formBox B).card =
   rw [Fintype.card_piFinset]
   simp only [card_range]
 
+/-- Difference sets satisfying `G`, with in-range form indices. -/
+def formBoxOn (G : Finset (Fin S.L) → Prop) [DecidablePred G] :
+    Finset (Σ _ : Finset (Fin S.L), Fin S.d → ℕ) :=
+  ((univ : Finset (Finset (Fin S.L))).filter G).sigma fun D =>
+    Fintype.piFinset fun i : Fin S.d => range (B.forms i (D ∩ S.block i).card).length
+
+theorem card_formBoxOn (G : Finset (Fin S.L) → Prop) [DecidablePred G] : (formBoxOn B G).card =
+    ∑ D ∈ (univ : Finset (Finset (Fin S.L))).filter G,
+      ∏ i : Fin S.d, (B.forms i (D ∩ S.block i).card).length := by
+  rw [formBoxOn, card_sigma]
+  refine sum_congr rfl fun D _ => ?_
+  rw [Fintype.card_piFinset]
+  simp only [card_range]
+
 theorem key_ext {σ τ : S.Key} (h1 : σ.D = τ.D) (h2 : σ.form = τ.form)
     (h3 : σ.flip = τ.flip) (h4 : σ.common = τ.common) : σ = τ := by
   cases σ; cases τ; simp only at h1 h2 h3 h4; subst h1 h2 h3 h4; rfl
@@ -58,15 +72,19 @@ theorem two_pow_ell_le (σ : S.Key) (hσ : σ ∈ S.keyList B) :
     (fun x _ y _ h => S.cosetLabel_injective B σ 0 h)
 
 open Classical in
-/-- Realized keys with a given source inject into the form box. -/
-theorem src_keys_le (v : S.Label) :
-    ((S.keyList B).toFinset.filter fun σ => B.Src σ v).card ≤ (formBox B).card := by
+/-- Realized keys with a given source inject into the form box over any set of difference sets
+containing every realized key's difference set. -/
+theorem src_keys_le_on (G : Finset (Fin S.L) → Prop) [DecidablePred G]
+    (hG : ∀ σ ∈ S.keyList B, G σ.D) (v : S.Label) :
+    ((S.keyList B).toFinset.filter fun σ => B.Src σ v).card ≤ (formBoxOn B G).card := by
   classical
   apply card_le_card_of_injOn (fun σ => (⟨σ.D, σ.form⟩ : Σ _ : Finset (Fin S.L), Fin S.d → ℕ))
   · intro σ hσ
     obtain ⟨hσK, -⟩ := mem_filter.mp hσ
     obtain ⟨v₀, w₀, -, hk, -⟩ := Shape.keyList_spec B σ (List.mem_toFinset.mp hσK)
-    simp only [formBox, coe_sigma, Set.mem_sigma_iff, coe_univ, Set.mem_univ, true_and]
+    simp only [formBoxOn, coe_sigma, Set.mem_sigma_iff, coe_filter, Set.mem_ofPred_eq,
+      mem_univ, true_and]
+    refine ⟨hG σ (List.mem_toFinset.mp hσK), ?_⟩
     rw [Finset.mem_coe, Fintype.mem_piFinset]
     intro i
     exact mem_range.mpr (Shape.lt_of_findIdx? (hk.2 i))
@@ -89,11 +107,14 @@ theorem src_keys_le (v : S.Label) :
       · rw [hv₁.2 p hp, hv₂.2 p (hD ▸ hp)]
       · rw [← hs₁.1 p hp, hs₂.1 p (hD ▸ hp)]
 
-open Classical in
-/-- `freeVol ≤ W · Σ_D Π_i |F_{i, |D ∩ block i|}|`. -/
-theorem freeVol_le :
+/-- **Free volume over a filter of difference sets.** If every realized key's difference set
+satisfies `G` (for instance, survives the selector's type test), then
+`freeVol ≤ W · Σ_{D ∈ G} Π_i |F_{i, |D ∩ block i|}|`. -/
+theorem freeVol_le_on (G : Finset (Fin S.L) → Prop) [DecidablePred G]
+    (hG : ∀ σ ∈ S.keyList B, G σ.D) :
     InputsWeight.freeVol B ≤
-      2 ^ S.labelBits * ∑ D : Finset (Fin S.L), ∏ i : Fin S.d, (B.forms i (D ∩ S.block i).card).length := by
+      2 ^ S.labelBits * ∑ D ∈ (univ : Finset (Finset (Fin S.L))).filter G,
+        ∏ i : Fin S.d, (B.forms i (D ∩ S.block i).card).length := by
   classical
   set K := (S.keyList B).toFinset
   have h1 : InputsWeight.freeVol B = ∑ σ ∈ K, 2 ^ S.ell σ := by
@@ -106,10 +127,28 @@ theorem freeVol_le :
     simp only [card_filter]
     exact sum_comm
   have h4 : ∑ v : S.Label, (K.filter fun σ => B.Src σ v).card ≤
-      ∑ _v : S.Label, (formBox B).card := sum_le_sum fun v _ => src_keys_le B v
-  rw [sum_const, card_univ, CountingLabels.card_label, smul_eq_mul, card_formBox] at h4
+      ∑ _v : S.Label, (formBoxOn B G).card := sum_le_sum fun v _ => src_keys_le_on B G hG v
+  rw [sum_const, card_univ, CountingLabels.card_label, smul_eq_mul, card_formBoxOn] at h4
   rw [h1]
   exact h2.trans (h3.le.trans h4)
+
+open Classical in
+/-- Realized keys with a given source inject into the form box. -/
+theorem src_keys_le (v : S.Label) :
+    ((S.keyList B).toFinset.filter fun σ => B.Src σ v).card ≤ (formBox B).card := by
+  classical
+  have h := src_keys_le_on B (fun _ => True) (fun _ _ => trivial) v
+  rw [card_formBoxOn, filter_true_of_mem (fun _ _ => trivial)] at h
+  rwa [card_formBox]
+
+open Classical in
+/-- `freeVol ≤ W · Σ_D Π_i |F_{i, |D ∩ block i|}|`. -/
+theorem freeVol_le :
+    InputsWeight.freeVol B ≤
+      2 ^ S.labelBits * ∑ D : Finset (Fin S.L), ∏ i : Fin S.d, (B.forms i (D ∩ S.block i).card).length := by
+  classical
+  have h := freeVol_le_on B (fun _ => True) (fun _ _ => trivial)
+  rwa [filter_true_of_mem (fun _ _ => trivial)] at h
 
 end Generic
 

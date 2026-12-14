@@ -1,4 +1,5 @@
 import Submission.Cube.PlanStageKeysPure
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -13,6 +14,7 @@ with `q.Instant b2 f`, in the style of `PlanStageCodesKit`. The bank tapes are r
 `codes` value of `b2` (`FLT`, `GLT`). -/
 
 namespace Cube.PlanStageKeys
+variable [Cube.Policy.Cfg]
 open Multiscale Multiscale.PlanStageCodes
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Multiscale.PlanCanList (ofList optEnc ofList_look filter_dry find_dry count_grain)
@@ -86,6 +88,12 @@ theorem nqG (g : q.Instant b1 f) {c₁ c₂ p : κ → ℕ} (h₁ : q.Grain (fun
     q.Grain (fun e => small (f e)) fun e => nq (f e) (c₁ e) (c₂ e) (p e) :=
   Multiscale.PlanCanParams.grain_sub (Grain.wc 1) (eqG (digG g h₁ hp hpS) (digG g h₂ hp hpS))
 
+/-- The width itself is a word on every bench above `b1`. -/
+theorem kG' (g : q.Instant b1 f) : q.Grain (fun e => small (f e)) f :=
+  (⟨Moves.transfer (P := fun _ => 0) (Moves.fst (envNow b1)) g,
+    (Small.self (fun k : ℕ => 2 ^ k)).reindex f |>.trans g.covers |>.mono fun e =>
+      (Nat.lt_two_pow_self).le⟩ : q.Nick f).grain _
+
 section Pair
 variable (g : q.Instant b1 f) {c₁ c₂ : κ → ℕ} (h₁ : q.Grain (fun e => small (f e)) c₁)
   (h₂ : q.Grain (fun e => small (f e)) c₂)
@@ -134,6 +142,48 @@ theorem locNG {i : κ → ℕ} (hi : q.Grain (fun e => small (f e)) i) :
   exact sumLG g (fun e p => eqN (blkL (f e) p) (i e) * nq (f e) (c₁ e) (c₂ e) p)
     ((eqG (blkG sc j) (trG _ hi)).mul (nqL g h₁ h₂)) fun e =>
       sum_L_le _ _ fun _ => b01 (eqN_le _ _) (nq_le _ _ _ _)
+
+/-- **The survivor word is a `Grain`**: the word `[k < k₀]`, and `Cube.SurvivorWord.heavyG` on
+the local difference sizes, with `n₀ = L / d`. -/
+theorem survNG : q.Grain (fun e => small (f e)) fun e => survN (f e) (c₁ e) (c₂ e) := by
+  have LG := (LN g).grain fun e => small (f e)
+  have dG := (dN g).grain fun e => small (f e)
+  have dS : Small (fun e => small (f e)) fun e => Policy.d (f e) := dS'
+  have n0G : q.Grain (fun e => small (f e)) fun e => Policy.n0 (f e) :=
+    (LG.div dG).congr fun e => by
+      rw [Policy.L_eq, Nat.mul_div_cancel_left _ (Policy.d_pos _)]
+  have n0S : Small (fun e => small (f e)) fun e => Policy.n0 (f e) :=
+    LS'.mono fun e => by
+      rw [Policy.L_eq]; exact Nat.le_mul_of_pos_left _ (Policy.d_pos _)
+  have sc := scanI g fun e => Policy.d (f e)
+  have hloc := locNG sc (trG _ h₁) (trG _ h₂) (chopG dG)
+  have hlocS : Small (fun e : During (fun e => Policy.d (f e)) => small (f e.i))
+      fun e => locN (f e.i) (c₁ e.i) (c₂ e.i) e.j :=
+    (LS'.reindex During.i).mono fun e => locN_le _ _ _ _
+  have hL4 : ∀ k, 3 ^ Policy.L k ≤ U k := fun k => by
+    have h1 : 3 ^ Policy.L k ≤ (2 ^ Policy.L k) ^ 2 := by
+      rw [← pow_mul, mul_comm, pow_mul]; exact Nat.pow_le_pow_left (by norm_num) _
+    exact h1.trans ((Nat.pow_le_pow_left (two_pow_L_le_W k) 2).trans (W2_le_U k))
+  have hL2 : ∀ k, 2 ^ Policy.L k ≤ U k := fun k => (two_pow_L_le_W k).trans (W_le_U k)
+  have hw := Cube.SurvivorWord.heavyG (b := q) (S := fun e => small (f e))
+    (h := fun e j => locN (f e) (c₁ e) (c₂ e) j)
+    Policy.S₀.P.θn Policy.S₀.P.θd Policy.S₀.P.hθd n0G n0S dG dS hloc hlocS
+    (fun e j hj => by
+      have h1 := locN_le_size (f e) (c₁ e) (c₂ e) j
+      rwa [← size_eq, WidthPlan.size_eq _ _ hj, Policy.blockSize_eq] at h1)
+    ((Uq g).mono fun e => (Nat.pow_le_pow_right (by norm_num)
+      (show Policy.n0 (f e) ≤ Policy.L (f e) by
+        rw [Policy.L_eq]; exact Nat.le_mul_of_pos_left _ (Policy.d_pos _))).trans
+      ((two_pow_L_le_W _).trans (W_le_U _)))
+    (((Uq g).pow Policy.S₀.P.θd).mono fun e => by
+      rw [pow_mul, ← Policy.L_eq]; exact Nat.pow_le_pow_left (hL4 _) _)
+    (((Uq g).pow Policy.S₀.P.θn).mono fun e => by
+      rw [mul_comm, pow_mul, ← Policy.L_eq]; exact Nat.pow_le_pow_left (hL2 _) _)
+  have wk := (kG' g).cmp (Grain.wc SelectorCore.k₀)
+  exact (((Multiscale.PlanCanParams.grain_sub (Grain.wc 1) wk).mul
+    (Multiscale.PlanCanParams.grain_sub (Grain.wc 1) hw)).add wk).congr fun e => by
+      unfold survN
+      by_cases h : f e < SelectorCore.k₀ <;> simp [h]
 
 theorem dOffNG {p : κ → ℕ} (hp : q.Grain (fun e => small (f e)) p)
     (hpS : Small (fun e => small (f e)) p) :
@@ -297,7 +347,7 @@ end Search
 
 theorem two_d_le_U (k : ℕ) : 2 * Policy.d k ≤ U k := by
   have h1 : Policy.d k ≤ WidthPlan.W k :=
-    (Multiscale.PlanCanParams.blocks_le _).trans (L1_le_W k)
+    ((Policy.d_le_L k).trans (Nat.le_succ _)).trans (L1_le_W k)
   have h2 := W_pos' k
   have : WidthPlan.W k ≤ WidthPlan.W k ^ 3 := Nat.le_self_pow (by norm_num) _
   unfold U; omega

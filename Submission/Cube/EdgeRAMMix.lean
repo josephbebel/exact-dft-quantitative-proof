@@ -166,7 +166,7 @@ theorem piece1_ok (hf : 0 < f) (hm0 : 0 < m) (j : Fin m) (U : Data) (pr : ℕ �
     (PreparedGradeBoundaryRAM.piece h (Edge.chargedPrepared1 m f t hL j).2.2.2 U k).OK
       (ChargedRectangleBoundaryRAM.image h f
         (S.members ((S.chargedGroups).getD k (∅, fun _ => 0))).length ((2 * t).choose 0) (Vol S m f)
-        (((ChargedMask.coeff S.r S.p₀ ((S.chargedGroups).getD k (∅, fun _ => 0)).1 : ℚ) : ℂ) /
+        (((ChargedMask.coeffw S.x ((S.chargedGroups).getD k (∅, fun _ => 0)).1 : ℚ) : ℂ) /
           (2 : ℂ) ^ ((S.auxDim + 1) * f))
         ((Edge.chargedPlan1 m f t hL ((S.chargedGroups).getD k (∅, fun _ => 0)) j).1.2.2)
         ((Edge.chargedPlan1 m f t hL ((S.chargedGroups).getD k (∅, fun _ => 0)) j).2) U)
@@ -222,7 +222,7 @@ theorem piece1_ok (hf : 0 < f) (hm0 : 0 < m) (j : Fin m) (U : Data) (pr : ℕ �
       (_ + price pr (PreparedRectangleInvoice.Charged.widths f (Edge.chargedPlan1 m f t hL g j))) cap :=
     (PreparedRectangleInvoice.Charged.bill h f (S.members g).length ((2 * t).choose 0)
     (Vol S m f) ((2 * t).choose 0) cap
-    (((ChargedMask.coeff S.r S.p₀ g.1 : ℚ) : ℂ) / (2 : ℂ) ^ ((S.auxDim + 1) * f))
+    (((ChargedMask.coeffw S.x g.1 : ℚ) : ℂ) / (2 : ℂ) ^ ((S.auxDim + 1) * f))
     (Edge.chargedPlan1 m f t hL g j).1.2.2 (Edge.chargedPlan1 m f t hL g j).2 U pr
     (by
       rw [hQ]; unfold Vol

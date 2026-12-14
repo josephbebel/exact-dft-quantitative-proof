@@ -185,7 +185,17 @@ theorem mem_keyList (σ : S.Key) (hσ : σ ∈ S.keyList B) :
   unfold freePairs at hvw
   rw [List.mem_filter] at hvw
   have := of_decide_eq_true hvw.2
-  exact ⟨v, w, this.1, this.2, rfl⟩
+  exact ⟨v, w, this.1.1, this.2, rfl⟩
+
+/-- A realized key's difference set survives. -/
+theorem mem_keyList_surv (σ : S.Key) (hσ : σ ∈ S.keyList B) : S.surv σ.D = true := by
+  classical
+  unfold keyList at hσ
+  rw [List.mem_dedup, List.mem_map] at hσ
+  obtain ⟨⟨v, w⟩, hvw, rfl⟩ := hσ
+  unfold freePairs at hvw
+  rw [List.mem_filter] at hvw
+  exact (of_decide_eq_true hvw.2).1.2
 
 /-- A realized key has a source, a destination and a kernel hit. -/
 theorem keyList_spec (σ : S.Key) (hσ : σ ∈ S.keyList B) :
@@ -410,7 +420,10 @@ theorem freeMask_key (hall : ∀ v : S.Label, v ∈ S.labels) (σ : S.Key) (v w 
     refine ⟨(v, w), ?_, rfl⟩
     unfold freePairs
     rw [List.mem_filter]
-    refine ⟨?_, decide_eq_true ⟨hodd, hcov⟩⟩
+    have hl : S.Live (S.diff v w) := by
+      by_contra hl
+      exact h (by rw [S.Pw_of_not_live hodd hl, neg_zero])
+    refine ⟨?_, decide_eq_true ⟨hl, hcov⟩⟩
     unfold pairList
     rw [List.mem_flatMap]
     exact ⟨v, hall v, List.mem_map.mpr ⟨w, hall w, rfl⟩⟩

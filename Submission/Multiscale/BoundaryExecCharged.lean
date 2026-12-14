@@ -77,7 +77,7 @@ private theorem piece_ok (hS : BoundarySetup S m f t src dst) (U : Data) (p : �
       (ChargedRectangleBoundaryRAM.image h f
         (S.members ((S.chargedGroups).getD k (∅, fun _ => 0))).length ((2 * t).choose dst)
         (2 ^ (f * (2 * (m + S.auxDim))))
-        (((ChargedMask.coeff S.r S.p₀ ((S.chargedGroups).getD k (∅, fun _ => 0)).1 : ℚ) : ℂ) /
+        (((ChargedMask.coeffw S.x ((S.chargedGroups).getD k (∅, fun _ => 0)).1 : ℚ) : ℂ) /
           (2 : ℂ) ^ ((S.auxDim + 1) * f))
         (S.chargedPlan m f t src dst hL ((S.chargedGroups).getD k (∅, fun _ => 0))).1.2.2
         (S.chargedPlan m f t src dst hL ((S.chargedGroups).getD k (∅, fun _ => 0))).2 U)
@@ -112,7 +112,7 @@ private theorem piece_ok (hS : BoundarySetup S m f t src dst) (U : Data) (p : �
       exact rankTape_le t src dst j i
   have hbill := PreparedRectangleInvoice.Charged.bill h f (S.members g).length ((2 * t).choose dst)
     (2 ^ (f * (2 * (m + S.auxDim)))) ((2 * t).choose src) cap
-    (((ChargedMask.coeff S.r S.p₀ g.1 : ℚ) : ℂ) / (2 : ℂ) ^ ((S.auxDim + 1) * f))
+    (((ChargedMask.coeffw S.x g.1 : ℚ) : ℂ) / (2 : ℂ) ^ ((S.auxDim + 1) * f))
     (S.chargedPlan m f t src dst hL g).1.2.2 (S.chargedPlan m f t src dst hL g).2 U p
     (by rw [hQ]; generalize 2 ^ (f * (2 * (m + S.auxDim))) = V at hcapM ⊢; omega) hfits hchild
   have hb := PreparedGradeBoundaryRAM.charged_branch_ok h (S.chargedPlan m f t src dst hL g)

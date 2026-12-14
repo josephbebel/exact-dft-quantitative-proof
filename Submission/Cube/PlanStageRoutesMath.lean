@@ -1,6 +1,7 @@
 import Submission.Multiscale.PlanStageRoutesMath
 import Submission.Cube.PlanStageEndsMath
 import Submission.Cube.PlanStageSpectra
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -32,6 +33,7 @@ generic evaluation layers `Multiscale/PlanStageRoutes{Ev,Tab,Gen,Dry}.lean` (`RS
 `route_src_moves`, `route_dst_moves`) apply verbatim to the cube tables. -/
 
 namespace Cube.PlanStageRoutes
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.Binary Finset
 open Multiscale.ChartDigits
 open Multiscale (Shape)

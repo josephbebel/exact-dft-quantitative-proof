@@ -169,8 +169,8 @@ theorem dT_le (k e p : ℕ) : (dTK k e).look p 0 ≤ lb k :=
   finTab_le _ _ _ (fun q => (dOff_le_ell _ _ q).trans (ell_le_lb _ _)) p
 
 theorem coefK_eq (k e : ℕ) :
-    coefK k e = -((ChargedMask.P (Sh k).r (Sh k).p₀ (key k e).D : ℚ) : ℂ) := by
-  rw [P_eq (Sh k) (fun p => (rTk k).look p 0) (rTk_look k)]; rfl
+    coefK k e = -((ChargedMask.Pw (Sh k).x (key k e).D : ℚ) : ℂ) := by
+  rw [Sh_x, ChargedMask.Pw_ind, P_eq (Sh k) (fun p => (rTk k).look p 0) (rTk_look k)]; rfl
 
 theorem ell_eq (k e : ℕ) : ell k e = (Sh k).ell (key k e) := rfl
 
@@ -186,7 +186,7 @@ theorem out_entry (k e l : ℕ) (hl : l < 2 ^ (Sh k).ell (key k e)) :
   have hm : maskK k e = maskTape (Sh k).L (Sh k).d (maskCode (key k e).D) ((Sh k).ell (key k e))
       (fun p => (rTk k).look p 0) (fun p => (oTk k).look p 0) (fun p => (bTk k).look p 0)
       (fun p => (dTK k e).look p 0) (fun p => (kTK k e).look p 0) (fsel (stK k e))
-      (Fsel (codes k).2 (stK k e)) (-((ChargedMask.P (Sh k).r (Sh k).p₀ (key k e).D : ℚ) : ℂ)) := by
+      (Fsel (codes k).2 (stK k e)) (-((ChargedMask.Pw (Sh k).x (key k e).D : ℚ) : ℂ)) := by
     unfold maskK; rw [coefK_eq]
   rw [hm]; exact hsp
 

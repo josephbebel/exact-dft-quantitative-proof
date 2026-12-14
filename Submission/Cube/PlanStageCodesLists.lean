@@ -1,4 +1,5 @@
 import Submission.Cube.PlanStageCodesEnc
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -12,6 +13,7 @@ as greedy covers on codes (`forms_map`, `flips_map`), the closed form `codes_eq`
 value, and size bounds below `W k ^ 2`. -/
 
 namespace Cube.PlanStageCodes
+variable [Cube.Policy.Cfg]
 open Multiscale Multiscale.PlanStageCodes
 open OAI.PowerSaving OAI.PowerSaving.Binary Finset
 open Multiscale.PlanCanList (ofList)

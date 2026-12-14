@@ -1,5 +1,6 @@
 import Submission.Multiscale.PlanStageTreesKit
 import Submission.Cube.PlanStageTreesMath
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -15,6 +16,7 @@ read-backs of the parameter tuple in `Cube/PlanPortFacts3.lean`); cube names in
 `Cube.PlanStageTrees` shadow the multiscale ones. -/
 
 namespace Cube.PlanStageTrees
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty OAI.PowerSaving.Binary
 open Finset Filter Bench
 open Cube.WidthPlan Cube.PlannerSpec
@@ -64,10 +66,7 @@ theorem ma_le_small (k : ℕ) : 2 ^ (m k + Cube.WidthPlan.a k) ≤ small k := by
 
 theorem d_le_L (k : ℕ) : (Sh k).d ≤ (Sh k).L := by
   show Policy.d k ≤ Policy.L k
-  unfold Policy.d Multiscale.Policy.blocks
-  have := Nat.sqrt_le_self (Policy.L k)
-  have := Cube.WidthPlan.L_pos k
-  exact max_le (by assumption) (by assumption)
+  exact Policy.d_le_L k
 
 theorem sS {F : ℕ → ℕ} (h : ∀ k, F k ≤ small k) : Small small F := (Small.self _).mono h
 

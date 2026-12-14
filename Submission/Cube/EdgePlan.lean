@@ -84,7 +84,7 @@ def chargedPlan1 (g : Finset (Fin S.L) × S.Label) (j : Fin m) :
   let Ms := S.members g
   AdaptiveDFT.ChargedRectangleBoundaryRAM.plan Ms.length ((2 * t).choose 0)
     (2 ^ (f * (2 * (m + S.auxDim))))
-    (((ChargedMask.coeff S.r S.p₀ g.1 : ℚ) : ℂ) / (2 : ℂ) ^ ((S.auxDim + 1) * f))
+    (((ChargedMask.coeffw S.x g.1 : ℚ) : ℂ) / (2 : ℂ) ^ ((S.auxDim + 1) * f))
     (Tape.tab 1 fun _ => Tape.tab Ms.length fun l => (dstChart (f := f) hL (Ms.getD l (S.labelOf 0)) j).tape)
     (Tape.tab 1 fun _ => cq1 m f hL Ms j)
 

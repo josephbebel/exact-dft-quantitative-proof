@@ -34,7 +34,7 @@ def pairList : List (S.Label × S.Label) := S.labels.flatMap fun v => S.labels.m
 
 open Classical in
 def freePairs : List (S.Label × S.Label) :=
-  (S.pairList).filter fun vw => decide (Odd (S.diff vw.1 vw.2).card ∧ B.Covered vw.1 vw.2)
+  (S.pairList).filter fun vw => decide (S.Live (S.diff vw.1 vw.2) ∧ B.Covered vw.1 vw.2)
 
 def keyList : List S.Key := ((S.freePairs B).map fun vw => B.sig vw.1 vw.2).dedup
 
@@ -222,7 +222,7 @@ def unpackLocal (n k : ℕ) : RectangleAction.Local n :=
 open Classical in
 /-- The free mask of a rectangle, as a function of the local difference. -/
 def maskOf (σ : S.Key) (z : RectangleAction.Local (S.ell σ)) : ℂ :=
-  if B.Kernel σ (S.diffLabel B σ z) then -((ChargedMask.P S.r S.p₀ σ.D : ℚ) : ℂ) else 0
+  if B.Kernel σ (S.diffLabel B σ z) then -((ChargedMask.Pw S.x σ.D : ℚ) : ℂ) else 0
 
 open Classical in
 /-- Index of an ingress leaf node, or `0` if absent. -/
@@ -276,10 +276,9 @@ def freePrepared : AdaptiveDFT.PreparedGradeBoundaryRAM.Plan.T :=
 /-- All position sets, by bit mask. -/
 def setOf (n : ℕ) : Finset (Fin S.L) := univ.filter fun p => n.testBit p.val
 
-open Classical in
-/-- Position sets with a nonzero charged coefficient. -/
+/-- Position sets passing the charged test (a superset of the nonzero coefficients). -/
 def chargedSets : List (Finset (Fin S.L)) :=
-  ((List.range (2 ^ S.L)).map S.setOf).filter fun J => ChargedMask.coeff S.r S.p₀ J ≠ 0
+  ((List.range (2 ^ S.L)).map S.setOf).filter fun J => S.chargedOK J
 
 open Classical in
 /-- Charged groups `(J, a)`: `a` ranges over the labels that vanish off `J`. -/
@@ -303,7 +302,7 @@ def chargedPlan (g : Finset (Fin S.L) × S.Label) : AdaptiveDFT.ChargedRectangle
   let Ms := S.members g
   let H := m + S.auxDim
   AdaptiveDFT.ChargedRectangleBoundaryRAM.plan Ms.length ((2 * t).choose dst) (2 ^ (f * (2 * H)))
-    (((ChargedMask.coeff S.r S.p₀ g.1 : ℚ) : ℂ) / (2 : ℂ) ^ ((S.auxDim + 1) * f))
+    (((ChargedMask.coeffw S.x g.1 : ℚ) : ℂ) / (2 : ℂ) ^ ((S.auxDim + 1) * f))
     (Tape.tab m fun j => Tape.tab Ms.length fun l =>
       if h : j < m then (dstChart (f := f) hL (Ms.getD l (S.labelOf 0)) ⟨j, h⟩).tape else Tape.empty _)
     (Tape.tab m fun j =>

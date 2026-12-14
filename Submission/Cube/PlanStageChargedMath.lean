@@ -1,5 +1,7 @@
 import Submission.Cube.PlanStageCodesKit
+import Submission.Cube.PlanStageWeightsMath
 import Submission.Multiscale.PlanStageSpectraBits
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -21,6 +23,7 @@ Every object of `PlannerSpec.charged` as a function of the width `k` and of word
 Cube port of `Multiscale/PlanStageChargedMath.lean` (credit to its authors). The whole file depends on the cube codes kit: the mask section is copied too, since it is stated with the cube `Cube.PlanStageCodes.bitN`/`eqN` (the cube codes kit has its own copies of these words), and the width-`k` sections read the cube width plan `Cube.WidthPlan`/`Cube.Policy` and the cube `Cube.PlannerSpec`. -/
 
 namespace Cube.PlanStageCharged
+variable [Cube.Policy.Cfg]
 open Multiscale
 open OAI.PowerSaving OAI.PowerSaving.Binary Finset
 open Multiscale.PlanCanList (ofList)
@@ -205,6 +208,43 @@ theorem coeff_setL (r : Fin L → ℕ) (rr : ℕ → ℕ) (hr : ∀ p : Fin L, r
       rw [if_neg (fun h => hs h.2), if_neg h0]; simp
   · rw [if_neg (fun h => hc h.1), if_neg hc]; simp
 
+/-! ### The coefficient from a scalar weight table -/
+
+/-- The word-decided sign of `U = setL u` in the coefficient of `J = setL n`. -/
+def sgn (L n u : ℕ) : ℂ :=
+  if subN L n u = 0 then (if (pcN L u - pcN L n) % 2 = 0 then 1 else -1) else 0
+
+/-- The term tape of the coefficient of `setL n`, on low-bit-first masks. -/
+def termTape (L n : ℕ) (wl : ℕ → ℂ) : Tape ℂ := Tape.tab (2 ^ L) fun u => wl u * sgn L n u
+
+theorem termTape_len (L n : ℕ) (wl : ℕ → ℂ) : (termTape L n wl).len = 2 ^ L * 1 := by
+  rw [mul_one]; rfl
+
+/-- **The charged coefficient from any weight table** (charged stage): if `wl u = x(setL u)`
+for `u < 2^L`, then `coeffw x (setL n) = 2^{-(L-1)} · 2^{|n|} · B[0]`, where `B` is the butterfly
+of the term tape. -/
+theorem coeffw_eq_tape {L : ℕ} (x : Finset (Fin L) → ℚ) (wl : ℕ → ℂ)
+    (hwl : ∀ u < 2 ^ L, wl u = ((x (setL L u) : ℚ) : ℂ)) (n : ℕ) :
+    ((ChargedMask.coeffw x (setL L n) : ℚ) : ℂ) =
+      ((2 : ℂ) ^ (L - 1))⁻¹ * ((2 : ℂ) ^ pcN L n *
+        (AdaptiveDFT.AdaptiveSignedRoutingRAM.Butterfly.iterLayers 1 (termTape L n wl) L).look 0 0) := by
+  rw [Cube.PlanStageWeights.walsh_zero L _ (termTape_len L n wl)]
+  unfold ChargedMask.coeffw
+  rw [sum_filter, sum_setL]
+  push_cast
+  rw [inv_pow, mul_sum, mul_sum, mul_sum]
+  refine sum_congr rfl fun u hu => ?_
+  have hu' := mem_range.1 hu
+  simp only [termTape, Tape.look_tab, hu', ite_true, hwl u hu', sgn, card_setL]
+  by_cases hs : setL L n ⊆ setL L u
+  · have h0 := (subset_iff n u).1 hs
+    rw [if_pos hs, if_pos h0]
+    rcases Nat.mod_two_eq_zero_or_one (pcN L u - pcN L n) with he | he
+    · rw [if_pos he, (Nat.even_iff.2 he).neg_one_pow]; push_cast; ring
+    · rw [if_neg (by omega), (Nat.odd_iff.2 he).neg_one_pow]; push_cast; ring
+  · have h0 : ¬ subN L n u = 0 := fun h => hs ((subset_iff n u).2 h)
+    rw [if_neg hs, if_neg h0]; simp
+
 end Sets
 
 /-! ## Width-`k` numerics -/
@@ -219,21 +259,46 @@ theorem rL_hr (k : ℕ) : ∀ p : Fin (Sh k).L, rL k p.val = (Sh k).r p := PlanS
 theorem tot_eq (k : ℕ) : WidthPlan.labelBits k = ∑ p ∈ range (Lk k), rL k p :=
   PlanStageCodes.labelBits_eq' k
 
-theorem coeff_k (k n : ℕ) :
-    ChargedMask.coeff (Sh k).r (Sh k).p₀ ((Sh k).setOf n) = (2 : ℚ)⁻¹ ^ (Lk k - 1) *
-      (2 ^ pcN (Lk k) n * ((posK k n : ℚ) - (negK k n : ℚ))) :=
-  coeff_setL (Sh k).r (rL k) (rL_hr k) _ (tot_eq k) (Sh k).p₀ n
+/-- Twice the split-tie weight of the mask `u`, as a word: `2·[2ω < Ω] + [2ω = Ω]`. -/
+def h2K (k u : ℕ) : ℕ :=
+  (if 2 * omN (Lk k) (rL k) u < WidthPlan.labelBits k then 2 else 0) +
+    eqN (2 * omN (Lk k) (rL k) u) (WidthPlan.labelBits k)
 
-theorem coeff_ne_iff (k n : ℕ) :
-    ChargedMask.coeff (Sh k).r (Sh k).p₀ ((Sh k).setOf n) ≠ 0 ↔ posK k n ≠ negK k n := by
-  rw [coeff_k]
-  have h1 : (2 : ℚ)⁻¹ ^ (Lk k - 1) ≠ 0 := pow_ne_zero _ (by norm_num)
-  have h2 : (2 : ℚ) ^ pcN (Lk k) n ≠ 0 := pow_ne_zero _ (by norm_num)
-  rw [ne_eq, mul_eq_zero, not_or, mul_eq_zero, not_or, sub_eq_zero, Nat.cast_inj]
-  exact ⟨fun h => h.2.2, fun h => ⟨h1, h2, h⟩⟩
+/-- The weight table on low-bit-first masks: the selector weight of the mask's block type. -/
+def wlK (k u : ℕ) : ℂ :=
+  ((SelectorCore.xsel SelectorCore.k₀ k
+    (Multiscale.SelectorSplit.typeOf (SelectorCore.eqv k) (setL (Lk k) u)) : ℚ) : ℂ)
+
+theorem omega_univ_k (k : ℕ) : ChargedMask.omega (Sh k).r univ = WidthPlan.labelBits k := rfl
+
+theorem omega_k (k u : ℕ) : ChargedMask.omega (Sh k).r (setL (Lk k) u) = omN (Lk k) (rL k) u :=
+  omega_setL (Sh k).r (rL k) (rL_hr k) u
+
+theorem h2K_eq (k u : ℕ) : h2K k u = ChargedMask.half2 (Sh k).r (setL (Lk k) u) := by
+  unfold h2K ChargedMask.half2
+  rw [omega_k, omega_univ_k, eqN_eq]
+
+/-- The table holds the shape weight. -/
+theorem wlK_eq (k u : ℕ) : wlK k u = (((Sh k).x (setL (Lk k) u) : ℚ) : ℂ) := rfl
+
+theorem coeff_k (k n : ℕ) :
+    ((ChargedMask.coeffw (Sh k).x ((Sh k).setOf n) : ℚ) : ℂ) = ((2 : ℂ) ^ (Lk k - 1))⁻¹ *
+      ((2 : ℂ) ^ pcN (Lk k) n *
+        (AdaptiveDFT.AdaptiveSignedRoutingRAM.Butterfly.iterLayers 1 (termTape (Lk k) n (wlK k))
+          (Lk k)).look 0 0) :=
+  coeffw_eq_tape (Sh k).x (wlK k) (fun u _ => wlK_eq k u) n
+
+/-- The charged test of the shape on masks (band `Policy.band k`). -/
+theorem chargedOK_k (k n : ℕ) : (Sh k).chargedOK ((Sh k).setOf n) =
+    decide (2 * omN (Lk k) (rL k) n ≤ WidthPlan.labelBits k + Policy.band k) := by
+  show decide (2 * ChargedMask.omega (Sh k).r (setL (Lk k) n) ≤
+    ChargedMask.omega (Sh k).r univ + Policy.band k) = _
+  rw [omega_k, omega_univ_k]
 
 /-- The indices of the charged sets. -/
-def CSi (k : ℕ) : List ℕ := (List.range (2 ^ Lk k)).filter fun n => decide (posK k n ≠ negK k n)
+def CSi (k : ℕ) : List ℕ :=
+  (List.range (2 ^ Lk k)).filter fun n =>
+    decide (2 * omN (Lk k) (rL k) n ≤ WidthPlan.labelBits k + Policy.band k)
 
 def nCS (k : ℕ) : ℕ := (CSi k).length
 
@@ -243,7 +308,7 @@ theorem chargedSets_eq (k : ℕ) : (Sh k).chargedSets = (CSi k).map (Sh k).setOf
   congr 1
   exact List.filter_congr fun n _ => by
     simp only [Function.comp_apply]
-    exact decide_eq_decide.2 (coeff_ne_iff k n)
+    exact chargedOK_k k n
 
 theorem CSi_lt (k : ℕ) {n : ℕ} (h : n ∈ CSi k) : n < 2 ^ Lk k :=
   List.mem_range.1 (List.mem_of_mem_filter h)
@@ -500,15 +565,15 @@ theorem chargedDirectory_eq (k : ℕ) :
 
 /-- The scaled coefficient of the set with mask `n`. -/
 def coefC (k n : ℕ) : ℂ :=
-  ((2 : ℂ) ^ (Lk k - 1))⁻¹ * ((2 : ℂ) ^ pcN (Lk k) n * ((posK k n : ℂ) - (negK k n : ℂ))) *
+  ((2 : ℂ) ^ (Lk k - 1))⁻¹ * ((2 : ℂ) ^ pcN (Lk k) n *
+      (AdaptiveDFT.AdaptiveSignedRoutingRAM.Butterfly.iterLayers 1 (termTape (Lk k) n (wlK k))
+        (Lk k)).look 0 0) *
     ((2 : ℂ) ^ ((WidthPlan.a k + 1) * WidthPlan.f k))⁻¹
 
 theorem coef_eq (k g : ℕ) (hg : g < nG k) :
-    ((ChargedMask.coeff (Sh k).r (Sh k).p₀ (group k g).1 : ℚ) : ℂ) /
+    ((ChargedMask.coeffw (Sh k).x (group k g).1 : ℚ) : ℂ) /
       (2 : ℂ) ^ ((WidthPlan.a k + 1) * WidthPlan.f k) = coefC k (gJ k g) := by
-  rw [group_eq k g hg, coeff_k, coefC]
-  push_cast
-  rw [div_eq_mul_inv, inv_pow]
+  rw [group_eq k g hg, coeff_k, coefC, div_eq_mul_inv]
 
 /-- The active flags of query `j`. -/
 def flagT (k j : ℕ) : Tape ℕ :=

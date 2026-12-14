@@ -1,4 +1,7 @@
 import Submission.Cube.PlanStageSpectraBounds
+import Submission.Cube.PlanStageWeightsMath
+import Submission.Cube.PlanStageWeightSel
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -23,6 +26,7 @@ the cube plan (`Cube.PlannerSpec`, cube `b8`) and the cube read-backs
 `Cube.PlanStageParams.rN_eq`, `blkN_eq`. -/
 
 namespace Cube.PlanStageSpectra
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset
 open Bench Cube.WidthPlan Cube.PlannerSpec Multiscale.PlanStageSpectra
 open Multiscale (Shape)
@@ -124,8 +128,13 @@ def dTK (k e : ℕ) : Tape ℕ := finTab (Sh k).L ((Sh k).dOff (key k e))
 def kTK (k e : ℕ) : Tape ℕ :=
   finTab (Sh k).L fun p => (Binary.bits ((Sh k).r p)).loc (((Bk k).keyColouring (key k e)).form p)
 
-/-- The Walsh transform of the chosen-set indicator. -/
-def CSk (k : ℕ) : Tape ℂ := chosenSpec (Sh k).L 0 fun p => (rTk k).look p 0
+/-- The weight table on high-bit-first words: the selector weight of the word's block type,
+read from the selector table (`Cube.WeightSel.wtSel`). -/
+def wtK (k x : ℕ) : ℂ := Cube.WeightSel.wtSel SelectorCore.k₀ k x
+
+/-- The Walsh transform of the weight table. -/
+def CSk (k : ℕ) : Tape ℂ :=
+  Butterfly.iterLayers 1 (Cube.PlanStageWeights.wtTape (Sh k).L (wtK k)) (Sh k).L
 
 def coefK (k e : ℕ) : ℂ :=
   -(((2 : ℂ) ^ ((Sh k).L - 1))⁻¹ * (CSk k).look (idxN (Sh k).L (maskCode (key k e).D)) 0)
@@ -175,9 +184,13 @@ theorem kT_le (k e p : ℕ) : (kTK k e).look p 0 ≤ 2 ^ lb k :=
 theorem dT_le (k e p : ℕ) : (dTK k e).look p 0 ≤ lb k :=
   finTab_le _ _ _ (fun q => (dOff_le_ell _ _ q).trans (ell_le_lb _ _)) p
 
+theorem wtK_pack (k : ℕ) (u : AdaptiveLinearCover.Bits (Fin (Sh k).L)) :
+    wtK k (FlatLabelConvolutionRAM.pack (Sh k).L u) = (((Sh k).x (supp u) : ℚ) : ℂ) :=
+  Cube.WeightSel.wtSel_pack k u
+
 theorem coefK_eq (k e : ℕ) :
-    coefK k e = -((Multiscale.ChargedMask.P (Sh k).r (Sh k).p₀ (key k e).D : ℚ) : ℂ) := by
-  rw [P_eq (Sh k) (fun p => (rTk k).look p 0) (rTk_look k)]; rfl
+    coefK k e = -((Multiscale.ChargedMask.Pw (Sh k).x (key k e).D : ℚ) : ℂ) := by
+  rw [Cube.PlanStageWeights.Pw_eq_tape (Sh k).x (wtK k) (wtK_pack k)]; rfl
 
 theorem ell_eq (k e : ℕ) : ell k e = (Sh k).ell (key k e) := rfl
 
@@ -193,7 +206,7 @@ theorem out_entry (k e l : ℕ) (hl : l < 2 ^ (Sh k).ell (key k e)) :
   have hm : maskK k e = maskTape (Sh k).L (Sh k).d (maskCode (key k e).D) ((Sh k).ell (key k e))
       (fun p => (rTk k).look p 0) (fun p => (oTk k).look p 0) (fun p => (bTk k).look p 0)
       (fun p => (dTK k e).look p 0) (fun p => (kTK k e).look p 0) (fsel (stK k e))
-      (Fsel (codes k).2 (stK k e)) (-((Multiscale.ChargedMask.P (Sh k).r (Sh k).p₀ (key k e).D : ℚ) : ℂ)) := by
+      (Fsel (codes k).2 (stK k e)) (-((Multiscale.ChargedMask.Pw (Sh k).x (key k e).D : ℚ) : ℂ)) := by
     unfold maskK; rw [coefK_eq]
   rw [hm]; exact hsp
 
@@ -274,22 +287,23 @@ theorem oT_dry : b8.Dry small (a w) oTk := Moves.dunes (Moves.fst (Moves.fst hCo
 theorem bank_dry : b8.Dry small (a (a (p (a w) (a w)))) fun k => (codes k).2 :=
   Moves.dunes (Moves.snd hCodes) small
 
-/-- The chosen-set indicator. -/
-theorem CT_dry : b8.Dry small (a sc) fun k => chosenTape (Sh k).L 0 fun p => (rTk k).look p 0 := by
-  have hn := Grain.twoPow gL bothL.1 bothPL.2
-  have hl := lift_Λ (b := b8) lb hΛS8 hΛB8 (fun k => 2 ^ (Sh k).L)
-  have hw := chosenWG (fun e : During (fun k => 2 ^ (Sh k).L) => lb e.i) hl.1 hl.2 (grain_lift gL)
-    (fun e => L_le_lb e.i) (Dry.transfer rT_dry (Instant.scan b8 _)) (fun e p => rT_le e.i p)
-    (chopG hn) (Grain.wc 0)
-  have body : (b8.scan fun k => 2 ^ (Sh k).L).Dry (fun e => small e.i) sc fun e =>
-      if chosenW (Sh e.i).L 0 e.j (fun p => (rTk e.i).look p 0) = 0 then (0 : ℂ) else 1 :=
-    Dry.branch hw.dry (PolyCan.zero (cl := .scalar)) Dry.one
-  exact arrayG (t := sc) hn bothPL.1
-    (fun k x => if chosenW (Sh k).L 0 x (fun p => (rTk k).look p 0) = 0 then (0 : ℂ) else 1) body
+/-- The bench `b8` is above `b1`. -/
+theorem inst81 : b8.Instant b1 fun k => k :=
+  Instant.next (Instant.extend (t := TRoutes) b7 freeRoutes)
+   (Instant.next (Instant.extend (t := TEnds) b6 freeEnds)
+    (Instant.next (Instant.extend (t := TVol) b5 vtapes)
+     (Instant.next (Instant.extend (t := TRanks) b4 ranks)
+      (Instant.next (Instant.extend (t := TTrees) b3 trees)
+       (Instant.next (Instant.extend (t := TKeys) b2 keyTab) (Instant.extend (t := TCodes) b1 codes))))))
+
+/-- The weight table: the selector weight table read back on high-bit-first words
+(`Cube.WeightSel.wtSelG`; the solve runs from the threshold `k₀` on). -/
+theorem CT_dry : b8.Dry small (a sc) fun k => Cube.PlanStageWeights.wtTape (Sh k).L (wtK k) :=
+  Cube.WeightSel.wtSelG SelectorCore.k₀ SelectorCore.k₀_pivot inst81
 
 theorem CS_dry : b8.Dry small (a sc) CSk :=
-  butterflyG CT_dry gL (bothPL.1.mono fun k => by rw [chosenTape_len, mul_one]) bothL.1
-    (bothPL.2.mono fun k => by rw [chosenTape_len, mul_one]) bothPL.2
+  butterflyG CT_dry gL (bothPL.1.mono fun k => by rw [Cube.PlanStageWeights.wtTape_len, mul_one])
+    bothL.1 (bothPL.2.mono fun k => by rw [Cube.PlanStageWeights.wtTape_len, mul_one]) bothPL.2
 
 /-! ## One key: the scan over `e < nK` -/
 

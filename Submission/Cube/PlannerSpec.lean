@@ -2,6 +2,7 @@ import Submission.Cube.PlanSizes
 import Submission.Cube.EdgePlan
 import Submission.Cube.PlanEvents
 import Submission.Multiscale.PlannerSpec
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -62,6 +63,7 @@ modules; only the generic layers (files that never mention the width plan, e.g.
 `PlanCanList`) are imported unchanged. -/
 
 namespace Cube.PlannerSpec
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty OAI.PowerSaving.Binary
 open Finset Filter Bench
 open Cube.WidthPlan
@@ -124,7 +126,7 @@ def blkN (k p : ℕ) : ℕ :=
   ((List.range (d k)).find? fun i => decide (p < Multiscale.Policy.prefixSize (L k) (d k) i)).getD (d k)
 
 /-- Alphabet bits of position `p` (the tape entry). -/
-def rN (k p : ℕ) : ℕ := Multiscale.Policy.blockBits (beta k) (blkN k p)
+def rN (k p : ℕ) : ℕ := Policy.bits k (blkN k p)
 
 /-- **Stage 1 (parameters).** The cube parameter tuple, in the slots of the multiscale tuple
 `PlanCanParams.params`: `(β, L, d)`, the block and position tapes, and
@@ -213,7 +215,7 @@ def members (k g : ℕ) : List (Sh k).Label := (Sh k).members (group k g)
 /-- **Stage 10 (charged tables).** As `Multiscale.PlannerSpec.charged`. -/
 def charged (k : ℕ) : TCharged.T :=
   (Tape.tab (nG k) fun g => ((members k g).length,
-      ((Multiscale.ChargedMask.coeff (Sh k).r (Sh k).p₀ (group k g).1 : ℚ) : ℂ) /
+      ((Multiscale.ChargedMask.coeffw (Sh k).x (group k g).1 : ℚ) : ℂ) /
         (2 : ℂ) ^ ((a k + 1) * f k),
       ofList 0 ((members k g).map (Sh k).labelCode)),
     Tape.tab (m k) (fun j => if h : j < m k then Shape.activeFlags (S := Sh k) ⟨j, h⟩ else Tape.empty _),

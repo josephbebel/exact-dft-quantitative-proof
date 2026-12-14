@@ -1,4 +1,5 @@
 import Submission.Cube.PlanStageLabelsKit
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -20,6 +21,7 @@ set_option linter.unusedVariables false
 Cube port of `Multiscale/PlanStageLabels.lean` (credit to its authors). The cube `b10`, `Cube.PlanStageCharged.inst91`, the generic `Multiscale.PlannerPoC.lift_moves`, and `Cube.PlanPortFacts2.vol_eq`/`V_le` in place of `PlanStageVTapes.vol_eq`/`V_le`. -/
 
 namespace Cube.PlanStageLabels
+variable [Cube.Policy.Cfg]
 open Multiscale
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Cube.PlannerSpec

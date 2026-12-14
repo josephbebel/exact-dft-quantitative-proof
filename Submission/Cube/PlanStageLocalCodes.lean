@@ -1,6 +1,7 @@
 import Submission.Multiscale.PlanStageLocalCodes
 import Submission.Cube.PlanStageTrees
 import Submission.Cube.PlanStageLocalCodesDry
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -18,6 +19,7 @@ read-backs of the parameter tuple in `Cube/PlanPortFacts3.lean`); cube names in
 `Cube.PlanStageTrees` shadow the multiscale ones. -/
 
 namespace Cube.PlanStageTrees
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM Cube.PlannerSpec
 open Multiscale.PlannerSpec (finTab maskCode flipCode TBank TCodes TState KeyEnc TKeys Desc Dir TTrees TVol
   TEnds TRoutes TSpec TGroup TCharged TLabel Cell can_of_prog)

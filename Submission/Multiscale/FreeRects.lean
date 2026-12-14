@@ -83,7 +83,7 @@ theorem one_le_auxDim_of_mem {σ : S.Key} (hσ : σ ∈ S.keyList B) : 1 ≤ S.a
   unfold freePairs at hvw
   have hdec := (List.mem_filter.mp hvw).2
   simp only [decide_eq_true_eq] at hdec
-  have hodd := hdec.1
+  have hodd := hdec.1.1
   have hne : (S.diff vw.1 vw.2).Nonempty := by
     rw [← Finset.card_pos]
     obtain ⟨k, hk⟩ := hodd

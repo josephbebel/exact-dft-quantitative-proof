@@ -1,6 +1,7 @@
-import Submission.Cube.Policy
+import Submission.Cube.SelectorCore
 import Submission.Multiscale.WidthPlan
 import Submission.AdaptiveNative.AdaptiveRootFreeDriver
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -10,8 +11,8 @@ Cube analogue of `Multiscale/WidthPlan.lean` (`R := 2^m`). From the Walsh width
 `k` this file fixes every parameter of the cube step, following `Cube.Policy`:
 
 * the label shape `shape k`: `L k` positions split into `d k` consecutive blocks
-  of sizes `blockSize`, position `p` of block `blk p` carrying
-  `blockBits (beta k) (blk p)` alphabet bits (the cube `beta`);
+  of sizes `blockSize` (all equal to `n₀`, `Policy.blockSize_eq`), position `p` of block
+  `blk p` carrying `Policy.bits k (blk p)` alphabet bits;
 * `m k` real queries (odd eventually), `t k = (m k+1)/2`, `a k = auxDim`,
   `R k = slots k = 2^m` grade rows (all used: one chunk per bank),
   `reserve k = m`, `W k = 2^labelBits`;
@@ -20,11 +21,12 @@ Cube analogue of `Multiscale/WidthPlan.lean` (`R := 2^m`). From the Walsh width
 
 The arithmetic facts consumed by `Cube.GenericStepRAM.step_ok_full` are proved
 here: `low + tail = k` always, and eventually `f > 0`, `Odd m`, `2t = m+1` and
-`2^k = groups · capacity W (2^low) slots`. Also: `labelBits = capacity β`, the
+`2^k = groups · capacity W (2^low) slots`. Also: `labelBits = log₂ W` (`Policy.logW`), the
 capacity test `2·4^L·m ≤ W`, `a + 1 ≤ Q`, the caps, and the margins in the form
 the ledger uses (`width_margin_f`, `ordinary_scale`). -/
 
 namespace Cube.WidthPlan
+variable [Cube.Policy.Cfg]
 open Finset Filter
 open Multiscale (Shape)
 open Cube.Policy (beta L d)
@@ -33,17 +35,11 @@ noncomputable section
 
 /-! ## Blocks -/
 
-theorem L_pos (k : ℕ) : 1 ≤ L k := (Policy.beta_feasible k).1
+theorem L_pos (k : ℕ) : 1 ≤ L k := Policy.L_pos k
 
-theorem L_odd (k : ℕ) : Odd (L k) := by
-  have h := L_pos k
-  revert h
-  unfold L Multiscale.Policy.oddL; dsimp only; split_ifs with h
-  · intro _; exact Nat.odd_iff.2 h
-  · intro h'; rw [Nat.odd_iff]; omega
+theorem L_odd (k : ℕ) : Odd (L k) := Policy.L_odd k
 
-theorem d_pos (k : ℕ) : 0 < d k := by
-  unfold d Multiscale.Policy.blocks; omega
+theorem d_pos (k : ℕ) : 0 < d k := Policy.d_pos k
 
 theorem prefix_last (k : ℕ) : Multiscale.Policy.prefixSize (L k) (d k) (d k - 1) = L k := by
   unfold Multiscale.Policy.prefixSize
@@ -62,21 +58,61 @@ theorem blk_lt (k : ℕ) (p : Fin (L k)) : blk k p < d k := by
   have := d_pos k
   omega
 
-/-- The label shape at width `k`. -/
+/-- The block of a position is `p / n₀`. -/
+theorem blk_eq (k : ℕ) (p : Fin (L k)) : blk k p = p.val / Policy.n0 k := by
+  have hn := Policy.n0_pos k
+  unfold blk
+  rw [Nat.find_eq_iff]
+  simp only [Policy.prefixSize_eq]
+  refine ⟨Nat.lt_mul_div_succ _ (by omega), fun j hj => ?_⟩
+  rw [not_lt]
+  calc Policy.n0 k * (j + 1) ≤ Policy.n0 k * (p.val / Policy.n0 k) := Nat.mul_le_mul_left _ hj
+    _ ≤ p.val := Nat.mul_div_le _ _
+
+/-- Position weights are the selector's block weights of the reversed block. -/
+theorem r_eq_rw (k : ℕ) (p : Fin (L k)) :
+    Policy.bits k (blk k p) = SelectorCore.rw k (SelectorCore.eqv k p).1 := by
+  unfold SelectorCore.rw
+  congr 1
+  rw [Fin.val_rev, SelectorCore.eqv_fst, blk_eq]
+  have hn := Policy.n0_pos k
+  have hp : p.val < d k * Policy.n0 k := lt_of_lt_of_eq p.2 (Policy.L_eq k)
+  have : p.val / Policy.n0 k < d k := Nat.div_lt_of_lt_mul (by rwa [mul_comm] at hp)
+  change p.val / Policy.n0 k = d k - (d k - 1 - p.val / Policy.n0 k + 1)
+  generalize p.val / Policy.n0 k = t at this ⊢
+  omega
+
+open SelectorCore (k₀ xsel survSel eqv) in
+/-- The label shape at width `k`. The charged weight is the selector weight
+`SelectorCore.xsel k₀ k` of the block type (`typeOf (eqv k)`): the solved exact-mass weight from
+the threshold `k₀` on, the split-tie lighter half `x₀` below. The charged sets are decided by the
+integer band word `2ω(J) ≤ ω(univ) + ⌊8 δn β L / δd⌋` (`Policy.band`) (the upper side of
+`Multiscale.SelectorBand.bandN`), not by a test on the coefficient. The free plan keeps the odd
+sets whose block type survives (`survSel`: not heavy at the policy's cutoff `θn/θd` from `k₀`
+on). -/
 def shape (k : ℕ) : Shape where
   L := L k
-  r p := Multiscale.Policy.blockBits (beta k) (blk k p)
+  r p := Policy.bits k (blk k p)
   blk := blk k
   d := d k
   blk_lt := blk_lt k
   p₀ := ⟨0, L_pos k⟩
+  x U := xsel k₀ k (Multiscale.SelectorSplit.typeOf (eqv k) U)
+  x_compl := Multiscale.SelectorSplit.complementary_typeOf (eqv k) _ (SelectorCore.xsel_compl k₀ k)
+  chargedOK J := decide (2 * Multiscale.ChargedMask.omega (fun p => Policy.bits k (blk k p)) J ≤
+    Multiscale.ChargedMask.omega (fun p => Policy.bits k (blk k p)) univ + Policy.band k)
+  chargedOK_spec J h := decide_eq_true (Multiscale.SelectorBand.coeffw_type_band (eqv k) _
+    (SelectorCore.rw k) (r_eq_rw k) (Policy.band k) (xsel k₀ k) (SelectorCore.xsel_support k₀ k) J h)
+  surv D := survSel k₀ k (Multiscale.SelectorSplit.typeOf (eqv k) D)
+  surv_cancel := Multiscale.SelectorSplit.surv_cancel_of_charMask (eqv k) (L_pos k) (xsel k₀ k)
+    (survSel k₀ k) (SelectorCore.k₀_cancel k)
 
 theorem shape_L (k : ℕ) : (shape k).L = L k := rfl
 
 theorem hL (k : ℕ) : Odd (shape k).L := L_odd k
 
 theorem r_pos (k : ℕ) (p : Fin (shape k).L) : 0 < (shape k).r p :=
-  (Policy.beta_feasible k).2.1 _ (blk_lt k p)
+  Policy.bits_pos k _ (blk_lt k p)
 
 /-- The concrete banks: greedy covers for the shape of width `k`. -/
 def banks (k : ℕ) : (shape k).Banks := (shape k).greedyBanks
@@ -84,6 +120,56 @@ def banks (k : ℕ) : (shape k).Banks := (shape k).greedyBanks
 theorem banks_cover (k : ℕ) :
     ∀ v w : (shape k).Label, Odd ((shape k).diff v w).card → (banks k).Covered v w :=
   (shape k).greedyBanks_covered (r_pos k)
+
+/-! ## The shape and the selector types -/
+
+/-- Shape block `b` is selector block `d − 1 − b`. -/
+theorem blockRev (k : ℕ) : (shape k).BlockRev (SelectorCore.eqv k) := fun p => by
+  apply Fin.ext
+  have h1 := SelectorCore.eqv_fst k p
+  have h2 := blk_eq k p
+  rw [Fin.val_rev]
+  change ((SelectorCore.eqv k p).1 : ℕ) = d k - (blk k p + 1)
+  rw [h1, h2]
+  omega
+
+/-- The integer survivor test on block types is the test on selector types. -/
+theorem heavy_dtype_iff (k θn θd : ℕ) (D : Finset (Fin (shape k).L)) :
+    Selector.SurvivorTest.Heavy θn θd (Policy.n0 k) ((shape k).dtype D) ↔
+      Selector.SurvivorTest.Heavy θn θd (Policy.n0 k)
+        (Multiscale.SelectorSplit.typeOf (SelectorCore.eqv k) D) :=
+  Multiscale.Shape.heavy_dtype_iff (blockRev k) θn θd D
+
+/-- The survivor flag of the shape: from `k₀` on, the type of `D` is not heavy. -/
+theorem surv_eq (k : ℕ) (D : Finset (Fin (shape k).L)) :
+    (shape k).surv D = if SelectorCore.k₀ ≤ k then
+      !decide (Selector.SurvivorTest.Heavy Policy.S₀.P.θn Policy.S₀.P.θd (Policy.n0 k)
+        ((shape k).dtype D)) else true := by
+  change SelectorCore.survSel _ k _ = _
+  unfold SelectorCore.survSel
+  split_ifs
+  · rw [decide_eq_decide.2 (heavy_dtype_iff k _ _ D)]
+  · rfl
+
+/-- The survivor flag on block counts (the form read by the key stage). -/
+theorem surv_eq_filter (k : ℕ) (D : Finset (Fin (shape k).L)) :
+    (shape k).surv D = if SelectorCore.k₀ ≤ k then
+      !decide (Selector.SurvivorTest.Heavy Policy.S₀.P.θn Policy.S₀.P.θd (Policy.n0 k)
+        fun i : Fin (d k) => (D.filter fun p => blk k p = i.val).card) else true := by
+  have h : (fun i : Fin (shape k).d => (D.filter fun p => blk k p = i.val).card) =
+      (shape k).dtype D := by
+    funext i
+    simp only [Shape.dtype, Shape.block, filter_mem_eq_inter.symm]
+    congr 1
+    ext p
+    simp only [mem_filter, mem_univ, true_and]
+    rfl
+  rw [surv_eq]
+  split_ifs
+  · change _ = (!decide (Selector.SurvivorTest.Heavy Policy.S₀.P.θn Policy.S₀.P.θd (Policy.n0 k)
+      fun i : Fin (shape k).d => (D.filter fun p => blk k p = i.val).card))
+    rw [h]
+  · rfl
 
 /-! ## Parameters -/
 
@@ -222,25 +308,27 @@ theorem size_eq (k i : ℕ) (hi : i < d k) :
   exact (Finset.sum_eq_sum_iff_of_le hle).mp hsum i (mem_range.mpr hi)
 
 theorem r_of_block (k i : ℕ) (p : Fin (shape k).L) (hp : p ∈ (shape k).block i) :
-    (shape k).r p = Multiscale.Policy.blockBits (beta k) i := by
+    (shape k).r p = Policy.bits k i := by
   unfold Shape.block at hp
   rw [mem_filter] at hp
-  change Multiscale.Policy.blockBits (beta k) (blk k p) = _
+  change Policy.bits k (blk k p) = _
   rw [show blk k p = i from hp.2]
 
-theorem labelBits_eq (k : ℕ) : labelBits k = Multiscale.Policy.capacity (beta k) := by
+theorem labelBits_eq (k : ℕ) : labelBits k = Policy.logW k := by
   unfold labelBits
-  rw [← sum_block_bits (shape k)]
-  unfold Multiscale.Policy.capacity
+  rw [← sum_block_bits (shape k), Policy.logW_eq]
   apply sum_congr rfl
   intro i hi
   rw [sum_congr rfl (fun p hp => r_of_block k i p hp), sum_const, smul_eq_mul]
   change (shape k).size i * _ = _
   rw [size_eq k i (mem_range.mp hi)]
-  rfl
 
 theorem labelBits_ge (k : ℕ) : 2 * L k + Policy.z k + 2 ≤ labelBits k := by
   rw [labelBits_eq]; exact Policy.capacity_ge k
+
+/-- The capacity test with the selector band: `2L + z + 2 + band ≤ labelBits`. -/
+theorem labelBits_band_ge (k : ℕ) : 2 * L k + Policy.z k + 2 + Policy.band k ≤ labelBits k := by
+  rw [labelBits_eq]; exact Policy.capacity_band_ge k
 
 /-- The capacity test of the cube: `W ≥ 2·4^L·m`. -/
 theorem capacity_test (k : ℕ) : 2 * (4 ^ L k * m k) ≤ W k := by
@@ -251,15 +339,15 @@ theorem sum_two_pow_r_le (k : ℕ) : ∑ p : Fin (shape k).L, 2 ^ (shape k).r p 
       ∑ i ∈ range (d k), ∑ p ∈ univ.filter (fun p => (shape k).blk p = i), 2 ^ (shape k).r p :=
     (Finset.sum_fiberwise_of_maps_to (fun p _ => mem_range.mpr (blk_lt k p)) _).symm
   rw [hfib]
-  unfold Policy.Q
+  rw [Policy.Q_eq]
   apply Finset.sum_le_sum
   intro i _
   have : ∀ p ∈ univ.filter (fun p => (shape k).blk p = i),
       2 ^ (shape k).r p = 2 ^ Policy.bits k i := by
     intro p hp
     rw [mem_filter] at hp
-    show 2 ^ Multiscale.Policy.blockBits (beta k) (blk k p) = _
-    rw [show blk k p = i from hp.2]; rfl
+    show 2 ^ Policy.bits k (blk k p) = _
+    rw [show blk k p = i from hp.2]
   rw [Finset.sum_congr rfl this, sum_const, smul_eq_mul]
   exact Nat.mul_le_mul_right _ (block_card_le k i)
 
@@ -277,25 +365,9 @@ theorem aux_succ_le (k : ℕ) : a k + 1 ≤ Policy.Q k := by
 
 /-! ## Eventual positivity of the fold count -/
 
-private theorem bitsAt_le (β S : ℕ) : Multiscale.Policy.bitsAt β S ≤ 2 * β := by
-  unfold Multiscale.Policy.bitsAt
-  have h : 2 ^ (2 * β) * 8 ^ (2 * S) / 17 ^ (2 * S) ≤ 2 ^ (2 * β) := by
-    apply Nat.div_le_of_le_mul
-    rw [Nat.mul_comm]
-    exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by norm_num) _)
-  rcases Nat.eq_zero_or_pos (2 ^ (2 * β) * 8 ^ (2 * S) / 17 ^ (2 * S)) with h0 | h0
-  · rw [h0]; simp
-  · exact (Nat.log_mono_right h).trans (Nat.log_pow (by norm_num) _).le
+theorem r_le (k : ℕ) (p : Fin (shape k).L) : (shape k).r p ≤ 2 * beta k := Policy.bits_le _ _
 
-theorem r_le (k : ℕ) (p : Fin (shape k).L) : (shape k).r p ≤ 2 * beta k := bitsAt_le _ _
-
-theorem L_le_beta (k : ℕ) : L k ≤ beta k := by
-  have h3 : 3 ^ L k ≤ 2 ^ beta k := by
-    have : L k ≤ Nat.log 3 (2 ^ beta k) := by
-      unfold L Multiscale.Policy.oddL; dsimp only; split_ifs <;> omega
-    exact (Nat.pow_le_pow_right (by norm_num) this).trans (Nat.pow_log_le_self 3 (by positivity))
-  have h2 : 2 ^ L k ≤ 3 ^ L k := Nat.pow_le_pow_left (by norm_num) _
-  exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 (h2.trans h3)
+theorem L_le_beta (k : ℕ) : L k ≤ beta k := Policy.L_le_beta k
 
 theorem labelBits_le (k : ℕ) : labelBits k ≤ L k * (2 * beta k) := by
   unfold labelBits Shape.labelBits

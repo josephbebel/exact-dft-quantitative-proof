@@ -27,7 +27,7 @@ def ChargedPiecesRun (U : Data) : Prop :=
     (PreparedGradeBoundaryRAM.piece h (S.chargedPrepared m f t src dst hL).2.2.2 U k).val =
       ChargedRectangleBoundaryRAM.image h f (S.members ((S.chargedGroups).getD k (∅, fun _ => 0))).length
         ((2 * t).choose dst) (2 ^ (f * (2 * (m + S.auxDim))))
-        (((ChargedMask.coeff S.r S.p₀ ((S.chargedGroups).getD k (∅, fun _ => 0)).1 : ℚ) : ℂ) /
+        (((ChargedMask.coeffw S.x ((S.chargedGroups).getD k (∅, fun _ => 0)).1 : ℚ) : ℂ) /
           (2 : ℂ) ^ ((S.auxDim + 1) * f))
         ((S.chargedPlan m f t src dst hL ((S.chargedGroups).getD k (∅, fun _ => 0))).1.2.2)
         ((S.chargedPlan m f t src dst hL ((S.chargedGroups).getD k (∅, fun _ => 0))).2) U
@@ -256,15 +256,18 @@ theorem image_setOf : (range (2 ^ S.L)).image S.setOf = univ := by
 
 omit hL in
 theorem chargedSets_sum (G : Finset (Fin S.L) → ℂ) :
-    ((S.chargedSets).map fun J => ((ChargedMask.coeff S.r S.p₀ J : ℚ) : ℂ) * G J).sum =
-      ∑ J, ((ChargedMask.coeff S.r S.p₀ J : ℚ) : ℂ) * G J := by
+    ((S.chargedSets).map fun J => ((ChargedMask.coeffw S.x J : ℚ) : ℂ) * G J).sum =
+      ∑ J, ((ChargedMask.coeffw S.x J : ℚ) : ℂ) * G J := by
   unfold chargedSets
   rw [sum_filter_list _ _ _ ?_]
   · rw [List.map_map, ← List.sum_toFinset _ List.nodup_range, List.toFinset_range, ← image_setOf,
       Finset.sum_image setOf_injOn]
     exact Finset.sum_congr rfl fun _ _ => rfl
   · intro J hJ
-    have : ChargedMask.coeff S.r S.p₀ J = 0 := by simpa using hJ
+    have : ChargedMask.coeffw S.x J = 0 := by
+      by_contra h
+      rw [S.chargedOK_spec J h] at hJ
+      exact Bool.noConfusion hJ
     simp [this]
 
 omit hL in
@@ -283,8 +286,8 @@ omit hL in
 theorem groups_sum (hlab : LabelFacts S) (w : S.Label) (Ψ : Finset (Fin S.L) → ℂ)
     (Ψ' : Finset (Fin S.L) × S.Label → ℂ) (hΨ : ∀ g, S.Agree g.1 w g.2 → Ψ' g = Ψ g.1) :
     ((S.chargedGroups).map fun g =>
-        if w ∈ S.members g then ((ChargedMask.coeff S.r S.p₀ g.1 : ℚ) : ℂ) * Ψ' g else 0).sum =
-      ∑ J, ((ChargedMask.coeff S.r S.p₀ J : ℚ) : ℂ) * Ψ J := by
+        if w ∈ S.members g then ((ChargedMask.coeffw S.x g.1 : ℚ) : ℂ) * Ψ' g else 0).sum =
+      ∑ J, ((ChargedMask.coeffw S.x J : ℚ) : ℂ) * Ψ J := by
   unfold chargedGroups
   rw [sum_flatMap, ← chargedSets_sum]
   congr 1
@@ -301,8 +304,8 @@ theorem groups_sum (hlab : LabelFacts S) (w : S.Label) (Ψ : Finset (Fin S.L) �
     intro p hp
     simp [a0, hp]
   have hsum : ∑ a ∈ (S.labels.filter fun a => decide (∀ p ∉ J, a p = 0)).toFinset,
-      (if a = a0 then ((ChargedMask.coeff S.r S.p₀ J : ℚ) : ℂ) * Ψ J else 0) =
-      ((ChargedMask.coeff S.r S.p₀ J : ℚ) : ℂ) * Ψ J :=
+      (if a = a0 then ((ChargedMask.coeffw S.x J : ℚ) : ℂ) * Ψ J else 0) =
+      ((ChargedMask.coeffw S.x J : ℚ) : ℂ) * Ψ J :=
     (Finset.sum_eq_single a0 (fun b _ hb => ite_eq_right hb) (fun h => absurd ha0 h)).trans (ite_eq_left rfl)
   rw [← hsum]
   apply Finset.sum_congr rfl
@@ -374,7 +377,7 @@ theorem piece_cell (U : Data) (hrun : ChargedPiecesRun hL t src dst h (m := m) (
     let Ms := S.members g
     cell ((PreparedGradeBoundaryRAM.pieceImage h (S.chargedPrepared m f t src dst hL).2.2.2 U).look k
         (Tape.empty _)) idx r ((bits _).loc (original m S.auxDim f y)) =
-      ((ChargedMask.coeff S.r S.p₀ g.1 : ℚ) : ℂ) * ∑ j : Fin m,
+      ((ChargedMask.coeffw S.x g.1 : ℚ) : ℂ) * ∑ j : Fin m,
         if (rankTape t j.val src dst).look r 0 = 0 then 0 else
           ∑ l : Fin Ms.length, ∑ x : Addr S m f,
             (S.frames hL S.auxIndex).bundle (Ms.getD l (S.labelOf 0)) (Ms.getD idx (S.labelOf 0)) j y x *
@@ -480,13 +483,13 @@ theorem charged_value (hlab : LabelFacts S) (hf : 0 < f) (U : Data) (hrun : Char
       (Tape.empty _)) e.2 r xo)).trans ?_
   refine (sum_filterMap _ _ _).trans ?_
   rw [List.map_congr_left (g := fun a : (Finset (Fin S.L) × S.Label) × ℕ =>
-    if w ∈ S.members a.1 then ((ChargedMask.coeff S.r S.p₀ a.1.1 : ℚ) : ℂ) *
+    if w ∈ S.members a.1 then ((ChargedMask.coeffw S.x a.1.1 : ℚ) : ℂ) *
       gVal hL t src dst U w r y a.1 else 0) ?_]
   · rw [show (fun a : (Finset (Fin S.L) × S.Label) × ℕ =>
-        if w ∈ S.members a.1 then ((ChargedMask.coeff S.r S.p₀ a.1.1 : ℚ) : ℂ) *
+        if w ∈ S.members a.1 then ((ChargedMask.coeffw S.x a.1.1 : ℚ) : ℂ) *
           gVal hL t src dst U w r y a.1 else 0) =
         (fun g : Finset (Fin S.L) × S.Label =>
-        if w ∈ S.members g then ((ChargedMask.coeff S.r S.p₀ g.1 : ℚ) : ℂ) *
+        if w ∈ S.members g then ((ChargedMask.coeffw S.x g.1 : ℚ) : ℂ) *
           gVal hL t src dst U w r y g else 0) ∘ Prod.fst from rfl, ← List.map_map,
       List.zipIdx_map_fst]
     rw [groups_sum hlab w (sVal hL t src dst U w r y) (gVal hL t src dst U w r y)

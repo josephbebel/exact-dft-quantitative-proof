@@ -1,4 +1,5 @@
 import Submission.Cube.PlanStageParams
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -10,6 +11,7 @@ restated here for the cube tuple), used by the cube ports of the stages A1 (code
 A2 (keys), C1 (ranks) and D1 (volume tapes). -/
 
 namespace Cube.PlanPortFacts
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM
 open Cube.Policy (beta L d)
 open Cube.PlannerSpec (params blkN rN)

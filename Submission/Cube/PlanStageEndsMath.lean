@@ -1,5 +1,6 @@
 import Submission.Multiscale.PlanStageEndsMath
 import Submission.Cube.PlanStageParams
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -30,6 +31,7 @@ layer `Multiscale/PlanStageEndsRAM.lean` (`key_moves`, stated with these `srcM`/
 applies verbatim to the cube tables `Tsrc`/`Tdst`. -/
 
 namespace Cube.PlanStageEnds
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.Binary Finset
 open Multiscale.ChartDigits
 open Multiscale (Shape)

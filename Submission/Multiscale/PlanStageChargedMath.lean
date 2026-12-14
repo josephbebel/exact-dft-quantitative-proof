@@ -216,12 +216,13 @@ theorem tot_eq (k : ℕ) : WidthPlan.labelBits k = ∑ p ∈ range (Lk k), rL k 
   PlanStageCodes.labelBits_eq' k
 
 theorem coeff_k (k n : ℕ) :
-    ChargedMask.coeff (Sh k).r (Sh k).p₀ ((Sh k).setOf n) = (2 : ℚ)⁻¹ ^ (Lk k - 1) *
+    ChargedMask.coeffw (Sh k).x ((Sh k).setOf n) = (2 : ℚ)⁻¹ ^ (Lk k - 1) *
       (2 ^ pcN (Lk k) n * ((posK k n : ℚ) - (negK k n : ℚ))) :=
-  coeff_setL (Sh k).r (rL k) (rL_hr k) _ (tot_eq k) (Sh k).p₀ n
+  (ChargedMask.coeffw_ind _ _ _).trans
+    (coeff_setL (Sh k).r (rL k) (rL_hr k) _ (tot_eq k) (Sh k).p₀ n)
 
 theorem coeff_ne_iff (k n : ℕ) :
-    ChargedMask.coeff (Sh k).r (Sh k).p₀ ((Sh k).setOf n) ≠ 0 ↔ posK k n ≠ negK k n := by
+    ChargedMask.coeffw (Sh k).x ((Sh k).setOf n) ≠ 0 ↔ posK k n ≠ negK k n := by
   rw [coeff_k]
   have h1 : (2 : ℚ)⁻¹ ^ (Lk k - 1) ≠ 0 := pow_ne_zero _ (by norm_num)
   have h2 : (2 : ℚ) ^ pcN (Lk k) n ≠ 0 := pow_ne_zero _ (by norm_num)
@@ -500,7 +501,7 @@ def coefC (k n : ℕ) : ℂ :=
     ((2 : ℂ) ^ ((WidthPlan.a k + 1) * WidthPlan.f k))⁻¹
 
 theorem coef_eq (k g : ℕ) (hg : g < nG k) :
-    ((ChargedMask.coeff (Sh k).r (Sh k).p₀ (group k g).1 : ℚ) : ℂ) /
+    ((ChargedMask.coeffw (Sh k).x (group k g).1 : ℚ) : ℂ) /
       (2 : ℂ) ^ ((WidthPlan.a k + 1) * WidthPlan.f k) = coefC k (gJ k g) := by
   rw [group_eq k g hg, coeff_k, coefC]
   push_cast

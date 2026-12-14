@@ -1,6 +1,7 @@
 import Submission.Cube.BankBill
 import Submission.Cube.PlannerSpec
 import Submission.Multiscale.InputsWidth
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -27,6 +28,7 @@ sentinel widths are priced once on top of the bill). `mkBankFields` builds
 `PlannerSpec.BankFields` from the three counting bounds. -/
 
 namespace Cube.BankInst
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Filter
 open AdaptiveDFT
 open AdaptiveDFT.AdaptiveAxisPassRAM (ChildPort)
@@ -82,9 +84,7 @@ theorem rowShape_of (k : ℕ) (r : Data) (hr : Rectangular (W k) 1 (2 ^ (2 * (m 
 
 /-! ## Caps -/
 
-theorem shape_d_le (k : ℕ) : (shape k).d ≤ (shape k).L := by
-  show max 1 (Nat.sqrt (L k)) ≤ L k
-  exact max_le (L_pos k) (Nat.sqrt_le_self _)
+theorem shape_d_le (k : ℕ) : (shape k).d ≤ (shape k).L := Policy.d_le_L k
 
 theorem poly_le (X : ℕ) (hX : 1 ≤ X) (c j : ℕ) (hc : c ≤ 81) (hj : j ≤ 21) :
     c * X ^ j ≤ (X + 2) ^ 25 :=

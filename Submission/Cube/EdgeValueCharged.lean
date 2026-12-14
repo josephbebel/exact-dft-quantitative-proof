@@ -30,7 +30,7 @@ def ChargedRun1 (j : Fin m) (U : Data) : Prop :=
     (PreparedGradeBoundaryRAM.piece h (chargedPrepared1 m f t hL j).2.2.2 U k).val =
       ChargedRectangleBoundaryRAM.image h f (S.members ((S.chargedGroups).getD k (∅, fun _ => 0))).length
         ((2 * t).choose 0) (2 ^ (f * (2 * (m + S.auxDim))))
-        (((ChargedMask.coeff S.r S.p₀ ((S.chargedGroups).getD k (∅, fun _ => 0)).1 : ℚ) : ℂ) /
+        (((ChargedMask.coeffw S.x ((S.chargedGroups).getD k (∅, fun _ => 0)).1 : ℚ) : ℂ) /
           (2 : ℂ) ^ ((S.auxDim + 1) * f))
         ((chargedPlan1 m f t hL ((S.chargedGroups).getD k (∅, fun _ => 0)) j).1.2.2)
         ((chargedPlan1 m f t hL ((S.chargedGroups).getD k (∅, fun _ => 0)) j).2) U
@@ -133,7 +133,7 @@ theorem piece_cell1 (j : Fin m) (U : Data) (hrun : ChargedRun1 t hL h (f := f) j
     let Ms := S.members g
     cell ((PreparedGradeBoundaryRAM.pieceImage h (chargedPrepared1 m f t hL j).2.2.2 U).look k
         (Tape.empty _)) idx 0 ((bits _).loc (original m S.auxDim f y)) =
-      ((ChargedMask.coeff S.r S.p₀ g.1 : ℚ) : ℂ) *
+      ((ChargedMask.coeffw S.x g.1 : ℚ) : ℂ) *
         ∑ l : Fin Ms.length, ∑ x : Addr S m f,
           (S.frames hL S.auxIndex).bundle (Ms.getD l (S.labelOf 0)) (Ms.getD idx (S.labelOf 0)) j y x *
             cell U (S.labelCode (Ms.getD l (S.labelOf 0))) 0 ((bits _).loc (original m S.auxDim f x)) := by
@@ -230,13 +230,13 @@ theorem charged_value1 (hlab : LabelFacts S) (hf : 0 < f) (j : Fin m) (U : Data)
     ((PreparedGradeBoundaryRAM.pieceImage h P.2.2.2 U).look e.1 (Tape.empty _)) e.2 0 xo)).trans ?_
   refine (sum_filterMap _ _ _).trans ?_
   rw [List.map_congr_left (g := fun a : (Finset (Fin S.L) × S.Label) × ℕ =>
-    if w ∈ S.members a.1 then ((ChargedMask.coeff S.r S.p₀ a.1.1 : ℚ) : ℂ) *
+    if w ∈ S.members a.1 then ((ChargedMask.coeffw S.x a.1.1 : ℚ) : ℂ) *
       gVal1 hL j U w y a.1 else 0) ?_]
   · rw [show (fun a : (Finset (Fin S.L) × S.Label) × ℕ =>
-        if w ∈ S.members a.1 then ((ChargedMask.coeff S.r S.p₀ a.1.1 : ℚ) : ℂ) *
+        if w ∈ S.members a.1 then ((ChargedMask.coeffw S.x a.1.1 : ℚ) : ℂ) *
           gVal1 hL j U w y a.1 else 0) =
         (fun g : Finset (Fin S.L) × S.Label =>
-        if w ∈ S.members g then ((ChargedMask.coeff S.r S.p₀ g.1 : ℚ) : ℂ) *
+        if w ∈ S.members g then ((ChargedMask.coeffw S.x g.1 : ℚ) : ℂ) *
           gVal1 hL j U w y g else 0) ∘ Prod.fst from rfl, ← List.map_map,
       List.zipIdx_map_fst]
     rw [groups_sum hlab w (sVal1 hL j U w y) (gVal1 hL j U w y) (gVal1_eq hL hlab j U w y)]

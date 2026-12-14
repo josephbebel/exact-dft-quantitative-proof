@@ -2,6 +2,7 @@ import Submission.Multiscale.PlanStageLocalCodesMath
 import Submission.Cube.PlanStageTreesDry
 import Submission.Multiscale.PlanStageSpectraBounds
 import Submission.Multiscale.KeyFacts
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -29,6 +30,7 @@ read-backs of the parameter tuple in `Cube/PlanPortFacts3.lean`); cube names in
 `range_ell_eq` `pack_toLocal`) are imported unchanged from `Multiscale.PlanStageTrees`. -/
 
 namespace Cube.PlanStageTrees
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty OAI.PowerSaving.Binary
 open Finset
 open Cube.WidthPlan Cube.PlannerSpec

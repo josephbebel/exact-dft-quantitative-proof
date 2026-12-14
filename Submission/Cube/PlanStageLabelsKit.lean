@@ -1,4 +1,5 @@
 import Submission.Cube.PlanStageLabelsMath
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -16,6 +17,7 @@ clamped below `2(m+a)` (`wbXG`: a column word has `2(m+a)` bits), every other wo
 Cube port of `Multiscale/PlanStageLabelsKit.lean` (credit to its authors). The generic `Multiscale.PlanStageEnds` row words (`G_eq`, `G_ite`, `G_mod2`, `frow_grain`) are imported unchanged. -/
 
 namespace Cube.PlanStageLabels
+variable [Cube.Policy.Cfg]
 open Multiscale
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Cube.PlannerSpec (b1 small smallExp Sh)

@@ -5,6 +5,7 @@ import Submission.Multiscale.PlannerSpec
 import Submission.Multiscale.PlanCounting
 import Submission.Multiscale.InputsWidth
 import Submission.Multiscale.PlanTreeFacts
+set_option linter.unusedSectionVars false
 
 /-! # D2 helper: numeric forms of the tree tables (work item D2 of `PlannerSpec`)
 
@@ -24,6 +25,7 @@ are imported unchanged from `Multiscale.PlanStageTrees`. -/
 set_option autoImplicit false
 
 namespace Cube.PlanStageTrees
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty OAI.PowerSaving.Binary
 open Finset
 open Cube.WidthPlan Cube.PlannerSpec

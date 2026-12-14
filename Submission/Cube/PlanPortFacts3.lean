@@ -1,4 +1,5 @@
 import Submission.Cube.PlanStageParams
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -12,6 +13,7 @@ read by the cube port of the D2 trees stage (`Cube/PlanStageTrees*.lean`,
 `Cube.PlanStageParams.blkN_eq`/`rN_eq`. -/
 
 namespace Cube.PlanPortFacts3
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM
 open Cube.PlannerSpec
 open Cube.Policy (beta L d)

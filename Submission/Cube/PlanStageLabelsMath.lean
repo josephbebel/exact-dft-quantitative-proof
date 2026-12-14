@@ -1,4 +1,5 @@
 import Submission.Cube.PlanStageCharged
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -17,6 +18,7 @@ Here `rr = rL k` (letter widths), `oo` reads the out-offset table `finTab L outO
 Cube port of `Multiscale/PlanStageLabelsMath.lean` (credit to its authors). The column words `chargedDstNat`, `chargedSrcNat`, `chirpNat` and their chart lemmas (`Multiscale.ChartDigits`) are generic and imported unchanged; the tables read the cube width plan. -/
 
 namespace Cube.PlanStageLabels
+variable [Cube.Policy.Cfg]
 open Multiscale
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.Binary Finset
 open Cube.PlannerSpec

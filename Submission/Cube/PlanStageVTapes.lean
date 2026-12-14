@@ -1,5 +1,6 @@
 import Submission.Cube.PlanPortFacts
 import Submission.Multiscale.PlannerPoC
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -20,6 +21,7 @@ Cube port of `Multiscale/PlanStageVTapes.lean` (credit to its authors).
 The parameters `m`, `a`, `f` are read from the `params` tuple of the `b5` environment. -/
 
 namespace Cube.PlanStageVTapes
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Bench Filter
 open Cube.WidthPlan Cube.PlannerSpec
 open Multiscale.PlannerSpec (Cell can_of_prog TVol)

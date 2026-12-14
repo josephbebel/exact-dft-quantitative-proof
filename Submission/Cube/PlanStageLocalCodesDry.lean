@@ -1,5 +1,6 @@
 import Submission.Multiscale.PlanStageLocalCodesDry
 import Submission.Cube.PlanStageLocalCodesMath
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -17,6 +18,7 @@ read-backs of the parameter tuple in `Cube/PlanPortFacts3.lean`); cube names in
 `insN_le` `insG`) are imported unchanged from `Multiscale.PlanStageTrees`. -/
 
 namespace Cube.PlanStageTrees
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty Finset Bench
 open Cube.WidthPlan Cube.PlannerSpec
 open Multiscale (Shape)

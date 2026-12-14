@@ -124,12 +124,14 @@ theorem card_vanish (J : Finset (Fin S.L)) :
     rw [if_neg hp.2, card_singleton]
   rw [h1, h2, mul_one]
 
-/-- Sharp group count: `|chargedGroups| ≤ 2^L · 2^(labelBits/2)`. -/
-theorem chargedGroups_length_sharp :
-    (S.chargedGroups).length ≤ 2 ^ S.L * 2 ^ (S.labelBits / 2) := by
+/-- Group count when every set passing the charged test is in the band
+`2ω(J) ≤ labelBits + b`: `|chargedGroups| ≤ 2^L · 2^((labelBits + b)/2)`. -/
+theorem chargedGroups_length_ok (b : ℕ)
+    (hok : ∀ J, S.chargedOK J = true → 2 * ChargedMask.omega S.r J ≤ S.labelBits + b) :
+    (S.chargedGroups).length ≤ 2 ^ S.L * 2 ^ ((S.labelBits + b) / 2) := by
   classical
   unfold Shape.chargedGroups
-  refine (InputsWidth.flatMap_length_le _ _ (2 ^ (S.labelBits / 2)) ?_).trans
+  refine (InputsWidth.flatMap_length_le _ _ (2 ^ ((S.labelBits + b) / 2)) ?_).trans
     (Nat.mul_le_mul_right _ ?_)
   · intro J hJ
     rw [List.length_map, Enum.length_filter_of_complete _ S.labels_nodup_of_code
@@ -140,16 +142,36 @@ theorem chargedGroups_length_sharp :
     rw [hc, card_vanish]
     apply Nat.pow_le_pow_right (by norm_num)
     unfold Shape.chargedSets at hJ
-    have hJ' := (List.mem_filter.mp hJ).2
-    have hne : ChargedMask.coeff S.r S.p₀ J ≠ 0 := by simpa using hJ'
-    have := ChargedMask.coeff_support S.r S.p₀ J hne
+    have := hok J (List.mem_filter.mp hJ).2
     unfold ChargedMask.omega at this
-    have hlb : ∑ p : Fin S.L, S.r p = S.labelBits := rfl
-    rw [show (∑ p ∈ (univ : Finset (Fin S.L)), S.r p) = S.labelBits from hlb] at this
     omega
   · unfold Shape.chargedSets
     refine (List.length_filter_le _ _).trans ?_
     rw [List.length_map, List.length_range]
+
+/-- Group count under a band bound on the support of the charged weight, when the charged
+test keeps only nonzero coefficients (the default test):
+`|chargedGroups| ≤ 2^L · 2^((labelBits + b)/2)`. -/
+theorem chargedGroups_length_band (b : ℕ)
+    (hx : ∀ U, S.x U ≠ 0 → 2 * ChargedMask.omega S.r U ≤ S.labelBits + b)
+    (hok : ∀ J, S.chargedOK J = true → ChargedMask.coeffw S.x J ≠ 0) :
+    (S.chargedGroups).length ≤ 2 ^ S.L * 2 ^ ((S.labelBits + b) / 2) := by
+  refine chargedGroups_length_ok S b fun J hJ => ?_
+  have := ChargedMask.coeffw_band S.r b hx (hok J hJ)
+  unfold ChargedMask.omega at this
+  have hlb : ∑ p : Fin S.L, S.r p = S.labelBits := rfl
+  rw [show (∑ p ∈ (univ : Finset (Fin S.L)), S.r p) = S.labelBits from hlb] at this
+  exact this
+
+/-- Sharp group count for the lighter-half weight:
+`|chargedGroups| ≤ 2^L · 2^(labelBits/2)`. -/
+theorem chargedGroups_length_sharp (hx : S.x = ChargedMask.ind S.r S.p₀)
+    (hok : ∀ J, S.chargedOK J = true → ChargedMask.coeffw S.x J ≠ 0) :
+    (S.chargedGroups).length ≤ 2 ^ S.L * 2 ^ (S.labelBits / 2) := by
+  have h := chargedGroups_length_band S 0 (fun U hU => by
+    rw [hx] at hU
+    exact ChargedMask.ind_support S.r S.p₀ U hU) hok
+  simpa using h
 
 end Charged
 
@@ -478,7 +500,7 @@ theorem labelBits_ge (k : ℕ) : 2 * L k + 2 * Policy.z k + 2 ≤ (shape k).labe
 
 /-- `|chargedGroups| · m ≤ W`. -/
 theorem NGm_le (k : ℕ) : (shape k).chargedGroups.length * m k ≤ W k := by
-  have h1 := chargedGroups_length_sharp (shape k)
+  have h1 := chargedGroups_length_sharp (shape k) rfl (fun _ h => of_decide_eq_true h)
   have h2 := labelBits_ge k
   have hm : m k ≤ 2 ^ (Policy.z k + 1) := by
     unfold m Policy.m; rw [pow_succ]; have := Nat.one_le_two_pow (n := Policy.z k); omega

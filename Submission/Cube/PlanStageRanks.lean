@@ -1,4 +1,5 @@
 import Submission.Cube.PlanPortFacts
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -22,6 +23,7 @@ complement tape is the grade-table stage `b13`). The only cube-specific inputs a
 shape of `Cube.PlannerSpec.smallExp` (which contains `2t`). -/
 
 namespace Cube.PlanStageRanks
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty
 open Bench Cube.WidthPlan Cube.PlannerSpec
 open Multiscale (Shape)

@@ -1,5 +1,6 @@
 import Submission.Cube.BankBill
 import Submission.Cube.CountingWork
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -15,6 +16,7 @@ For the committed bank bill (`BankBill.bankCalls`, `BankBill.bankOrd`):
 These are the arguments of `Cube.BankInst.mkBankFields`. -/
 
 namespace Cube.Counting
+variable [Cube.Policy.Cfg]
 open Finset Filter Multiscale
 open AdaptiveDFT.AdaptiveRootFreeDriver (scale)
 open Multiscale.InputsWeight (wsum gam wsum_append wsum_nonneg wsum_le_length)
@@ -87,7 +89,8 @@ theorem sent_norm (k : ℕ) (hf : 0 < WidthPlan.f k) :
 theorem bb_weight_le : ∀ᶠ k : ℕ in atTop,
     (WidthPlan.groups k : ℝ) * ((BankBill.bankCalls k).map fun u => scale u / scale k).sum ≤
       ((Policy.poly k : ℕ) : ℝ) ^ (10 * (Policy.d k + 1)) * (2 : ℝ) ^ Policy.beta k := by
-  filter_upwards [weight_le, WidthPlan.eventually_f_pos] with k h9 hf
+  filter_upwards [weight_le, WidthPlan.eventually_f_pos,
+    Filter.eventually_ge_atTop SelectorCore.k₀] with k h9 hf hk₀
   change (WidthPlan.groups k : ℝ) * wsum k (bankCalls k) ≤ _ at h9
   change (WidthPlan.groups k : ℝ) * wsum k (BankBill.bankCalls k) ≤ _
   rw [bankCalls_bb, wsum_append]
@@ -100,31 +103,31 @@ theorem bb_weight_le : ∀ᶠ k : ℕ in atTop,
   have hB : (1 : ℝ) ≤ B2 := one_le_pow₀ (by norm_num)
   have hW0 : (0 : ℝ) < WidthPlan.W k := by exact_mod_cast WidthPlan.W_pos k
   have hW1 : (1 : ℝ) ≤ WidthPlan.W k := by exact_mod_cast WidthPlan.W_pos k
-  have hNK : (NK k : ℝ) ≤ WidthPlan.W k * P ^ (2 * Policy.d k) * B2 := by
-    have h1 := FV_real k
+  have hNK : (NK k : ℝ) ≤ WidthPlan.W k * P ^ (3 * Policy.d k) * B2 := by
+    have h1 := FV_real k hk₀
     have h2 : NK k ≤ CountingLabels.FV k := NK_le_FV k
     have : (NK k : ℝ) ≤ CountingLabels.FV k := by exact_mod_cast h2
     linarith
-  have hS : (2 + 2 * (NK k : ℝ)) / WidthPlan.W k ≤ 4 * P ^ (2 * Policy.d k) * B2 := by
+  have hS : (2 + 2 * (NK k : ℝ)) / WidthPlan.W k ≤ 4 * P ^ (3 * Policy.d k) * B2 := by
     rw [div_le_iff₀ hW0]
-    have h1 : (1 : ℝ) ≤ P ^ (2 * Policy.d k) := one_le_pow₀ hP1
-    have h2 : (1 : ℝ) ≤ WidthPlan.W k * P ^ (2 * Policy.d k) := one_le_mul_of_one_le_of_one_le hW1 h1
-    have h3 : (1 : ℝ) ≤ WidthPlan.W k * P ^ (2 * Policy.d k) * B2 := one_le_mul_of_one_le_of_one_le h2 hB
-    have h4 : 4 * P ^ (2 * Policy.d k) * B2 * WidthPlan.W k = 4 * (WidthPlan.W k * P ^ (2 * Policy.d k) * B2) := by
+    have h1 : (1 : ℝ) ≤ P ^ (3 * Policy.d k) := one_le_pow₀ hP1
+    have h2 : (1 : ℝ) ≤ WidthPlan.W k * P ^ (3 * Policy.d k) := one_le_mul_of_one_le_of_one_le hW1 h1
+    have h3 : (1 : ℝ) ≤ WidthPlan.W k * P ^ (3 * Policy.d k) * B2 := one_le_mul_of_one_le_of_one_le h2 hB
+    have h4 : 4 * P ^ (3 * Policy.d k) * B2 * WidthPlan.W k = 4 * (WidthPlan.W k * P ^ (3 * Policy.d k) * B2) := by
       ring
     rw [h4]; linarith
-  have hA : P ^ (2 * Policy.d k) * P ≤ P ^ (9 * (Policy.d k + 1)) := by
+  have hA : P ^ (3 * Policy.d k) * P ≤ P ^ (9 * (Policy.d k + 1)) := by
     rw [← pow_succ]; exact pow_le_pow_right₀ hP1 (by omega)
   have hC : P * P ^ (9 * (Policy.d k + 1)) ≤ P ^ (10 * (Policy.d k + 1)) := by
     rw [← pow_succ']; exact pow_le_pow_right₀ hP1 (by omega)
   have hX0 : (0 : ℝ) ≤ P ^ (9 * (Policy.d k + 1)) := by positivity
-  have hY0 : (0 : ℝ) ≤ P ^ (2 * Policy.d k) := by positivity
-  have hfinal : P ^ (9 * (Policy.d k + 1)) + 4 * P ^ (2 * Policy.d k) ≤ P ^ (10 * (Policy.d k + 1)) := by
+  have hY0 : (0 : ℝ) ≤ P ^ (3 * Policy.d k) := by positivity
+  have hfinal : P ^ (9 * (Policy.d k + 1)) + 4 * P ^ (3 * Policy.d k) ≤ P ^ (10 * (Policy.d k + 1)) := by
     nlinarith
   calc (WidthPlan.groups k : ℝ) * (wsum k (bankCalls k) + wsum k (sentC k))
       = (WidthPlan.groups k : ℝ) * wsum k (bankCalls k) + (WidthPlan.groups k : ℝ) * wsum k (sentC k) := by ring
-    _ ≤ P ^ (9 * (Policy.d k + 1)) * B2 + 4 * P ^ (2 * Policy.d k) * B2 := add_le_add h9 (hs.trans hS)
-    _ = (P ^ (9 * (Policy.d k + 1)) + 4 * P ^ (2 * Policy.d k)) * B2 := by ring
+    _ ≤ P ^ (9 * (Policy.d k + 1)) * B2 + 4 * P ^ (3 * Policy.d k) * B2 := add_le_add h9 (hs.trans hS)
+    _ = (P ^ (9 * (Policy.d k + 1)) + 4 * P ^ (3 * Policy.d k)) * B2 := by ring
     _ ≤ P ^ (10 * (Policy.d k + 1)) * B2 := mul_le_mul_of_nonneg_right hfinal (by positivity)
 
 /-! ## Work -/

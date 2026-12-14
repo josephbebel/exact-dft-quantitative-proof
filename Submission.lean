@@ -1,8 +1,10 @@
-import Submission.Cube.Final
+import Submission.Cube.SelectorFinal
 
-/-! Specialization of the quantitative proof at the closest 40-digit upper rational to the
-prefix-height cube coefficient C = 1/(2(1-1/sqrt 2) sqrt F_inf) = 2.2075921852974... Retains the
-credited original RAM body and compiler. -/
+/-! Specialization of the quantitative proof at the closest 39-digit upper rational to the
+selector cube coefficient C_lim = (1 + 1/sqrt 2)/sqrt F_lim = 2.1675196895988649..., where
+F_lim = 1/N - ln(17/8)/(2N^2) and N = ln 3 - R** for the certified rate R** of the shared
+150-row price certificate. `Cube.SelectorTarget.race_bound_above` proves the bound for every
+coefficient above C_lim. Retains the credited original RAM body and compiler. -/
 
 /-!
 # Uniform quantitative exact DFT
@@ -30,15 +32,29 @@ Anthropic Claude assistance (Submission/Cube, Submission/Multiscale), on top of 
 leader tree above.
 -/
 
+/-!
+## The 2.1675 selector construction
+
+The prefix-height cube above, with an exact-mass planner (equal blocks, length shift
+sigma = R**/ln 2), an interpolated charged mask that cancels every heavy odd binomial type
+(rank lemma via Lucas and Krawtchouk parity, weights computed on the RAM by exact
+Gram elimination), surviving free volume grouped by type, and a 150-row price certificate
+(separation, cyclic sumset growth, shift geometry; kernel-checked with `decide +kernel`).
+Mathematics by Joseph Bebel with OpenAI Codex (research/dft_path_review,
+research/integer_path_review); Lean formalization by Joseph Bebel with Anthropic Claude
+(Submission/Selector, Submission/Cube/Selector*, Submission/Cube/*Weight*), on top of the
+credited trees above.
+-/
+
 open OAI.PowerSaving Filter Asymptotics
 
 theorem Race.bound :
     ∃ order solve W, DFTProgram order solve W ∧
       (fun n : ℕ => (W n : ℝ)) =O[atTop]
         (fun n : ℕ => (n : ℝ) * Real.sqrt (Real.log (n : ℝ)) *
-          Real.exp (((9409002501120211902568056984452382989669 : ℝ) /
-            4262110802794192620739628339405243827532) *
+          Real.exp (((519740048615551151960180308031282455145 : ℝ) /
+            239785618146674173253254217135855210226) *
               Real.sqrt (Real.log (Real.log (n : ℝ))))) :=
-  Cube.Final.race_bound
+  Cube.SelectorTarget.race_bound_final
 
 #print axioms Race.bound

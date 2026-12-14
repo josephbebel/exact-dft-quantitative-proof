@@ -1,5 +1,6 @@
 import Submission.Multiscale.PlanStageTreesDry
 import Submission.Cube.PlanStageTreesKit
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -26,6 +27,7 @@ read-backs of the parameter tuple in `Cube/PlanPortFacts3.lean`); cube names in
 imported unchanged from `Multiscale.PlanStageTrees`. -/
 
 namespace Cube.PlanStageTrees
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM OAI.PowerSaving.RAM.Ty OAI.PowerSaving.Binary
 open Finset Filter Bench
 open Cube.WidthPlan Cube.PlannerSpec

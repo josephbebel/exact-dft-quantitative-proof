@@ -1,5 +1,6 @@
 import Submission.Cube.PlanStageParams
 import Submission.Multiscale.InputsWidth
+set_option linter.unusedSectionVars false
 
 set_option autoImplicit false
 
@@ -12,6 +13,7 @@ Cube analogues of the small width-plan facts that the multiscale stage files rea
 files (credit to their authors), with the cube `fold_bounds`, `labelBits_lin`, `low_le_k`. -/
 
 namespace Cube.PlanPortFacts2
+variable [Cube.Policy.Cfg]
 open OAI.PowerSaving OAI.PowerSaving.RAM Filter
 open Cube.WidthPlan Cube.PlannerSpec
 noncomputable section

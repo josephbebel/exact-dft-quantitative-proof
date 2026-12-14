@@ -155,6 +155,9 @@ noncomputable section
 /-! ## Sizes -/
 
 abbrev Sh (k : ℕ) : Shape := shape k
+
+/-- The concrete shapes use the lighter-half charged weight. -/
+theorem Sh_x (k : ℕ) : (Sh k).x = ChargedMask.ind (Sh k).r (Sh k).p₀ := rfl
 abbrev Bk (k : ℕ) : (Sh k).Banks := banks k
 
 /-- The chart volume `2^{f·2(m+a)}` (length of every chart tape). -/
@@ -356,7 +359,7 @@ abbrev TCharged : Ty := p (a TGroup) (p (a (a w)) Dir)
 
 def charged (k : ℕ) : TCharged.T :=
   (Tape.tab (nG k) fun g => ((members k g).length,
-      ((ChargedMask.coeff (Sh k).r (Sh k).p₀ (group k g).1 : ℚ) : ℂ) / (2 : ℂ) ^ ((a k + 1) * f k),
+      ((ChargedMask.coeffw (Sh k).x (group k g).1 : ℚ) : ℂ) / (2 : ℂ) ^ ((a k + 1) * f k),
       ofList 0 ((members k g).map (Sh k).labelCode)),
     Tape.tab (m k) (fun j => if h : j < m k then Shape.activeFlags (S := Sh k) ⟨j, h⟩ else Tape.empty _),
     (Sh k).chargedDirectory)
